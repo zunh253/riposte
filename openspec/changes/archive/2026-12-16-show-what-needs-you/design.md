@@ -2,7 +2,7 @@
 
 ## Context
 
-Screens, colours, keys and words are in [the design spec](../../../docs/design.md). Refreshing in two steps is in [the tech spec](../../../docs/architecture.md#keeping-the-list-fresh).
+Screens, colours, keys and words are in [the design spec](../../../../docs/design.md). Refreshing in two steps is in [the tech spec](../../../../docs/architecture.md#keeping-the-list-fresh).
 
 ## Goals / Non-Goals
 

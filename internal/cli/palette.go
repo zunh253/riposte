@@ -12,6 +12,7 @@ import (
 	"github.com/zunh253/riposte/internal/gather"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/session"
+	"github.com/zunh253/riposte/internal/tui"
 )
 
 const (
@@ -62,7 +63,7 @@ func (paletteList) Run(ctx context.Context, world World) (err error) {
 		return err
 	}
 	// Not knowing what Claude does is no reason to show nothing.
-	claude, _ := world.claude(ctx, memory, settings)
+	claude, _ := world.claude(ctx, memory, settings, tui.Claude{})
 	now := world.Now()
 	rows := settings.Rules().Arrange(state.Items(), claude.Work(), now).In(board.NeedsYou)
 
