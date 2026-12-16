@@ -92,7 +92,10 @@ func world(place config.Place) cli.World {
 		Browse:    browser.Open,
 		Self:      self(),
 		Shortcut:  shortcut,
-		Front:     terminal.Front,
+		Announcer: host.Announcer{
+			Run: program.Run, System: runtime.GOOS, Remote: os.Getenv("SSH_CONNECTION") != "", Folder: filepath.Join(place.Data(), "sounds"),
+		},
+		Front: terminal.Front,
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()

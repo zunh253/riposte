@@ -4,6 +4,7 @@ package tui
 import (
 	"context"
 
+	"github.com/zunh253/riposte/internal/alert"
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/gather"
@@ -32,6 +33,10 @@ type Backend interface {
 	Stop(ctx context.Context, s session.Session) error
 	Decide(ctx context.Context, h hold.Hold, decision hold.Decision, note string) error
 	Answer(ctx context.Context, q question.Question, outcome question.Outcome, answer string) error
+	// Announce decides what to announce, and remembers it across restarts.
+	Announce(ctx context.Context, reasons []alert.Reason, now alert.Moment) (announce []alert.Reason, known alert.Known, err error)
+	// Alert gets your attention with the tools of the system. It fails where you wouldn't notice.
+	Alert(ctx context.Context, it alert.Alert, notify, sound bool) error
 	// Browse opens a page on the device that you're using.
 	Browse(ctx context.Context, url string) error
 }

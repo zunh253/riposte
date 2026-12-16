@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
+	"github.com/zunh253/riposte/internal/alert"
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/demo"
@@ -21,11 +23,15 @@ import (
 // lookAgain is how often the dashboard looks for what other processes changed.
 const lookAgain = 500 * time.Millisecond
 
+// signOfLife is how often it tells Claude's commands that it's open.
+const signOfLife = 30 * time.Second
+
 // answerTime is how long Claude Code may take to list its sessions.
 const answerTime = 5 * time.Second
 
 type dashboardCommand struct {
-	Demo bool `help:"Try it out with made-up pull requests. Nothing real is read or changed."`
+	Demo    bool `help:"Try it out with made-up pull requests. Nothing real is read or changed."`
+	Resumed bool `hidden:"" help:"The terminal brought it back after a restart."`
 }
 
 // Run shows the dashboard. It's what you get when you name no command.
@@ -33,7 +39,7 @@ func (c dashboardCommand) Run(ctx context.Context, world World) (err error) {
 	if !world.Terminal {
 		return &usageError{errors.New("the dashboard needs a terminal. `riposte list` prints the same list as text")}
 	}
-	options := tui.Options{Now: world.Now, Zone: world.Zone, In: world.In, Out: world.Out}
+	options := tui.Options{Now: world.Now, Zone: world.Zone, In: world.In, Out: world.Out, Resumed: c.Resumed}
 	if c.Demo {
 		options.Settings = demo.Settings(world.Zone)
 		return world.Dashboard(ctx, demo.New(world.Now), options)
@@ -67,7 +73,11 @@ func (c dashboardCommand) Run(ctx context.Context, world World) (err error) {
 		world: world, memory: memory, settings: settings, version: version,
 		file: config.Follow(world.Place.Path(), world.Place.Home, world.Zone, settings),
 	}
-	options.Settings, options.Resume = settings, world.Self
+	options.Settings = settings
+	if len(world.Self) > 0 {
+		options.Resume = append(slices.Clone(world.Self), "--resumed")
+	}
+	defer func() { err = errors.Join(err, memory.DashboardGone(context.WithoutCancel(ctx))) }()
 	return world.Dashboard(ctx, live, options)
 }
 
@@ -76,9 +86,10 @@ type backend struct {
 	world  World
 	memory Memory
 
-	// Only Next uses these two, and there's never more than one Next at a time.
+	// Only Next uses these, and there's never more than one Next at a time.
 	file    *config.Live
 	version int64
+	here    time.Time // the last sign of life
 
 	mu       sync.Mutex
 	settings config.Config
@@ -146,6 +157,12 @@ func (b *backend) Next(ctx context.Context) (tui.Change, error) {
 			b.mu.Unlock()
 			return tui.Change{Settings: &settings}, nil
 		}
+		if now := b.world.Now(); now.Sub(b.here) >= signOfLife {
+			if err := b.memory.DashboardHere(ctx, now); err != nil {
+				return tui.Change{}, err
+			}
+			b.here = now
+		}
 		version, err := b.memory.Version(ctx)
 		if err != nil {
 			return tui.Change{}, err
@@ -180,6 +197,24 @@ func (b *backend) Decide(ctx context.Context, h hold.Hold, decision hold.Decisio
 
 func (b *backend) Answer(ctx context.Context, q question.Question, outcome question.Outcome, answer string) error {
 	return b.memory.EndQuestion(ctx, q.ID, outcome, answer, b.world.Now())
+}
+
+func (b *backend) Announce(ctx context.Context, reasons []alert.Reason, now alert.Moment) ([]alert.Reason, alert.Known, error) {
+	before, err := b.memory.Announced(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	announce, known := alert.Decide(reasons, before, now)
+	first, err := b.memory.Announce(ctx, known, b.world.Now())
+	if err != nil {
+		return nil, nil, err
+	}
+	// Another dashboard may have been faster.
+	return slices.DeleteFunc(announce, func(r alert.Reason) bool { return !first[r.ID()] }), known, nil
+}
+
+func (b *backend) Alert(ctx context.Context, it alert.Alert, notify, sound bool) error {
+	return b.world.alert(ctx, it, notify, sound)
 }
 
 func (b *backend) Browse(ctx context.Context, url string) error { return b.world.Browse(ctx, url) }

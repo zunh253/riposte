@@ -99,7 +99,7 @@ Three things are worth an interruption:
 
 Everything else is silent. Failed checks, comments and pushes only change the list.
 
-Each comes once, as a mark on the tab, a notification and a short sound. Each of these can be switched off, and quiet hours silence the last two. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
+Each comes once, as a mark on the tab, a notification and a short sound. The last two can be switched off, and quiet hours silence them. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
 
 ## On a phone
 

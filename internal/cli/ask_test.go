@@ -118,3 +118,42 @@ func TestAMergeClosesQuestions(t *testing.T) {
 		t.Errorf("got %d %s", code, diff)
 	}
 }
+
+func TestOnlyOneTellsTheUser(t *testing.T) {
+	t.Parallel()
+	const dashboard, claude = "NOTIFICATIONS: the dashboard is open and tells the user. Don't send any yourself.\n", "NOTIFICATIONS: yours to send, with PushNotification.\n"
+	for name, test := range map[string]struct {
+		settings string
+		session  string
+		open     bool
+		want     string
+	}{
+		"no dashboard":       {settings, "abcd", false, claude},
+		"the dashboard does": {settings, "abcd", true, dashboard},
+		"on the phone too":   {settings + "\n[alerts]\nphone = true\n", "abcd", true, claude},
+		"not for people":     {settings, "", true, ""},
+	} {
+		w, _ := withTerminal(t, test.settings)
+		w.deps.Inside.Claude = test.session
+		memory, err := w.deps.Memory(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if test.open {
+			if err := memory.DashboardHere(t.Context(), w.deps.Now()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := memory.Close(); err != nil {
+			t.Fatal(err)
+		}
+		_, out := w.run(t, "state", link, "--role", "reviewer")
+		if _, line, found := strings.Cut(out, "NOTIFICATIONS"); (found || test.want != "") && "NOTIFICATIONS"+line != test.want {
+			t.Errorf("%s: got %s", name, out)
+		}
+		_, out = w.run(t, "ask", link, "--role", "reviewer", "--text-file", w.note(t, "Round up?\n- Yes\n- No"))
+		if !strings.HasSuffix(out, test.want) || test.want == "" && strings.Contains(out, "NOTIFICATIONS") {
+			t.Errorf("%s: got %s", name, out)
+		}
+	}
+}

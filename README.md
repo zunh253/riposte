@@ -12,7 +12,7 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Nearly there.** The dashboard, the two skills and the setup work. Alerts and the weekly report come next, and there's no release to download yet. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Nearly there.** The dashboard, the alerts, the two skills and the setup work. The weekly report comes next, and there's no release to download yet. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
 
 ## Try it
 
@@ -30,6 +30,7 @@ For the real thing, you also need the [GitHub CLI](https://cli.github.com), sign
 mise run install         # puts riposte into ~/.local/bin
 riposte                  # proposes a configuration the first time, then opens the dashboard
 riposte skills install   # adds /attack and /defend to Claude Code
+riposte alert            # shows how an alert looks and sounds
 ```
 
 ## Why

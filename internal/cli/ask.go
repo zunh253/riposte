@@ -65,7 +65,7 @@ func (c askCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
-	return world.print(fmt.Sprintf("ASKED question %d. Go on with everything that doesn't depend on it, then `watch`: it ends when the answer arrives.\n", id))
+	return world.print(fmt.Sprintf("ASKED question %d. Go on with everything that doesn't depend on it, then `watch`: it ends when the answer arrives.\n%s", id, world.whoTells(ctx, memory)))
 }
 
 func (w World) settle(ctx context.Context, memory Memory, ref pull.Ref, id int64, how string) error {

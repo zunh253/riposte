@@ -39,6 +39,8 @@ You, your machine, `gh`, `claude`, `rex`, and GitHub's answers about *facts* (wh
 
 No analytics, no crash reports, no update checks.
 
+Notifications show PR titles, names and Claude's questions. They stay on your computer, but on its lock screen others may read them: your system's settings decide that, or `notify = false`. With `phone = true`, Claude Code also sends what it asks to your phone.
+
 ## What stays risky
 
 - **Claude sessions can do what you can do.** Riposte starts them with your usual permission mode and never a looser one. Auto mode lets Claude merge without asking you, which is why hold is the default.

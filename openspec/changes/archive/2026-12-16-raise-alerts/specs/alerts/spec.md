@@ -57,11 +57,33 @@ The system SHALL mark its own terminal tab while Claude needs you or a new pull 
 - **THEN** the mark disappears
 
 ### Requirement: Never twice
-When the terminal announces status reports itself, the system SHALL NOT send its own notification or sound for the same thing.
+When the terminal announces status reports itself, the system SHALL NOT send its own notification or sound for the same thing. While the dashboard is open, Claude's sessions SHALL leave notifying you to the system, unless the configuration asks for both.
 
 #### Scenario: In Rex
 - **WHEN** Claude calls you in and Rex notifies you about it
 - **THEN** there's exactly one notification
+
+#### Scenario: Two dashboards
+- **WHEN** two dashboards are open and a pull request is merged
+- **THEN** one of them alerts you
+
+#### Scenario: Claude's own notification
+- **WHEN** Claude calls you in while the dashboard is open
+- **THEN** Claude doesn't send a notification of its own
+
+### Requirement: Heard where you are
+The system SHALL fall back to the terminal's bell when it can't show or play anything where you are.
+
+#### Scenario: Over SSH
+- **WHEN** you use the dashboard from another computer and a question arrives while you look at something else
+- **THEN** the terminal's bell rings, and nothing is shown on the computer that it runs on
+
+### Requirement: Trying it out
+You SHALL be able to try each alert without waiting for a real one.
+
+#### Scenario: How does it sound?
+- **WHEN** you try the alert for a merge
+- **THEN** it looks and sounds like a real one, and says that it's only a test
 
 ### Requirement: Quiet when you want it
 Notifications and sounds SHALL each have a switch, and SHALL stay silent during quiet hours. What happened meanwhile SHALL be announced as one alert afterwards, if it still waits for you.

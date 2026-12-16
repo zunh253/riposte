@@ -202,11 +202,31 @@ func (w World) show(ctx context.Context, memory Memory, pr pull.PR, role pull.Ro
 	if err := w.print(answersText(answers) + stateText(pr.Look(role, seen, all, now), w.Zone) + p.String()); err != nil {
 		return err
 	}
+	if err := w.print(w.whoTells(ctx, memory)); err != nil {
+		return err
+	}
 	w.remindOfSkills()
 	if err := memory.Told(ctx, answers); err != nil {
 		return err
 	}
 	return memory.SaveSeen(ctx, pr.Ref, role, pull.SeenFrom(pr.Signals(role, now, true)), now)
+}
+
+// whoTells says to Claude whether it should send notifications. The dashboard announces the same things, and twice is once
+// too many.
+func (w World) whoTells(ctx context.Context, memory Memory) string {
+	if w.Inside.Claude == "" {
+		return ""
+	}
+	open, err := memory.DashboardOpen(ctx, w.Now())
+	if err != nil {
+		open = false
+	}
+	// Without a readable configuration there's no dashboard either.
+	if settings, err := w.settings(); open && err == nil && !settings.Alerts.Phone {
+		return "\nNOTIFICATIONS: the dashboard is open and tells the user. Don't send any yourself.\n"
+	}
+	return "\nNOTIFICATIONS: yours to send, with PushNotification.\n"
 }
 
 func (w World) print(text string) error {

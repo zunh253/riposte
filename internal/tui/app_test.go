@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -18,6 +19,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
+	"github.com/zunh253/riposte/internal/alert"
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/demo"
@@ -39,17 +41,21 @@ type app struct {
 	messages chan tea.Msg
 	quit     bool
 	tapped   [2]int // the last place
+	raw      string // what went straight to the terminal
 }
 
 // world is the made-up one, which can also fail and takes notes.
 type world struct {
 	*demo.World
-	mu       sync.Mutex
-	notes    []string
-	offline  error
-	known    gather.State
-	slow     time.Duration
-	trouble  error
+	mu      sync.Mutex
+	notes   []string
+	offline error
+	known   gather.State
+	slow    time.Duration
+	trouble error
+	deaf    error
+	// mute says that the terminal doesn't tell whether you look at it.
+	mute     bool
 	change   func(*gather.State)
 	asks     func(*tui.Claude)
 	announce chan tui.Change
@@ -129,6 +135,18 @@ func (w *world) Answer(ctx context.Context, q question.Question, outcome questio
 	return w.World.Answer(ctx, q, outcome, answer)
 }
 
+func (w *world) Alert(_ context.Context, it alert.Alert, notify, sound bool) error {
+	how := ""
+	if notify {
+		how += " shown"
+	}
+	if sound {
+		how += " played"
+	}
+	w.note("%s%s: %s | %s", it.Kind, how, it.Title, it.Text)
+	return w.deaf
+}
+
 func (w *world) Browse(_ context.Context, url string) error {
 	w.note("browse %s", url)
 	return nil
@@ -176,6 +194,9 @@ func open(t *testing.T, width, height int, prepare func(*world, *tui.Options), t
 		}
 		a := &app{Dashboard: tui.New(ctx, w, options), t: t, world: w, messages: make(chan tea.Msg, 1000)}
 		a.run(a.Init())
+		if !w.mute {
+			a.send(tea.ModeReportMsg{Mode: ansi.ModeFocusEvent, Value: ansi.ModeSet})
+		}
 		a.send(tea.WindowSizeMsg{Width: width, Height: height})
 		a.pass(time.Second)
 		test(a)
@@ -199,6 +220,15 @@ func (a *app) run(cmd tea.Cmd) {
 				a.run(each)
 			}
 		default:
+			// A sequence has no name outside of Bubble Tea. Its commands wait for each other.
+			if each := reflect.ValueOf(msg); each.Kind() == reflect.Slice && each.Type().Elem() == reflect.TypeFor[tea.Cmd]() {
+				for i := range each.Len() {
+					if next := each.Index(i).Interface().(tea.Cmd)(); next != nil {
+						a.messages <- next
+					}
+				}
+				return
+			}
 			a.messages <- msg
 		}
 	}()
@@ -207,8 +237,11 @@ func (a *app) run(cmd tea.Cmd) {
 // pass lets time go by, and handles everything that happens meanwhile.
 func (a *app) pass(d time.Duration) {
 	handle := func(msg tea.Msg) {
-		if _, ok := msg.(tea.QuitMsg); ok {
+		switch msg := msg.(type) {
+		case tea.QuitMsg:
 			a.quit = true
+		case tea.RawMsg:
+			a.raw += fmt.Sprint(msg.Msg)
 		}
 		a.send(msg)
 	}
