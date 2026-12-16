@@ -2,7 +2,7 @@
 
 ## Context
 
-Both skills exist and work. They need new commands, generic examples and a hold mode, which `make-the-final-touch` adds.
+Both skills exist and work. They need new commands, generic examples and a hold mode, which `wait-for-your-go-ahead` adds.
 
 ## Goals / Non-Goals
 

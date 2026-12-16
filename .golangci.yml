@@ -44,20 +44,17 @@ linters:
           files:
             - "**/internal/pull/**"
             - "**/internal/board/**"
-            - "**/internal/bout/**"
             - "**/internal/week/**"
             - "!$test"
           allow:
             - $gostd
             - github.com/zunh253/riposte/internal/pull
             - github.com/zunh253/riposte/internal/board
-            - github.com/zunh253/riposte/internal/bout
             - github.com/zunh253/riposte/internal/week
-        rules-touch-nothing:
+        rules-have-no-side-effects:
           files:
             - "**/internal/pull/**"
             - "**/internal/board/**"
-            - "**/internal/bout/**"
             - "**/internal/week/**"
             - "!$test"
           deny:
@@ -76,7 +73,7 @@ linters:
         flows-use-interfaces:
           files:
             - "**/internal/follow/**"
-            - "**/internal/touch/**"
+            - "**/internal/hold/**"
             - "**/internal/session/**"
             - "!$test"
           deny:

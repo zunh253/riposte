@@ -12,7 +12,7 @@ Screens, colours, keys and words are in [the design spec](../../../docs/design.m
 
 ## Decisions
 
-**One function decides.** Whose move it is, the sentence and the order come from one place and are used by the dashboard, `list`, alerts and the Rex shortcut. They can't disagree.
+**One function decides.** What needs you, the sentence and the order come from one place and are used by the dashboard, `list`, alerts and the Rex shortcut. They can't disagree.
 
 **The first matching reason wins.** The reasons form a fixed list, from "Claude asks something" to "it's a draft". One pull request, one sentence.
 

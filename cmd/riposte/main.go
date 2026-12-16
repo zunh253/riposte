@@ -1,4 +1,4 @@
-// Riposte shows whose move it is on your pull requests, and starts the Claude Code skills that deal with them.
+// Riposte shows which pull requests need you, and starts the Claude Code skills that deal with them.
 package main
 
 import (
@@ -16,7 +16,7 @@ func main() {
 }
 
 func run(out io.Writer, version string) error {
-	_, err := fmt.Fprintf(out, "riposte %s\nEn garde! The specs are ready, the code is next.\n", version)
+	_, err := fmt.Fprintf(out, "riposte %s\nThe specs are ready, the code is next.\n", version)
 	return err
 }
 

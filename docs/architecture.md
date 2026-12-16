@@ -26,12 +26,11 @@ There's no background service. While the dashboard is closed, each skill keeps f
 
 | Package | Job | Kind |
 |---|---|---|
-| `internal/pull` | A PR, what blocks it, what's news | Rules |
-| `internal/board` | Whose move, the order, the one sentence | Rules |
-| `internal/bout` | Touches, rounds, ripostes, the streak, working hours | Rules |
-| `internal/week` | The numbers and their trends | Rules |
+| `internal/pull` | A PR, what blocks it, what's news, its rounds and progress | Rules |
+| `internal/board` | What needs you, the order, the one sentence | Rules |
+| `internal/week` | Working hours, the numbers and their trends | Rules |
 | `internal/follow` | Waiting for news on one PR | Flow |
-| `internal/touch` | Hold, go, not yet | Flow |
+| `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
 | `internal/host/rex`, `internal/host/plain` | Tabs, status, jumping, links | Edge |
@@ -62,7 +61,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte state <pr> --role …` | Skills | What's outstanding, and marks it as seen |
 | `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
 | `riposte history <pr>` | Skills | Who did what, when |
-| `riposte hold <pr> --role … --head …` | Skills | Waits for your final touch |
+| `riposte hold <pr> --role … --head …` | Skills | Waits for your go-ahead |
 | `riposte done <pr>` | Skills | Stops following the PR |
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`.
@@ -91,11 +90,11 @@ A session is linked to its PR by the skill's own commands: `riposte state` and `
 
 | What Riposte sees | What it shows |
 |---|---|
-| Waiting for permission, an answer or a login | Your move: "Claude asks …" |
-| A hold is open | Your move: "Ready to merge" |
-| Working | Claude's move, with what it's doing |
-| Idle, and `watch` is running | Claude's move: "watching" |
-| Idle, and nothing is running | Your move: "Claude stopped" |
+| Waiting for permission, an answer or a login | Needs you: "Claude asks …" |
+| A hold is open | Needs you: "Ready to merge" |
+| Working | With Claude, and what it's doing |
+| Idle, and `watch` is running | With Claude: "watching" |
+| Idle, and nothing is running | Needs you: "Claude stopped" |
 
 ### Waiting for news
 
@@ -103,7 +102,7 @@ A session is linked to its PR by the skill's own commands: `riposte state` and `
 
 These rules and numbers come from the Python script that the skills use today, where they've proven themselves.
 
-### The final touch
+### The go-ahead
 
 ```mermaid
 sequenceDiagram
@@ -113,7 +112,7 @@ sequenceDiagram
   participant G as GitHub
   C->>R: ready at commit 3f9c2ab
   R->>D: hold (through the database)
-  D->>D: you press the final touch, and confirm
+  D->>D: you say go ahead, and confirm
   D->>R: go
   R->>G: still at 3f9c2ab and still ready?
   R->>C: GO 3f9c2ab
@@ -136,11 +135,10 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 | `seen` | What each role has already been told | Until `done` |
 | `session` | Which Claude session belongs to which PR | 1 year |
 | `hold` | Open and decided holds | 1 year |
-| `event` | Facts for the duel and the week: who, what, when | 1 year |
-| `day` | The streak's verdict per working day | Forever |
+| `event` | Facts for the history and the week: who, what, when | 1 year |
 | `alerted` | What you've been told about | Until it's no longer true |
 
-Scores and numbers are never stored, only the events behind them. If a rule changes, everything can be worked out again.
+Numbers are never stored, only the events behind them. If a rule changes, everything can be worked out again.
 
 Files follow the XDG folders: `~/.config/riposte/config.toml`, `~/.local/share/riposte/riposte.db` and `~/.local/share/riposte/reports/`. Only you can read them. Comment texts aren't stored.
 
@@ -152,7 +150,7 @@ owners = ["acme"]          # whose repos to look at
 [me]
 work_days = ["mon", "tue", "wed", "thu", "fri"]
 work_hours = "09:00-17:00"
-respond_within = "8h"      # working hours
+respond_within = "8h"      # working hours, later it's overdue
 days_off = ["2026-12-24"]
 
 [[team]]
@@ -171,9 +169,8 @@ sound = true
 quiet = "18:00-08:30"
 
 [look]
-game = true
+emoji = true
 motion = true
-symbols = "unicode"
 ```
 
 A typo is an error that names the line and the closest valid setting. The dashboard picks up changes while running, and keeps the last good configuration if the new one is broken.
@@ -182,7 +179,7 @@ A typo is an error that names the line and the closest valid setting. The dashbo
 
 - **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per PR that needs you, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
 - **Going to a tab in another session** uses Rex's `session.select`, which needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
-- **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists your moves in Rex's command palette. You add the line that loads it.
+- **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it.
 - **After a restart** of Rex, the dashboard comes back by itself through the [resume protocol](https://www.superlogical.com/rex/docs/build/program-resume).
 
 Other terminals use the same interface with a plain implementation: background sessions, system notifications and the terminal bell.
@@ -192,11 +189,11 @@ Other terminals use the same interface with a plain implementation: background s
 | # | Choice | Why | What we give up |
 |---|---|---|---|
 | 1 | **Go with Bubble Tea** | Everything arrives as a message: a key, a tap, an event. Clicks are built in. One binary. | Rust's stricter checks. Tests and linters cover for them. |
-| 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. A test proves that only queries leave the program. | The final touch needs a live Claude session. |
+| 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. A test proves that only queries leave the program. | Merging needs a live Claude session. |
 | 3 | **No background service** | Nothing to install, update, or debug at 2 am | Alerts stop when the dashboard is closed |
 | 4 | **Call `gh`, `rex` and `claude`** instead of their APIs | They handle login, versions and protocols. Riposte never touches a token itself, apart from what `go-gh` reads from `gh`. | A process per call, a few milliseconds each |
 | 5 | **Skills inside the binary** | Skill and commands always match | Editing a skill means a new build. `--from <folder>` helps while developing. |
-| 6 | **Store events, not scores** | Rules can change later | A little work on every start |
+| 6 | **Store events, not results** | Rules can change later | A little work on every start |
 | 7 | **Plain SQL with sqlc** | Checked at build time, readable, no ORM | One generation step |
 
 ## Dependencies
@@ -229,7 +226,7 @@ A new one needs a line here and a reason in its pull request.
 
 | Level | Covers | How |
 |---|---|---|
-| Rules | Every blocker, signal, touch and "whose move" | Tables of cases. 100% of branches. |
+| Rules | Every blocker, every kind of news, and what needs you | Tables of cases. 100% of branches. |
 | Time | Settling, quiet periods, working hours, daylight saving | `testing/synctest`: hours pass in milliseconds |
 | Edges | GitHub answers, Rex events, `claude agents` output | Recorded examples with invented names |
 | Database | Several processes at once, every migration | Real files in a temporary folder |

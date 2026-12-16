@@ -40,11 +40,11 @@ The system SHALL show for each session whether Claude is working, watching for n
 
 #### Scenario: Permission
 - **WHEN** Claude asks for permission
-- **THEN** the pull request becomes your move and says that Claude asks for permission
+- **THEN** the pull request needs you and says that Claude asks for permission
 
 #### Scenario: Stopped halfway
 - **WHEN** Claude ends its turn and nothing is waiting for news
-- **THEN** the pull request becomes your move and says that Claude stopped
+- **THEN** the pull request needs you and says that Claude stopped
 
 ### Requirement: Going to a session
 You SHALL be able to open a pull request's session with one key or tap.

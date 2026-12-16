@@ -2,7 +2,7 @@
 
 ## Context
 
-The flow is drawn in [the tech spec](../../../docs/architecture.md#the-final-touch). Riposte is read-only towards GitHub, so the Claude session makes the merge or posts the approval.
+The flow is drawn in [the tech spec](../../../docs/architecture.md#the-go-ahead). Riposte is read-only towards GitHub, so the Claude session makes the merge or posts the approval.
 
 ## Goals / Non-Goals
 

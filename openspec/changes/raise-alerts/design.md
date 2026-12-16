@@ -6,7 +6,7 @@ Rex turns status reports from any program into tab marks, notifications, a Dock 
 
 ## Goals / Non-Goals
 
-**Goals:** never miss your move, never be told twice.
+**Goals:** never miss something that needs you, never be told twice.
 
 **Non-Goals:** alerts while the dashboard is closed. E-mail or chat messages.
 

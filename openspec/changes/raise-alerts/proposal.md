@@ -2,11 +2,11 @@
 
 ## Why
 
-You shouldn't have to look at the dashboard to learn that it's your move. But a tool that calls for attention too often gets muted.
+You shouldn't have to look at the dashboard to learn that something needs you. But a tool that calls for attention too often gets muted.
 
 ## What Changes
 
-- A mark on the tab, a notification and a sound when it becomes your move.
+- A mark on the tab, a notification and a sound when a pull request needs you.
 - Each reason is announced once, and quiet hours are respected.
 
 ## Capabilities

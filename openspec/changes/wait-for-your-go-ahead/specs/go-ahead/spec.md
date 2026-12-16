@@ -11,14 +11,14 @@ In hold mode, Claude SHALL NOT merge or approve before you decide. The hold SHAL
 
 #### Scenario: Ready to merge
 - **WHEN** a pull request defended in hold mode becomes ready
-- **THEN** it's your move, and nothing is merged until you decide
+- **THEN** it needs you, and nothing is merged until you decide
 
 #### Scenario: Ready to approve
 - **WHEN** an attack in hold mode finds nothing more to fix
 - **THEN** you can read the approval text before it's posted
 
 ### Requirement: Going ahead
-When you make the final touch, the system SHALL check that the pull request is still at the commit you saw and still ready, and only then let Claude go ahead. It SHALL ask for confirmation once.
+When you give the go-ahead, the system SHALL check that the pull request is still at the commit you saw and still ready, and only then let Claude go ahead. It SHALL ask for confirmation once.
 
 #### Scenario: Unchanged
 - **WHEN** you confirm and nothing has changed
@@ -40,7 +40,7 @@ A hold SHALL disappear within one minute after its session has ended, and the pu
 
 #### Scenario: Closed tab
 - **WHEN** you close the tab of a session that holds
-- **THEN** the dashboard stops offering the final touch within one minute
+- **THEN** the dashboard stops offering the go-ahead within one minute
 
 ### Requirement: Decisions are remembered
 The system SHALL remember each decision with its time, commit and reason.

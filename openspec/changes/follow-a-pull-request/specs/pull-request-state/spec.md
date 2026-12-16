@@ -76,3 +76,14 @@ The system SHALL remember per pull request and role what it has already reported
 #### Scenario: First look
 - **WHEN** a pull request is looked at for the first time
 - **THEN** every unresolved thread and unanswered review is shown, and resolved ones aren't listed as new
+
+### Requirement: Progress and rounds
+The system SHALL count how many review points are resolved, out of all that were raised by people other than the author. It SHALL count a round for each review with at least one point, together with everything that answers it until the next review.
+
+#### Scenario: Halfway
+- **WHEN** Mina raised four points and two of them are resolved
+- **THEN** the progress is two of four, in round one
+
+#### Scenario: No review yet
+- **WHEN** nobody has raised a point
+- **THEN** there's no progress to show, and that differs from everything being resolved

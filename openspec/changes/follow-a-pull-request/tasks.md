@@ -5,7 +5,7 @@
 - [ ] 1.1 Model a pull request with closed types for states, verdicts and check results
 - [ ] 1.2 Work out what blocks a merge, with a case per blocker
 - [ ] 1.3 Work out the news for an author and for a reviewer, with a case per kind
-- [ ] 1.4 Turn a timeline into rounds and readable lines, with bursts merged
+- [ ] 1.4 Turn a timeline into rounds, progress and readable lines, with bursts merged
 
 ## 2. Edges
 

@@ -25,7 +25,7 @@ The dashboard SHALL refresh at least every minute while it has focus and every f
 - **THEN** the last list stays, and the header says since when it's offline
 
 ### Requirement: One team at a time
-You SHALL be able to limit the dashboard to one team and back to all. Each team SHALL show how many pull requests are your move there, also while another team is selected.
+You SHALL be able to limit the dashboard to one team and back to all. Each team SHALL show how many pull requests need you there, also while another team is selected.
 
 #### Scenario: Focus on one team
 - **WHEN** you choose team API
@@ -47,17 +47,17 @@ Every action SHALL be possible with the keyboard alone and with clicks or taps a
 
 #### Scenario: Phone without a keyboard
 - **WHEN** you use only taps in a window of 42 columns
-- **THEN** you can open a pull request, start a session, make the final touch, send it back and return
+- **THEN** you can open a pull request, start a session, give the go-ahead, send it back and return
 
 ### Requirement: No accidents
-The final touch and stopping SHALL ask for confirmation. The main button's key SHALL never make the final touch. The selection SHALL stay on the same pull request when the order changes.
+The go-ahead and stopping SHALL ask for confirmation. The main button's key SHALL never give the go-ahead. The selection SHALL stay on the same pull request when the order changes.
 
 #### Scenario: List changes under your finger
 - **WHEN** a new pull request appears on top just as you press a key
 - **THEN** the key acts on the pull request that was selected
 
 ### Requirement: Meaning without colour
-Every status SHALL be clear from words and symbols alone. The dashboard SHALL respect the request for no colour and fit both light and dark terminals.
+Every status SHALL be clear from words alone, with colours and emojis switched off. The dashboard SHALL respect the request for no colour and fit both light and dark terminals.
 
 #### Scenario: No colour
 - **WHEN** colours are switched off in the terminal's environment

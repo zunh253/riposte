@@ -46,7 +46,7 @@ Links SHALL open on the device that shows the dashboard.
 - **THEN** it opens on the phone
 
 ### Requirement: From any tab
-In Rex, the system SHALL offer a shortcut that lists your moves in Rex's command palette and goes to the chosen one. It SHALL work while the dashboard is closed.
+In Rex, the system SHALL offer a shortcut that lists what needs you in Rex's command palette and goes to the chosen one. It SHALL work while the dashboard is closed.
 
 #### Scenario: Shortcut
 - **WHEN** you press the shortcut in any tab and choose a pull request

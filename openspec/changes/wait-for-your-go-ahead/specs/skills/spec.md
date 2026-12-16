@@ -11,4 +11,4 @@ Both skills SHALL accept a hold mode at the start. Without it, they SHALL merge 
 
 #### Scenario: Started with hold
 - **WHEN** a session starts with `/defend` and hold
-- **THEN** it says that it will wait for your final touch
+- **THEN** it says that it will wait for your go-ahead

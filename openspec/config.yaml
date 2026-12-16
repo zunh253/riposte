@@ -2,8 +2,8 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  Riposte is a personal terminal dashboard for pull requests, written in Go. It shows whose move
-  it is and starts the /attack and /defend Claude Code skills.
+  Riposte is a personal terminal dashboard for pull requests, written in Go. It shows which
+  ones need you and starts the /attack and /defend Claude Code skills.
 
   One fact, one home:
   - openspec/ says WHAT the system does, as behaviour that can be tested.
@@ -11,9 +11,9 @@ context: |
     docs/architecture.md how it is built, docs/security.md what could go wrong.
   Link between them instead of repeating.
 
-  Words used in specs: "your move", "Claude's move", "their move"; "attack" is reviewing a
+  Words used in specs: "needs you", "with Claude", "waiting"; "attack" is reviewing a
   teammate's pull request, "defend" is getting your own merged; "hold" is Claude waiting for your
-  "final touch", which is the merge or the approval.
+  "go-ahead" before a merge or an approval.
 
   This repository must never contain names of employers, customers, colleagues, private
   repositories or issue keys. Examples use acme/web-app, acme/api, acme/design-kit, the teams
