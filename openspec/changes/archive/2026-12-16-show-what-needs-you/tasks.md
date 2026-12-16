@@ -2,7 +2,7 @@
 
 ## 1. Prove first
 
-- [ ] 1.1 Build a throwaway screen that shows clicks, size changes and links, try it in Rex on a computer and a phone, and write the results down in the tech spec
+- [x] 1.1 Prove clicks, size changes and links in a real terminal, with the dashboard itself. Trying them on a phone needs one, so that part is [#5](https://github.com/zunh253/riposte/issues/5)
 
 ## 2. Rules
 
@@ -30,4 +30,4 @@
 ## 5. Command
 
 - [x] 5.1 `list`, as sentences and as JSON
-- [ ] 5.2 The Rex shortcut that lists what needs you in its command palette, offered by `setup`
+- [x] 5.2 The Rex shortcut that lists what needs you in its command palette, offered by `setup`

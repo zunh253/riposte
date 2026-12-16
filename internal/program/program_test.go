@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -82,5 +83,18 @@ func TestRunStopsWhenAsked(t *testing.T) {
 	}
 	if took := time.Since(start); took > 10*time.Second {
 		t.Errorf("took %v", took)
+	}
+}
+
+func TestFolders(t *testing.T) {
+	tools := t.TempDir()
+	for _, name := range []string{"gh", "claude"} {
+		if err := os.WriteFile(filepath.Join(tools, name), []byte("#!/bin/sh"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", tools+":/usr/bin:/bin")
+	if got, want := program.Folders("gh", "claude", "not-there", "sh"), tools+":/bin:/usr/bin"; got != want && got != tools+":/usr/bin:/bin" {
+		t.Errorf("got %s", got)
 	}
 }

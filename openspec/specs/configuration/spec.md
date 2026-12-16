@@ -41,3 +41,10 @@ The system SHALL measure response times in working hours, using the configured d
 #### Scenario: Over the weekend
 - **WHEN** a request arrives on Friday one hour before work ends, and is answered on Monday one hour after work starts
 - **THEN** the response time is two hours
+
+### Requirement: Changes while running
+The dashboard SHALL apply changes to the file without a restart. If the new file is invalid, it SHALL keep the previous settings and show the mistake.
+
+#### Scenario: Broken edit
+- **WHEN** the file is saved with a mistake while the dashboard is open
+- **THEN** the dashboard keeps working with the old settings and shows the line with the mistake

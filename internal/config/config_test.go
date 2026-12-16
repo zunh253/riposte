@@ -147,8 +147,18 @@ func TestPlaces(t *testing.T) {
 	if got := place.Path() + " " + place.Data(); got != "/home/aiko/.config/riposte/config.toml /home/aiko/.local/share/riposte" {
 		t.Errorf("got %s", got)
 	}
+	if got := place.Rex(); got != "/home/aiko/.config/rex/init.lua" {
+		t.Errorf("got %s", got)
+	}
 	env["XDG_CONFIG_HOME"], env["XDG_DATA_HOME"] = "/srv/config", "relative"
 	if got := place.Path() + " " + place.Data(); got != "/srv/config/riposte/config.toml /home/aiko/.local/share/riposte" {
+		t.Errorf("got %s", got)
+	}
+	if got := place.Rex(); got != "/srv/config/rex/init.lua" {
+		t.Errorf("got %s", got)
+	}
+	env["REX_CONFIG"] = "/srv/mine.lua"
+	if got := place.Rex(); got != "/srv/mine.lua" {
 		t.Errorf("got %s", got)
 	}
 }

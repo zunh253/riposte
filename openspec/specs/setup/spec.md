@@ -42,3 +42,10 @@ When a configuration exists, `setup` SHALL only offer additions and SHALL keep e
 #### Scenario: Blocked connection
 - **WHEN** a firewall holds back Riposte's connections
 - **THEN** `doctor` fails and says what to allow
+
+### Requirement: Opening without a configuration
+When the dashboard opens without a configuration, it SHALL offer to run the setup.
+
+#### Scenario: Straight to the dashboard
+- **WHEN** `riposte` runs for the first time
+- **THEN** it offers the setup and opens the dashboard afterwards

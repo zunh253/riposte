@@ -8,6 +8,9 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/zunh253/riposte/internal/clean"
@@ -54,6 +57,25 @@ func Hand(ctx context.Context, command []string) error {
 		return fmt.Errorf("run %s: %w", command[0], err)
 	}
 	return nil
+}
+
+// Folders returns a PATH in which these programs are found, for places that don't have yours. It has the system's own
+// folders as well.
+func Folders(names ...string) string {
+	var out []string
+	add := func(folder string) {
+		if !slices.Contains(out, folder) {
+			out = append(out, folder)
+		}
+	}
+	for _, name := range names {
+		if path, err := exec.LookPath(name); err == nil && filepath.IsAbs(path) {
+			add(filepath.Dir(path))
+		}
+	}
+	add("/usr/bin")
+	add("/bin")
+	return strings.Join(out, string(filepath.ListSeparator))
 }
 
 func run(ctx context.Context, folder, name string, args ...string) ([]byte, error) {

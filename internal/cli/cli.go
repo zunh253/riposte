@@ -102,6 +102,10 @@ type World struct {
 	Browse func(ctx context.Context, page string) error
 	// Self is the command that starts this program again.
 	Self []string
+	// Shortcut is nil outside of Rex.
+	Shortcut Shortcut
+	// Front brings a Rex tab to the front in its session, and returns the session and the window.
+	Front func(ctx context.Context, tab string) (room, window string, err error)
 
 	// answers reads In line by line. There's only one, because a reader takes more than it returns.
 	answers *bufio.Reader
@@ -126,6 +130,8 @@ type commands struct {
 	Setup  setupCommand  `cmd:"" help:"Propose a configuration, and save it if you agree."`
 	Doctor doctorCommand `cmd:"" help:"Check that everything works."`
 	Skills skillsCommand `cmd:"" help:"The Claude Code skills that come with Riposte."`
+
+	Palette paletteCommand `cmd:"" hidden:"" help:"What Rex's command palette shows and does."`
 
 	Version kong.VersionFlag `help:"Show the version."`
 }

@@ -21,8 +21,8 @@ import (
 // lookAgain is how often the dashboard looks for what other processes changed.
 const lookAgain = 500 * time.Millisecond
 
-// patience is how long Claude Code may take to list its sessions.
-const patience = 5 * time.Second
+// answerTime is how long Claude Code may take to list its sessions.
+const answerTime = 5 * time.Second
 
 type dashboardCommand struct {
 	Demo bool `help:"Try it out with made-up pull requests. Nothing real is read or changed."`
@@ -192,7 +192,7 @@ func (w World) gatherer(github GitHub, memory Memory, settings config.Config) ga
 // claude finds out what Claude is doing. With an error, whatever it couldn't find out is as before.
 func (w World) claude(ctx context.Context, memory Memory, settings config.Config, before tui.Claude) (tui.Claude, error) {
 	// What Claude asks for is in the database, so a Claude Code that hangs mustn't keep it from you.
-	patient, cancel := context.WithTimeoutCause(ctx, patience, errors.New("it didn't answer"))
+	patient, cancel := context.WithTimeoutCause(ctx, answerTime, errors.New("it didn't answer"))
 	defer cancel()
 	now := before
 	sessions, err1 := w.Desk(memory, settings).All(patient)

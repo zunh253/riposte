@@ -98,6 +98,18 @@ func (p Place) ClaudeSkills() string {
 	return filepath.Join(base, "skills")
 }
 
+// Rex is where Rex reads its configuration.
+func (p Place) Rex() string {
+	if path := p.Env("REX_CONFIG"); filepath.IsAbs(path) {
+		return path
+	}
+	base := p.Env("XDG_CONFIG_HOME")
+	if !filepath.IsAbs(base) {
+		base = filepath.Join(p.Home, ".config")
+	}
+	return filepath.Join(base, "rex", "init.lua")
+}
+
 func (p Place) folder(variable string, fallback ...string) string {
 	base := p.Env(variable)
 	if !filepath.IsAbs(base) { // the XDG rules say to ignore a relative path

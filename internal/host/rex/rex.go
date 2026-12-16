@@ -113,12 +113,9 @@ func (r Rex) Open(ctx context.Context, wish session.Wish) (session.Opened, error
 // Show brings the tab to the front. If it's in another session, the device you're using has to switch there, which Rex
 // only allows with Remote Control.
 func (r Rex) Show(ctx context.Context, s session.Session) (session.Step, error) {
-	there, err := r.sessionOf(ctx, s.Tab)
+	there, err := r.front(ctx, s.Tab)
 	if err != nil {
 		return session.Step{}, err
-	}
-	if _, err := r.Run(ctx, "rex", "focus", "--session", s.Tab, s.Tab); err != nil {
-		return session.Step{}, fmt.Errorf("bring the tab to the front: %w", gone(err))
 	}
 	if r.Here == "" {
 		return session.Step{Advice: fmt.Sprintf("Its tab is in front in the Rex session %q.", clean.Line(there.Label))}, nil
@@ -138,6 +135,27 @@ func (r Rex) Show(ctx context.Context, s session.Session) (session.Step, error) 
 		}
 	}
 	return session.Step{Advice: fmt.Sprintf("Open the Rex session %q. Its tab is in front there.\nWith Remote Control in Rex's settings, Riposte can take you there.", clean.Line(there.Label))}, nil
+}
+
+// Front brings the tab to the front in its session, and says where that is. Going there is up to the device.
+func (r Rex) Front(ctx context.Context, tab string) (room, window string, err error) {
+	there, err := r.front(ctx, tab)
+	if err != nil {
+		return "", "", err
+	}
+	window, _ = there.find(tab)
+	return there.ID, window, nil
+}
+
+func (r Rex) front(ctx context.Context, tab string) (place, error) {
+	there, err := r.sessionOf(ctx, tab)
+	if err != nil {
+		return place{}, err
+	}
+	if _, err := r.Run(ctx, "rex", "focus", "--session", tab, tab); err != nil {
+		return place{}, fmt.Errorf("bring the tab to the front: %w", gone(err))
+	}
+	return there, nil
 }
 
 // Browse opens a page on the device that you're using at the moment. That needs Remote Control too.
