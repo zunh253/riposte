@@ -1,0 +1,8 @@
+✅ GitHub         signed in as aiko
+✅ GitHub CLI     gh 1.2
+✅ Claude Code    claude 1.2
+💡 Terminal       Rex is installed, but this isn't it
+                  Open Riposte in Rex to get sessions as tabs.
+✅ Configuration  0 teams, 0 repositories
+✅ Privacy        only you can read Riposte's files
+🔎 Checking…

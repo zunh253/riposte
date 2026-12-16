@@ -101,6 +101,12 @@ const (
 	Running CheckResult = "running"
 )
 
+// Summary is the little that a search tells about a pull request.
+type Summary struct {
+	Ref   Ref
+	Title string
+}
+
 // Person is someone on GitHub, a bot included.
 type Person struct {
 	Login string

@@ -75,6 +75,8 @@ linters:
             - "**/internal/follow/**"
             - "**/internal/hold/**"
             - "**/internal/session/**"
+            - "**/internal/setup/**"
+            - "**/internal/doctor/**"
             - "!$test"
           deny:
             - pkg: github.com/zunh253/riposte/internal/github

@@ -11,6 +11,7 @@
 - [ ] 2.2 `skills install`, including the question when a file was edited
 - [ ] 2.3 `skills status`
 - [ ] 2.4 Install from a folder while developing
+- [ ] 2.5 Offer it in `setup` and check it in `doctor`
 
 ## 3. Switching
 

@@ -21,4 +21,5 @@
 - [ ] 4.1 Link sessions from inside the skill's commands
 - [ ] 4.2 Start with hold or auto, and refuse a second session
 - [ ] 4.3 `start`
-- [ ] 4.4 The Rex shortcut that lists what needs you in its command palette
+- [ ] 4.4 The Rex shortcut that lists what needs you in its command palette, offered by `setup`
+- [ ] 4.5 `doctor` explains Remote Control in Rex when jumping needs it

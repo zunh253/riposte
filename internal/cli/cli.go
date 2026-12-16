@@ -10,8 +10,11 @@ import (
 
 	"github.com/alecthomas/kong"
 
+	"github.com/zunh253/riposte/internal/config"
+	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/setup"
 )
 
 // How the program ends. The skills rely on these numbers.
@@ -28,6 +31,7 @@ type GitHub interface {
 	follow.Source
 	Timeline(ctx context.Context, ref pull.Ref) (pull.Timeline, error)
 	ForBranch(ctx context.Context, repository pull.Repository, branch string) (pull.Ref, error)
+	Recent(ctx context.Context, since time.Time) ([]pull.Summary, error)
 }
 
 // Events is how the commands hear about changes.
@@ -51,6 +55,7 @@ type Checkout interface {
 
 // World is everything outside the program that commands need. What takes time or can fail is made on first use.
 type World struct {
+	In       io.Reader
 	Out, Err io.Writer
 	Version  string
 	Now      func() time.Time
@@ -59,6 +64,12 @@ type World struct {
 	Memory   func(ctx context.Context) (Memory, error)
 	Events   Events
 	Checkout Checkout
+	// Place says where the configuration and the data are.
+	Place config.Place
+	// Local is what setup reads from this computer.
+	Local setup.Sources
+	// Parts are what doctor checks.
+	Parts doctor.Parts
 }
 
 type commands struct {
@@ -66,6 +77,8 @@ type commands struct {
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
 	History historyCommand `cmd:"" help:"Show who did what, and when."`
 	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
+	Setup   setupCommand   `cmd:"" help:"Propose a configuration, and save it if you agree."`
+	Doctor  doctorCommand  `cmd:"" help:"Check that everything works."`
 
 	Version kong.VersionFlag `help:"Show the version."`
 }

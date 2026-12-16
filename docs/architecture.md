@@ -30,6 +30,8 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/board` | What needs you, the order, the one sentence | Rules |
 | `internal/week` | Working hours, the numbers and their trends | Rules |
 | `internal/follow` | Waiting for news on one PR | Flow |
+| `internal/setup` | Proposes a configuration from what it finds | Flow |
+| `internal/doctor` | Checks that all the parts work together | Flow |
 | `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
@@ -38,7 +40,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
 | `internal/alert` | Notifications and sounds | Edge |
-| `internal/git` | The repository and branch you're in | Edge |
+| `internal/git` | The repository and branch you're in, and your clones | Edge |
 | `internal/program` | Starts other programs, without a shell. Nothing else may. | Edge |
 | `internal/clean` | Makes other people's text safe to show | Edge |
 | `internal/tui` | Screens | Face |

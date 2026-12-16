@@ -24,6 +24,7 @@
 - [ ] 4.5 Help, find and all states from the design spec
 - [ ] 4.6 Keys, clicks and taps, with changeable keys
 - [ ] 4.7 A mode with made-up data, for development and screenshots
+- [ ] 4.8 Apply configuration changes while running, and offer the setup when there's none
 
 ## 5. Command
 

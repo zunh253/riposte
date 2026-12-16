@@ -23,6 +23,18 @@ type Repository struct {
 
 func (r Repository) String() string { return r.Owner + "/" + r.Name }
 
+// Same compares two repositories the way GitHub does, without regard to upper and lower case.
+func (r Repository) Same(other Repository) bool { return strings.EqualFold(r.String(), other.String()) }
+
+// ParseRepository reads the form owner/name.
+func ParseRepository(text string) (Repository, error) {
+	owner, name, found := strings.Cut(text, "/")
+	if !found {
+		return Repository{}, fmt.Errorf("%q is no repository, such as acme/web-app", text)
+	}
+	return NewRepository(owner, name)
+}
+
 // Repository returns the repository that the pull request belongs to.
 func (r Ref) Repository() Repository { return Repository{Owner: r.Owner, Name: r.Repo} }
 

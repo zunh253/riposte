@@ -22,6 +22,9 @@ This is the reason Riposte exists: one look that says what needs you, and one ke
 
 ### Modified Capabilities
 
+- `configuration`: changes apply while the dashboard runs
+- `setup`: the dashboard offers it when there's no configuration
+
 ## Impact
 
 `riposte` opens the dashboard. New command `list`.
