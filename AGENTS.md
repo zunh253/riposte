@@ -18,7 +18,7 @@ Each fact has one home. Link to it instead of repeating it.
 ## Working here
 
 - Run `mise run check` before you say that something is done. `mise run audit` after touching dependencies or workflows.
-- Take an issue, and implement its OpenSpec change with `/openspec-apply-change`. Archive the change in the same pull request.
+- Take an issue, and implement its OpenSpec change with `/openspec-apply-change`. Big changes take several pull requests, and the last one archives the change.
 - Behaviour that isn't in a spec gets a change first.
 - "Prove first" tasks come before anything built on them. Write the result into the table in `docs/architecture.md`.
 

@@ -28,7 +28,7 @@ Without mise: install Go and the tools listed in [`mise.toml`](mise.toml), and r
 
 1. **An issue** says what's missing and for whom.
 2. **An OpenSpec change** in `openspec/changes/` says exactly how it should behave. Start one with `/openspec-propose`. Small fixes that don't change behaviour don't need one.
-3. **A pull request** has the code, the tests and the archived change together.
+3. **A pull request** has the code and its tests. Big changes take several, and the last one archives the change.
 4. **A milestone** is a release.
 
 ## Rules that matter
