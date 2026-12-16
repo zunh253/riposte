@@ -3,6 +3,7 @@ package cli
 import (
 	"io/fs"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -24,14 +25,19 @@ func TestEveryCommandInTheSkillsExists(t *testing.T) {
 			t.Errorf("/%s mentions only %d commands, so this test may miss some", name, len(found))
 		}
 		for _, match := range found {
-			line := strings.NewReplacer("'<PR url>'", "acme/web-app#95", "<full head sha from state>", "3f9c2ab", "<file>", "skilltext_internal_test.go",
+			line := strings.NewReplacer("'<PR url>'", "acme/web-app#95", "<full head sha from state>", "3f9c2ab", "<file>", "skilltext_internal_test.go", "<number>", "3",
 				"…", "--head 3f9c2ab --text-file skilltext_internal_test.go", "[", "", "]", "", " *", " acme/web-app#95").Replace(match[1])
 			args := strings.Fields(line)
+			if args[0] == "ask" { // only hold is about a commit
+				args = slices.DeleteFunc(args, func(arg string) bool { return arg == "--head" || arg == "3f9c2ab" })
+			}
 			if strings.HasSuffix(match[1], " *") {
 				// A permission rule leaves the options open.
 				switch args[0] {
 				case "hold":
 					args = append(args, "--head", "3f9c2ab", "--text-file", "skilltext_internal_test.go", "--role", "author")
+				case "ask":
+					args = append(args, "--text-file", "skilltext_internal_test.go", "--role", "author")
 				case "state", "watch":
 					args = append(args, "--role", "author")
 				}

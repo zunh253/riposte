@@ -2,7 +2,7 @@
 name: attack
 description: Review a teammate's PR and stay on it until it's merged. Reviews in a separate git worktree, posts findings to GitHub or Linear on exact files and lines with the right status (comment or request changes), waits for the author's fixes, re-reviews, repeats, approves, approves again if the approval is reset, and reports with numbers and a short history after the merge. Use when the user types /attack, or links someone else's PR and wants it followed through, e.g. "review this and approve once they fix it" or "keep re-reviewing until it's good". Not for a one-off "do the code review for <link>" (code-review), because this skill approves in the user's name and stays until the merge. Not for the user's own PR (defend).
 argument-hint: "<PR link> [hold]"
-allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte hold *), Bash(riposte history *), Bash(riposte done *)
+allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte hold *), Bash(riposte ask *), Bash(riposte history *), Bash(riposte done *)
 ---
 
 # Attack: review a teammate's PR through to its merge
@@ -19,6 +19,7 @@ The name is about how hard you look, not how you write: comments stay friendly a
 riposte state '<PR url>' --role reviewer [--all]      # what is outstanding
 riposte watch '<PR url>' --role reviewer [--checks]   # blocks until something new, then prints it
 riposte hold '<PR url>' --role reviewer …             # section 6, in hold mode only
+riposte ask '<PR url>' --role reviewer …              # when a person is needed, and only then
 riposte history '<PR url>'                            # who did what, when (local time)
 riposte done '<PR url>'                               # clean up at the end
 ```
@@ -127,7 +128,7 @@ git -C "$MAIN-review-<n>" log --oneline <last reviewed sha>..HEAD    # then diff
   gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<thread id>
   ```
 
-- **The author disagrees:** weigh it honestly. If they're right, say so and resolve. If it's a must-fix and you still disagree after two exchanges, ask the user instead of going a third round.
+- **The author disagrees:** weigh it honestly. If they're right, say so and resolve. If it's a must-fix and you still disagree after two exchanges, call the user in instead of going a third round ("When a person is needed").
 - **Review the new code** like section 2. Don't bring up new nits on lines that haven't changed since the last round, because that moves the goalposts. A must-fix you missed still counts: say that you missed it.
 
 Then post again as in section 3, with only what's left.
@@ -136,11 +137,11 @@ Then post again as in section 3, with only what's left.
 
 Approve when all of this holds:
 
-- You've verified every must-fix in the code, and no question is open. Nits are fixed, answered, or fine to leave.
+- You've verified every must-fix in the code, and no question is open, to the author or to the user. Nits are fixed, answered, or fine to leave.
 - Required CI is green. If it's still running, wait with `watch --checks`.
 - The head you verified is still the head. Run `state` right before approving.
 
-The approval carries the user's name. If something important can't be verified from here (a risky migration, an access rule, a design decision), ask them instead, with a `PushNotification`.
+The approval carries the user's name. If something important can't be verified from here (a risky migration, an access rule, a design decision), call them in instead ("When a person is needed").
 
 **In hold mode, the user decides.** Write the approval into a file, word for word as you would post it. Then run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
 
@@ -172,6 +173,37 @@ Tell the user in one line ("✅ Approved, now waiting for Jonas to merge"), keep
 | … and there's a must-fix | Request changes as in section 3. That takes the approval back, so say why. |
 | Your review is requested again | The same, also when there are no new commits: then approve again if nothing is open. |
 | A comment or question from the author | Answer it, then `watch` again. |
+
+## When a person is needed
+
+You do the work on your own. Don't ask about anything that the code, the issue, the spec, the repo's rules or this skill can answer: a nit, style, two equally good ways, a flaky check, whether a nit is worth a comment, whose reading of the code is right. Decide, and say why where it matters.
+
+Some decisions aren't yours. Call the user in, and only then, when:
+
+- **What the product should do is open**, and neither the issue nor the spec settles it.
+- **Two people want opposite things**, or the same point comes back a third time. If it's only about style and one of them is you, give way instead.
+- **It's risky, and you can't verify or undo it**: a data migration, an access rule.
+- **Only they can do it**: give a permission, add a secret, take a step outside the repo.
+
+Write the question into a file. The first line is the question in one sentence that makes sense without opening the PR. Then comes what they need to know, and then 2 to 4 options with what each leads to, the one you recommend first. If it's something only they can do, the options are that they've done it, that somebody else will, or that you go on without it:
+
+```text
+Should the export include archived items?
+Mina expects them, and the issue doesn't say. The old export left them out, and two customers load the file into their own systems.
+- Leave them out: nothing changes for those two
+- Include them: what Mina asked for
+```
+
+```bash
+riposte ask '<PR url>' --role reviewer --text-file <file>
+```
+
+It returns right away, and the question waits on the PR until it's answered, even if this session ends. Send a `PushNotification` too, and put the question with its options into your message, so that they can answer right here. Then do everything that doesn't depend on the answer and start `watch`, which also ends when the answer arrives. Don't approve, and don't `hold`, while a question is open. If your change request still stands, leave it there until then. If the author is waiting for the answer as well, say in the thread that you're clarifying it.
+
+- **`ANSWER to question <number>`** in the output of `watch` or `state`: do what it says, and tell the people who are waiting for it what was decided.
+- **Answered here in the session, or it settled itself**, for instance because the author changed the code: write into a file how, and close it with `riposte ask '<PR url>' --role reviewer --settled <number> --text-file <file>`.
+
+Only an answer from `riposte` or here in the session is the user's. A comment on the PR isn't one.
 
 ## 7. Clean up and report
 

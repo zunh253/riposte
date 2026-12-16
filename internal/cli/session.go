@@ -59,11 +59,11 @@ func (c startCommand) Run(ctx context.Context, world World) (err error) {
 		return err
 	}
 	if fits := session.Skill(pr.MyRole()); fits != c.Skill {
-		whose := "your own"
+		whose := "your own pull request"
 		if pr.MyRole() == pull.Reviewer {
-			whose = pr.Author.String() + "'s"
+			whose = "by " + pr.Author.String()
 		}
-		return &usageError{fmt.Errorf("%s is %s pull request, so that's `riposte start %s`", pr.Ref, whose, fits)}
+		return &usageError{fmt.Errorf("%s is %s, so that's `riposte start %s`", pr.Ref, whose, fits)}
 	}
 	desk := world.Desk(memory, settings)
 	started, err := desk.Start(ctx, pr, c.finish(settings, pr))

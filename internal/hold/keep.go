@@ -8,6 +8,7 @@ import (
 
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/question"
 )
 
 const (
@@ -31,6 +32,8 @@ type Memory interface {
 type Keeper struct {
 	Memory  Memory
 	Watcher follow.Watcher
+	// Answers end the wait like news from GitHub does.
+	Answers question.Answers
 }
 
 // Result is how a hold ended.
@@ -134,7 +137,7 @@ func (k Keeper) watch(ctx context.Context, wish follow.Wish) <-chan found {
 	wish.Limit = watchLimit
 	go func() {
 		for {
-			result, err := k.Watcher.Watch(ctx, wish)
+			result, err := question.Watch(ctx, k.Answers, k.Watcher, wish)
 			if err != nil || !result.Quiet {
 				out <- found{result.PR, err}
 				return

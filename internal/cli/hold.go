@@ -53,7 +53,7 @@ func (c holdCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
-	keeper := hold.Keeper{Memory: memory, Watcher: follow.Watcher{Source: github, Events: world.Events, Now: world.Now}}
+	keeper := hold.Keeper{Memory: memory, Answers: memory, Watcher: follow.Watcher{Source: github, Events: world.Events, Now: world.Now}}
 	result, err := keeper.Keep(ctx, hold.Hold{Ref: ref, Kind: hold.KindFor(c.Role), Head: c.Head, Text: text}, follow.Wish{Ref: ref, Role: c.Role, Seen: seen})
 	if err != nil {
 		return err

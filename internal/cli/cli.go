@@ -53,6 +53,7 @@ type Memory interface {
 	hold.Memory
 	session.Memory
 	session.Linker
+	Questions
 	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
 	Close() error
 }
@@ -95,6 +96,7 @@ type commands struct {
 	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
 	Hold    holdCommand    `cmd:"" help:"Wait until the user gives the go-ahead for a merge or an approval."`
+	Ask     askCommand     `cmd:"" help:"Ask the user something that only a person can decide, and go on."`
 	History historyCommand `cmd:"" help:"Show who did what, and when."`
 	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
 

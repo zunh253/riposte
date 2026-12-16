@@ -8,7 +8,7 @@ Claude should do the work as its skill says, without asking about every step. Bu
 
 - The skills go on by themselves and say exactly when a person is really needed.
 - In those cases Claude calls you in with a question, its options and a recommendation, and goes on with everything else.
-- The dashboard shows the question on the pull request, and you answer it there or in the session.
+- You answer in the session or, as soon as it exists, in the dashboard.
 
 ## Capabilities
 

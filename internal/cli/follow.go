@@ -11,6 +11,7 @@ import (
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/question"
 )
 
 type stateCommand struct {
@@ -79,7 +80,7 @@ func (c watchCommand) Run(ctx context.Context, world World) (err error) {
 		return err
 	}
 	watcher := follow.Watcher{Source: github, Events: world.Events, Now: world.Now}
-	result, err := watcher.Watch(ctx, follow.Wish{
+	result, err := question.Watch(ctx, memory, watcher, follow.Wish{
 		Ref: ref, Role: c.Role, Seen: seen, Checks: c.Checks, Limit: time.Duration(c.MaxHours * float64(time.Hour)),
 	})
 	if err != nil {
@@ -119,7 +120,11 @@ func (c historyCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
-	lines := append(timeline.Lines(), hold.Lines(holds, timeline.Me)...)
+	questions, err := memory.QuestionsOf(ctx, ref)
+	if err != nil {
+		return err
+	}
+	lines := slices.Concat(timeline.Lines(), hold.Lines(holds, timeline.Me), question.Lines(questions, timeline.Me))
 	slices.SortStableFunc(lines, func(a, b pull.Line) int { return a.At.Compare(b.At) })
 	return world.print(historyText(timeline, lines, world.Zone, world.Now()))
 }
@@ -170,10 +175,28 @@ func (w World) open(ctx context.Context) (GitHub, Memory, error) {
 // show prints first and remembers afterwards, so that nothing counts as seen that nobody could read.
 func (w World) show(ctx context.Context, memory Memory, pr pull.PR, role pull.Role, seen pull.Seen, all bool) error {
 	now := w.Now()
-	if err := w.print(stateText(pr.Look(role, seen, all, now), w.Zone)); err != nil {
+	if pr.State != pull.Open {
+		if err := memory.EndQuestionsOf(ctx, pr.Ref, now); err != nil {
+			return err
+		}
+	}
+	answers, err := memory.NewAnswers(ctx, pr.Ref, role)
+	if err != nil {
+		return err
+	}
+	questions, err := memory.QuestionsOf(ctx, pr.Ref)
+	if err != nil {
+		return err
+	}
+	p := &page{zone: w.Zone}
+	openText(p, questions)
+	if err := w.print(answersText(answers) + stateText(pr.Look(role, seen, all, now), w.Zone) + p.String()); err != nil {
 		return err
 	}
 	w.remindOfSkills()
+	if err := memory.Told(ctx, answers); err != nil {
+		return err
+	}
 	return memory.SaveSeen(ctx, pr.Ref, role, pull.SeenFrom(pr.Signals(role, now, true)), now)
 }
 

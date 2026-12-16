@@ -21,6 +21,22 @@ type Hold struct {
 	Ended    int64
 }
 
+type Question struct {
+	ID      int64
+	Owner   string
+	Repo    string
+	Number  int64
+	Role    string
+	Text    string
+	Context string
+	Options string
+	Asked   int64
+	Outcome string
+	Answer  string
+	Ended   int64
+	Told    int64
+}
+
 type Seen struct {
 	Owner  string
 	Repo   string
