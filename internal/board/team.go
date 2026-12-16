@@ -44,6 +44,34 @@ func (t Teams) Auto() []string {
 	return keys
 }
 
+// Unasked returns the teams and repositories for which Claude now finishes without asking, and didn't before. What was
+// unseen stays in there for as long as it's true. A repository is only named when its team isn't.
+func (t Teams) Unasked(before Teams, unseen []string) []string {
+	var out []string
+	known := func(team Team, name string) bool {
+		return team.Finish == Auto && !slices.ContainsFunc(unseen, func(u string) bool { return strings.EqualFold(u, team.Key) || strings.EqualFold(u, name) })
+	}
+	for _, team := range t {
+		if team.Finish != Auto {
+			continue
+		}
+		i := slices.IndexFunc(before, func(b Team) bool { return b.Key == team.Key })
+		if i < 0 || !known(before[i], team.Key) {
+			out = append(out, team.Key)
+			continue
+		}
+		for _, repository := range team.Repos {
+			name := repository.String()
+			now, _ := t.Of("", repository)
+			was, _ := before.Of("", repository)
+			if now.Key == team.Key && !known(was, name) && !slices.Contains(out, name) {
+				out = append(out, name)
+			}
+		}
+	}
+	return out
+}
+
 // Of finds the team of a pull request by the issue key in its title, or else by its repository.
 func (t Teams) Of(title string, repository pull.Repository) (Team, bool) {
 	if key := IssueKey(title); key != "" {

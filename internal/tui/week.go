@@ -73,7 +73,7 @@ func (d *Dashboard) inWeek(a action) action {
 		d.week.scroll.by(a.n)
 	case scrollDetails, scrollList:
 		d.week.scroll.by(a.n)
-	case back, help, quit, pick, otherWeek, writeReport, openReport:
+	case back, help, quit, pick, otherWeek, writeReport, openReport, seenUnasked:
 		return a
 	}
 	return action{}
@@ -216,10 +216,10 @@ func (d *Dashboard) remind() tea.Cmd {
 }
 
 // drawWeek fills the whole screen.
-func (d *Dashboard) drawWeek() *sheet {
+func (d *Dashboard) drawWeek(height int) *sheet {
 	out := d.weekHeader()
 	below := d.weekFooter()
-	out.below(d.week.scroll.show(d.weekText(), d.height-out.height()-below.height(), 0, 0, action{verb: scrollDetails}, d.look))
+	out.below(d.week.scroll.show(d.weekText(), height-out.height()-below.height(), 0, 0, action{verb: scrollDetails}, d.look))
 	out.below(below)
 	return out
 }
@@ -251,7 +251,7 @@ func (d *Dashboard) weekHeader() *sheet {
 func (d *Dashboard) weekFooter() *sheet {
 	l := d.look
 	out := newSheet(d.width)
-	if d.notice != "" && d.now().Before(d.until) {
+	if d.saying() {
 		for _, line := range wrap(d.notice, d.width-2) {
 			out.addFor(action{verb: back}, " "+l.as(plain, line))
 		}

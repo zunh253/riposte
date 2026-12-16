@@ -41,6 +41,7 @@ const (
 	otherWeek
 	writeReport
 	openReport
+	seenUnasked
 )
 
 // action is a verb with what it's about.

@@ -108,6 +108,7 @@ The list changes while you use it, and some buttons can't be undone. So:
 - **A tap is for what was there when you aimed.** If the screen changed by itself within the last half second, the tap counts for the picture before. The second tap of a double tap never does something else than the first.
 - **The facts in a go-ahead are about the same commit.** If the list still knows an older one, the dialog says that its approvals and checks aren't read yet.
 - **What you asked for gets finished**, even if you quit right after. The dashboard closes a moment later then.
+- **Confirming that Claude no longer asks is the last thing `Esc` does.** First it closes everything else, and the key is only shown when it confirms.
 - **A key that can't do anything says why.**
 
 ## The week
@@ -182,6 +183,7 @@ Everything with a key also has something to click. [Every key can be changed](co
 | **Signed out of GitHub** | What's wrong and the command that fixes it, on top of the list: `gh auth login` |
 | **A repo without a folder** | The PR is listed as usual. Attack and defend explain which setting is missing. |
 | **Claude stopped by itself** | "Claude stopped". It counts as needing you, and Enter takes you there. |
+| **Claude stops asking you** | After a change to the configuration: for which teams or repos Claude now merges and approves by itself, in yellow on top of every screen. It stays until you confirm it with `Esc` or a tap. |
 | **Something else went wrong** | What happened, in the footer, for a few seconds |
 
 An error always says what happened, what still works and what to do. Never just a code.

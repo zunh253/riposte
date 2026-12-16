@@ -21,7 +21,7 @@ You can keep the file with your other dotfiles and link to it. `riposte setup` f
 
 `riposte skills install` adds the `/riposte` skill to Claude Code. With it, Claude knows where the file is, reads this page for your version, changes as little as possible, and checks the result. You don't have to type `/riposte`: it's enough to mention Riposte.
 
-Claude only sets `finish = "auto"` when you ask for exactly that. If it ever changes, an open dashboard says so, and `riposte config check` lists the teams it's set for.
+Claude only sets `finish = "auto"` when you ask for exactly that, and asks before it adds a repo to a team that has it. If either ever happens, an open dashboard says so on top of every screen until you press `Esc` or tap on it. `riposte config check` lists the teams it's set for.
 
 `riposte config docs` shows this page in the terminal.
 

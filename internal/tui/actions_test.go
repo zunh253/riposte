@@ -498,23 +498,116 @@ func TestConfigurationChanges(t *testing.T) {
 		a.press("o", "b")
 		a.did("browse https://github.com/acme/design-kit/pull/166")
 
-		// Whoever changed the file, you should know when Claude stops asking.
-		auto := settings
-		auto.Teams = slices.Clone(settings.Teams)
-		for i := range auto.Teams {
-			auto.Teams[i].Finish = board.Auto
-		}
-		a.world.announce <- tui.Change{Settings: &auto}
-		a.pass(time.Millisecond)
-		a.shows("The configuration changed. Claude now merges and approves by itself for WEB and API.")
-		a.world.announce <- tui.Change{Settings: &auto}
-		a.pass(time.Millisecond)
-		a.shows("The configuration changed.")
-		a.hides("by itself for")
-
 		a.world.announce <- tui.Change{Mistake: errors.New("line 3: there's no setting \"teem\"")}
 		a.pass(time.Millisecond)
 		a.shows("The new configuration can't be used, so the old one stays. Line 3: there's no setting \"teem\".")
+	})
+}
+
+// finishing changes who finishes by itself while the dashboard is open.
+func (a *app) finishing(keys ...string) {
+	a.t.Helper()
+	settings := demo.Settings(time.UTC)
+	for i, team := range settings.Teams {
+		if slices.Contains(keys, team.Key) {
+			settings.Teams[i].Finish = board.Auto
+		}
+	}
+	a.changes(settings)
+}
+
+func (a *app) changes(settings config.Config) {
+	a.t.Helper()
+	a.world.announce <- tui.Change{Settings: &settings}
+	a.pass(time.Millisecond)
+}
+
+const unasked = "Claude now merges and approves by itself for "
+
+// An instruction to Claude can't prevent that somebody changes the file. So whoever did it, you have to see when Claude
+// stops asking, also when you were away and more happened since.
+func TestSaysUntilYouveSeenItThatClaudeStopsAsking(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.finishing("API")
+		a.shows(unasked+"API.", "The configuration changed.")
+		a.finishing("API")
+		a.shows(unasked + "API.")
+		a.finishing("WEB", "API")
+		a.shows(unasked + "WEB and API.")
+		a.world.announce <- tui.Change{Mistake: errors.New("line 3: typo")}
+		a.pass(time.Hour)
+		a.shows(unasked+"WEB and API.", "esc  OK")
+
+		a.press("/")
+		a.shows(unasked + "WEB and API.")
+		a.press("esc", "w")
+		a.shows(unasked+"WEB and API.", "esc  Back")
+		a.hides("esc  OK")
+		a.press("esc", "?", "esc")
+		a.shows(unasked+"WEB and API.", "esc  OK")
+
+		a.finishing("WEB") // what isn't true any more doesn't have to be confirmed
+		a.shows(unasked + "WEB.")
+		a.pass(time.Minute)
+		a.press("esc")
+		a.hides("by itself for")
+		a.finishing("WEB")
+		a.hides("by itself for")
+
+		settings := demo.Settings(time.UTC)
+		settings.Teams[0].Finish = board.Auto
+		settings.Teams[0].Repos = append(settings.Teams[0].Repos, pull.Repository{Owner: "acme", Name: "billing"})
+		a.changes(settings)
+		a.shows(unasked + "acme/billing.")
+		a.tap("OK") // at once, so that's for what was there before
+		a.shows(unasked + "acme/billing.")
+		a.pass(time.Second)
+		a.tap("OK")
+		a.hides("by itself for")
+	})
+}
+
+func TestSaysItOnAPhone(t *testing.T) {
+	t.Parallel()
+	open(t, 42, 16, nil, func(a *app) {
+		a.press("enter")
+		a.finishing("WEB", "API", "KIT")
+		a.pass(time.Minute)
+		a.shows("Claude now merges and approves by", "OK", "itself for WEB, API and KIT.", "‹ Back")
+		a.hides("esc")
+		a.tap("‹ Back")
+		a.shows("itself for WEB, API and KIT.")
+		a.pass(time.Second) // or it would be a double tap
+		a.tap("itself for")
+		a.hides("itself for")
+	})
+}
+
+// What was meant for something else doesn't confirm anything.
+func TestConfirmsOnlyOnPurpose(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.finishing("API")
+		a.press("esc") // that's for the message in the footer
+		a.hides("The configuration changed.")
+		a.shows(unasked + "API.")
+
+		a.finishing("API")
+		a.pass(time.Second)
+		a.tap("The configuration changed.")
+		a.hides("The configuration changed.")
+		a.shows(unasked + "API.")
+
+		a.pass(time.Second)
+		a.finishing("API")
+		a.pass(time.Second)
+		a.shows("The configuration changed.")
+		for strings.Contains(a.text(), "The configuration changed.") {
+			a.pass(10 * time.Millisecond)
+		}
+		a.click(a.tapped[0], a.tapped[1]) // it has just disappeared under the finger
+		a.shows(unasked + "API.")
 	})
 }
 

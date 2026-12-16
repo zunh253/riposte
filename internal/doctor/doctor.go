@@ -123,11 +123,16 @@ func (p Parts) skills(context.Context) []Finding {
 			old = append(old, name)
 		}
 	}
+	var wrong []string
+	if len(missing) > 0 {
+		wrong = append(wrong, board.And(missing)+" missing")
+	}
+	if len(old) > 0 {
+		wrong = append(wrong, board.And(old)+" from another version")
+	}
 	switch {
-	case len(missing) > 0:
-		return one(level, part, board.And(missing)+" missing", fix)
-	case len(old) > 0:
-		return one(Hint, part, board.And(old)+" from another version", fix)
+	case len(wrong) > 0:
+		return one(level, part, strings.Join(wrong, ", "), fix)
 	case len(names) == 1:
 		return one(Good, part, names[0]+" is up to date", "")
 	}

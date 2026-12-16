@@ -104,6 +104,10 @@ type Dashboard struct {
 	reminder reminder
 	notice   string
 	until    time.Time
+	// unasked is for what Claude now finishes without asking, until you've confirmed that you saw it. The key for going back
+	// only confirms that while the screen says so.
+	unasked     []string
+	escConfirms bool
 	// quitting says that you closed it, so it shouldn't come back by itself.
 	quitting bool
 	moved    map[string]time.Time
@@ -442,13 +446,9 @@ func (d *Dashboard) react(msg changeMsg) tea.Cmd {
 		d.say("The new configuration can't be used, so the old one stays. " + sentence(msg.change.Mistake))
 	}
 	if msg.change.Settings != nil {
-		text := "The configuration changed."
-		before := d.settings.Teams.Auto()
-		if auto := slices.DeleteFunc(msg.change.Settings.Teams.Auto(), func(key string) bool { return slices.Contains(before, key) }); len(auto) > 0 {
-			text += " Claude now merges and approves by itself for " + board.And(auto) + "."
-		}
+		d.unasked = msg.change.Settings.Teams.Unasked(d.settings.Teams, d.unasked)
 		d.apply(*msg.change.Settings)
-		d.say(text)
+		d.say("The configuration changed.")
 		d.arrange()
 		return tea.Batch(d.waitForChange(), d.askAboutClaude(), d.refresh())
 	}
@@ -465,6 +465,8 @@ func (d *Dashboard) say(text string) {
 		d.notice, d.until = text, d.now().Add(noticeTime)
 	}
 }
+
+func (d *Dashboard) saying() bool { return d.notice != "" && d.now().Before(d.until) }
 
 // arrange works out the list again, and keeps the selection on the same pull request.
 func (d *Dashboard) arrange() {
@@ -725,6 +727,8 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		return d.writeReport()
 	case openReport:
 		return d.openReport()
+	case seenUnasked:
+		d.unasked = nil
 	case nothing:
 	}
 	return nil
@@ -861,6 +865,11 @@ func (d *Dashboard) back() {
 	case d.notice != "":
 		d.notice = ""
 	}
+}
+
+// nothingToClose says that there's nothing to go back from.
+func (d *Dashboard) nothingToClose() bool {
+	return d.dialog == nil && d.week == nil && !d.answersHere() && !d.finding && d.query.value() == "" && !d.saying()
 }
 
 // chooseTeam shows one team, or all for 0.
