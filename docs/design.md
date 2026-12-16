@@ -27,7 +27,7 @@ The screens below are drawn at their real character size. They're the target, no
 ▌  Ready to merge                                         2 min │ ✅ Approved by Mina
                                                                 │ ✅ 12 checks passed
    web-app#95  Mark months held at the floor Jonas  ━━━━━━  2/4 │ ✅ 4 of 4 points resolved
-   Jonas pushed fixes, 2 points to check                 40 min │
+   Claude asks: round up, or leave them out?             12 min │
                                                                 │ HISTORY
    api#121  Rate limit the export endpoint    Mina  ━━━━━━   –  │ Mon 15:10  👀 Mina reviewed, 4 points
    Mina asked for your review                      overdue, 9 h │     15:36  🔧 Claude fixed all 4
@@ -61,7 +61,8 @@ The screens below are drawn at their real character size. They're the target, no
 
 | In the list | | In the details and history | |
 |---|---|---|---|
-| 🔔 | Needs you | ✅ ❌ | In order, or not |
+| 🔔 | Needs you | 🙋 | Claude asks you something |
+| | | ✅ ❌ | In order, or not |
 | 🤖 | With Claude | 👀 | Someone reviewed |
 | ⏳ | Waiting | 🔧 | Someone fixed or pushed |
 | 🎉 | Done today | 💬 | Someone commented |
@@ -97,7 +98,7 @@ When space runs out, things go in this order: the freshness note, the progress b
                                               ┊    🤖 Ready to squash 3f9c2ab
  web-app#95                   ━━━━━━  2/4     ┊       Merging deploys to the test site.
  Mark months held at the floor                ┊
- 2 points to check                 40 min     ┊   ╭────────────────────────────────────────╮
+ Claude asks: round up or not?     12 min     ┊   ╭────────────────────────────────────────╮
                                               ┊   │            Go ahead, merge             │
  api#121                      ━━━━━━   –      ┊   ╰────────────────────────────────────────╯
  Rate limit the export endpoint               ┊   ╭───────────────────╮╭───────────────────╮
@@ -116,6 +117,41 @@ When space runs out, things go in this order: the freshness note, the progress b
 - **Nothing needs a long press, a drag, a hover or a modifier key.** Scrolling works by swipe, and also by tapping `▲ more` and `▼ more` at the edges.
 - **Links open on the device you're holding.** They're real terminal links, so the phone opens them in its own browser.
 - **Writing is optional.** "Not yet" offers ready-made reasons (*wait for me*, *after the release*, *I want to look first*), with typing as the last choice.
+
+## When Claude asks
+
+Claude calls you in only when a person is really needed, so this has to be quick to understand and quick to answer.
+
+```text
+
+ WEB-311 Mark months held at the floor
+ Jonas · web-app#95 · opened Tue 15 Dec
+
+ 🙋 Claude asks  12 min ago
+
+ Months below 1 day: should the export round
+ them up, or leave them out? The issue only
+ says "show every month", and Mina and Jonas
+ read that differently.
+
+ ╭────────────────────────────────────────╮
+ │     1  Round them up (recommended)     │
+ ╰────────────────────────────────────────╯
+ ╭────────────────────────────────────────╮
+ │           2  Leave them out            │
+ ╰────────────────────────────────────────╯
+ ╭────────────────────────────────────────╮
+ │       r  Reply in your own words       │
+ ╰────────────────────────────────────────╯
+
+ 🤖 Meanwhile: checking the other 2 fixes
+```
+
+- The list shows the question itself, shortened. The PR stays under 🔔 **Needs you** until it's settled.
+- The question stands on its own: what's open, and why Claude can't settle it. At most five lines, then "more".
+- Up to four options, one key or tap each, with the recommended one first. `r` opens a line for your own words.
+- The last line says what Claude does meanwhile, so you know whether there's a hurry.
+- Claude asking for a permission or a login looks different: it says so, and the only button is "Claude", because that has to happen in its tab.
 
 ## Going ahead
 

@@ -31,7 +31,8 @@ Riposte always knows:
 
 1. 👀 **Attack** a teammate's PR with `a`. Claude reviews it in its own tab, follows the fixes and checks every one.
 2. 🔧 **Defend** your own with `d`. Claude answers comments with fixes and asks for another look.
-3. ✅ **Decide.** Claude stops right before the merge or the approval and shows you exactly what will happen. You say *go ahead* or *not yet*.
+3. 🙋 **Get called in.** Claude works on its own and comes to you only when a person is really needed: a product question, two reviewers who disagree, something risky. You see the question in the list, with its recommendation.
+4. ✅ **Decide.** Claude stops right before the merge or the approval and shows you exactly what will happen. You say *go ahead* or *not yet*.
 
 You can also let Claude finish by itself. Asking first is the default, because it's your name on the approval.
 
@@ -51,7 +52,6 @@ The same running dashboard, with buttons made for thumbs.
 - ⚡ **Best in [Rex](https://www.superlogical.com/rex).** Live status from every tab, one key to get there, and notifications that open the right one. Works in other terminals as well.
 - 🔒 **Read-only.** Riposte can't merge, approve or comment. Only your Claude session can, after you said so.
 - 🏠 **Local.** No server, no account, no analytics.
-- 🔔 **It comes to you.** A mark, a notification and a sound for every PR that needs you, even with the dashboard closed if you like.
 - 📦 **One small Go program.** No background service.
 - 📊 **A look back.** The numbers of your week, and a draft of your weekly report.
 
