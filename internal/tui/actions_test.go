@@ -52,9 +52,9 @@ func TestGoAhead(t *testing.T) {
 		a.did()
 		a.press("y")
 		a.did(`decide design-kit#166 go ""`)
-		a.shows("🚀 Go. Claude merges design-kit#166 now.", "WITH CLAUDE  2")
+		a.shows("🚀 Go. Claude merges design-kit#166 now.", "With Claude  2")
 		a.pass(10 * time.Second)
-		a.shows("DONE TODAY  2", "merged 15:02")
+		a.shows("Done today  8", "design-kit#166    15:02")
 	})
 }
 
@@ -262,16 +262,16 @@ func TestOnlyTaps(t *testing.T) {
 func TestScrollingByTaps(t *testing.T) {
 	t.Parallel()
 	open(t, 42, 24, nil, func(a *app) {
-		a.hides("DONE TODAY")
+		a.hides("Done today")
 		for range 5 {
 			if strings.Contains(a.text(), "▼ more") {
 				a.tap("▼ more")
 			}
 		}
-		a.shows("DONE TODAY", "▲ more")
+		a.shows("Done today", "▲ more")
 		a.press("down") // moving brings the selection back
-		a.shows("▌ api#121")
-		a.hides("DONE TODAY")
+		a.shows("▌ Rate limit")
+		a.hides("Done today")
 	})
 }
 
@@ -285,16 +285,77 @@ func TestScrollingWithAWheel(t *testing.T) {
 		for range 10 {
 			wheel(10, tea.MouseWheelDown)
 		}
-		a.shows("DONE TODAY", "Approved by Mina")
+		a.shows("Done today", "Approved by Mina")
 		for range 10 {
 			wheel(100, tea.MouseWheelDown)
 		}
-		a.shows("DONE TODAY", "You opened it")
+		a.shows("Done today", "You opened it")
 		for range 20 {
 			wheel(10, tea.MouseWheelUp)
 			wheel(100, tea.MouseWheelUp)
 		}
-		a.shows("NEEDS YOU", "KIT-205 Tooltips")
+		a.shows("Needs you", "KIT-205 Tooltips")
+	})
+}
+
+func TestFromTeamToTeam(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.shows("← → Team")
+		for _, step := range []struct{ key, shows, hides string }{
+			{"right", "web-app#95", "api#121"},
+			{"tab", "api#121", "web-app#95"},
+			{"right", "design-kit#166", "api#121"},
+			{"right", "web-app#95", ""}, // all of them again
+			{"left", "design-kit#166", "web-app#95"},
+			{"left", "api#117", "design-kit#166"},
+		} {
+			a.press(step.key)
+			a.shows(step.shows)
+			if step.hides != "" {
+				a.hides(step.hides)
+			}
+		}
+		a.press("w", "right", "tab", "esc") // there it's about weeks
+		a.shows("api#117")
+		a.hides("design-kit#166")
+		a.tap("Team")
+		a.shows("design-kit#166")
+	})
+	open(t, 120, 42, func(_ *world, o *tui.Options) { o.Settings.Teams = o.Settings.Teams[:1] }, func(a *app) {
+		a.hides("Team")
+		a.press("right")
+		a.shows("design-kit#166")
+	})
+}
+
+func TestOnlyTheNewestOfToday(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		width int
+		more  func(*app)
+	}{
+		"key":   {120, func(a *app) { a.press("m") }},
+		"click": {120, func(a *app) { a.tap("Show") }},
+		"phone": {42, func(a *app) { a.tap("Show") }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open(t, test.width, 60, nil, func(a *app) {
+				a.shows("Done today  7", "Deleting an import", "Show 2 more")
+				a.hides("Help texts work")
+				test.more(a)
+				a.shows("Help texts work", "List workspaces", "Show fewer")
+				test.more(a)
+				a.shows("Show 2 more")
+				a.hides("Help texts work")
+			})
+		})
+	}
+	open(t, 120, 60, nil, func(a *app) { // few of them need nothing to press
+		a.press("3")
+		a.shows("Done today  2", "Help texts work")
+		a.hides("Show")
 	})
 }
 
@@ -304,14 +365,14 @@ func TestFinding(t *testing.T) {
 		a.press("/")
 		a.write("aiko")
 		a.shows("api#117", "web-app#88", "Find: aiko")
-		a.hides("design-kit#166", "DONE TODAY")
+		a.hides("design-kit#166", "Done today")
 		a.press("enter", "down")
 		a.shows("2 found, esc shows all")
 		if got := a.selected(); got != "web-app#88" {
 			t.Errorf("%s is selected", got)
 		}
 		a.press("esc")
-		a.shows("design-kit#166", "DONE TODAY")
+		a.shows("design-kit#166", "Done today")
 		a.press("/")
 		a.write("zzz")
 		a.shows("Nothing found.")
@@ -368,7 +429,7 @@ func TestTapJustAfterTheOrderChanged(t *testing.T) {
 				quick(a)
 				a.press("r")
 				a.pass(test.after)
-				a.click(10, 5)
+				a.click(10, 6)
 				if got := a.selected(); got != test.want {
 					t.Errorf("%s is selected:\n%s", got, a.text())
 				}

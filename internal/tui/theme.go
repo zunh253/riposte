@@ -2,8 +2,13 @@ package tui
 
 import (
 	"image/color"
+	"math"
+	"strconv"
+	"strings"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // role is what a colour means. docs/design.md says how each one is used.
@@ -44,15 +49,47 @@ func shades() map[role][2]color.Color {
 type look struct {
 	styles map[role]lipgloss.Style
 	emoji  bool
+	// raised starts the background of the selected row. It's empty where the terminal's own background isn't known.
+	raised string
 }
 
-func newLook(dark, emoji bool) look {
+// newLook fits the background of the terminal, if that's known.
+func newLook(background color.Color, emoji bool) look {
+	dark := background == nil || isDark(background)
 	choose := lipgloss.LightDark(dark)
 	l := look{styles: make(map[role]lipgloss.Style), emoji: emoji}
 	for role, pair := range shades() {
 		l.styles[role] = lipgloss.NewStyle().Foreground(choose(pair[0], pair[1]))
 	}
+	if background != nil {
+		l.raised = ansi.NewStyle().BackgroundColor(raised(background)).String()
+	}
 	return l
+}
+
+func isDark(background color.Color) bool { return tea.BackgroundColorMsg{Color: background}.IsDark() }
+
+// raised is a background that stands out a little from another one.
+func raised(background color.Color) color.Color {
+	const share = 0.08
+	text := shades()[plain][0]
+	if isDark(background) {
+		text = shades()[plain][1]
+	}
+	mix := func(a, b uint32) uint8 {
+		return uint8((float64(a)*(1-share) + float64(b)*share) / math.MaxUint16 * math.MaxUint8)
+	}
+	r, g, b, _ := background.RGBA()
+	toR, toG, toB, _ := text.RGBA()
+	return color.RGBA{R: mix(r, toR), G: mix(g, toG), B: mix(b, toB), A: math.MaxUint8}
+}
+
+// onRaised puts a line that's already drawn on the background of the selected row.
+func (l look) onRaised(line string) string {
+	if l.raised == "" {
+		return line
+	}
+	return l.raised + strings.ReplaceAll(line, ansi.ResetStyle, ansi.ResetStyle+l.raised) + ansi.ResetStyle
 }
 
 func (l look) as(r role, text string) string {
@@ -78,10 +115,19 @@ func (l look) link(r role, text, url string) string {
 	return l.styles[r].Hyperlink(url).Render(text)
 }
 
+// section is the title of a part of the screen, with a line up to the right edge. A negative number isn't shown.
+func (l look) section(width int, emoji string, tone role, title string, count int) string {
+	text := " " + l.symbol(emoji) + l.strong(tone, title)
+	if count >= 0 {
+		text += "  " + l.as(tone, strconv.Itoa(count))
+	}
+	return text + " " + l.as(faint, strings.Repeat("─", max(0, width-ansi.StringWidth(text)-2)))
+}
+
 // symbol is an emoji with a space after it, or nothing when they're switched off. Only emojis that take two columns in
 // every terminal are used.
 func (l look) symbol(emoji string) string {
-	if !l.emoji {
+	if !l.emoji || emoji == "" {
 		return ""
 	}
 	return emoji + " "

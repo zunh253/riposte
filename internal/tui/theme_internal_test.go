@@ -23,6 +23,10 @@ func TestColoursAreReadable(t *testing.T) {
 				if got := contrast(pair[i], lipgloss.Color(background)); got < 5 {
 					t.Errorf("role %d has a contrast of %.1f on %s", role, got, background)
 				}
+				// The selected row has less of it, but still enough to read.
+				if got := contrast(pair[i], raised(lipgloss.Color(background))); got < 4.5 {
+					t.Errorf("role %d has a contrast of %.1f on the selected row on %s", role, got, background)
+				}
 			}
 		}
 	}

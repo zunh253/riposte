@@ -4,13 +4,14 @@
 <circle cx="20" cy="16" r="5" fill="#4A515C"/>
 <circle cx="37" cy="16" r="5" fill="#4A515C"/>
 <circle cx="54" cy="16" r="5" fill="#4A515C"/>
-<text x="22.43" y="45.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">WEEK 51</text>
+<text x="22.43" y="45.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Week 51</text>
 <text x="98.30" y="45.5" fill="#9BA3AF" textLength="134.88" lengthAdjust="spacingAndGlyphs">14 – 20 December</text>
 <text x="806.42" y="45.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">‹</text>
 <text x="823.28" y="45.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">50</text>
 <text x="14.00" y="63.5" fill="#4A515C" textLength="843.00" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────────────────────────</text>
 <text x="22.43" y="81.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🚀</text>
-<text x="47.72" y="81.5" fill="#E6E8EB" font-weight="700" textLength="67.44" lengthAdjust="spacingAndGlyphs">YOUR PRS</text>
+<text x="47.72" y="81.5" fill="#E6E8EB" font-weight="700" textLength="67.44" lengthAdjust="spacingAndGlyphs">Your PRs</text>
+<text x="123.59" y="81.5" fill="#4A515C" textLength="724.98" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────────────────</text>
 <text x="47.72" y="99.5" fill="#E6E8EB" textLength="50.58" lengthAdjust="spacingAndGlyphs">Merged</text>
 <text x="401.78" y="99.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">6</text>
 <text x="435.50" y="99.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">▄</text>
@@ -57,7 +58,8 @@
 <text x="494.51" y="171.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">▃</text>
 <text x="528.23" y="171.5" fill="#5FD68B" textLength="42.15" lengthAdjust="spacingAndGlyphs">fewer</text>
 <text x="22.43" y="207.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">👀</text>
-<text x="47.72" y="207.5" fill="#E6E8EB" font-weight="700" textLength="101.16" lengthAdjust="spacingAndGlyphs">YOUR REVIEWS</text>
+<text x="47.72" y="207.5" fill="#E6E8EB" font-weight="700" textLength="101.16" lengthAdjust="spacingAndGlyphs">Your reviews</text>
+<text x="157.31" y="207.5" fill="#4A515C" textLength="691.26" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────────────────────────</text>
 <text x="47.72" y="225.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">Given</text>
 <text x="401.78" y="225.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">9</text>
 <text x="435.50" y="225.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">▇</text>
@@ -81,7 +83,8 @@
 <text x="494.51" y="243.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">▂</text>
 <text x="528.23" y="243.5" fill="#5FD68B" textLength="50.58" lengthAdjust="spacingAndGlyphs">faster</text>
 <text x="22.43" y="279.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
-<text x="47.72" y="279.5" fill="#E6E8EB" font-weight="700" textLength="118.02" lengthAdjust="spacingAndGlyphs">CLAUDE&#39;S SHARE</text>
+<text x="47.72" y="279.5" fill="#E6E8EB" font-weight="700" textLength="118.02" lengthAdjust="spacingAndGlyphs">Claude&#39;s share</text>
+<text x="174.17" y="279.5" fill="#4A515C" textLength="674.40" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────</text>
 <text x="47.72" y="297.5" fill="#E6E8EB" textLength="143.31" lengthAdjust="spacingAndGlyphs">Rounds it handled</text>
 <text x="393.35" y="297.5" fill="#E6E8EB" font-weight="700" textLength="16.86" lengthAdjust="spacingAndGlyphs">14</text>
 <text x="435.50" y="297.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">·</text>
@@ -94,17 +97,18 @@
 <text x="494.51" y="297.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">▅</text>
 <text x="47.72" y="315.5" fill="#9BA3AF" textLength="379.35" lengthAdjust="spacingAndGlyphs">It needed you for 2 questions and 4 go-aheads</text>
 <text x="22.43" y="351.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🧊</text>
-<text x="47.72" y="351.5" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">STUCK</text>
+<text x="47.72" y="351.5" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">Stuck</text>
+<text x="98.30" y="351.5" fill="#4A515C" textLength="750.27" lengthAdjust="spacingAndGlyphs">─────────────────────────────────────────────────────────────────────────────────────────</text>
 <text x="47.72" y="369.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#121</text>
 <text x="123.59" y="369.5" fill="#E6E8EB" textLength="252.90" lengthAdjust="spacingAndGlyphs">Rate limit the export endpoint</text>
 <text x="64.58" y="387.5" fill="#9BA3AF" textLength="438.36" lengthAdjust="spacingAndGlyphs">Waiting for you: Mina asks for a review, for 2 d 6 h</text>
 <text x="22.43" y="423.5" fill="#9BA3AF" textLength="480.51" lengthAdjust="spacingAndGlyphs">Times count your working hours only. A day has 8 of them.</text>
 <text x="22.43" y="513.5" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">[</text>
-<text x="39.29" y="513.5" fill="#8AB4FF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="39.29" y="513.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">r</text>
 <text x="64.58" y="513.5" fill="#8AB4FF" font-weight="700" textLength="134.88" lengthAdjust="spacingAndGlyphs">Write the report</text>
 <text x="207.89" y="513.5" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">]</text>
 <text x="224.75" y="513.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">[</text>
-<text x="241.61" y="513.5" fill="#E6E8EB" font-weight="700" textLength="25.29" lengthAdjust="spacingAndGlyphs">esc</text>
+<text x="241.61" y="513.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">esc</text>
 <text x="283.76" y="513.5" fill="#E6E8EB" font-weight="700" textLength="33.72" lengthAdjust="spacingAndGlyphs">Back</text>
 <text x="325.91" y="513.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">]</text>
 </svg>

@@ -1,42 +1,42 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
-─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                                                                 up to date
+──────────────━━━━━━━────────────────────────────────────────────────┬──────────────────────────────────────────────────
                                                                      │
- 🔔 NEEDS YOU  3                                                     │ KIT-205 Tooltips for touch screens
-                                                                     │ yours · design-kit#166 · opened Mon · round 1
-▌  design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
-▌  Ready to merge                                              2 min │ ✅ Approved by Mina
-                                                                     │ ✅ 12 checks passed
-   api#121  Rate limit the export endpoint        Mina  ──────   –   │ ✅ 4 of 4 points resolved
-   Mina asks for a review                               overdue, 3 d │
-                                                                     │ 🤖 Ready to merge 3f9c2ab into main
-   web-app#95  Mark months held at the floor     Jonas  ━━━───  2/4  │    Squash, with the title as the message.
-   Claude asks: Months below 1 day: should the export round          │    Merging deploys to the test site.
-   them up, or leave t╭──────────────────────────────────────────────────────────────────────────╮
-                      │                                                                          │
- 🤖 WITH CLAUDE  1    │  Merge design-kit#166 into main?                                         │ready to merge
-                      │                                                                          │
-   api#117  Forecast r│  KIT-205 Tooltips for touch screens                                      │ved
-   Reviewing the fixes│  3f9c2ab · approved by Mina · 12 checks passed                           │ 1 commit
-                      │                                                                          │ted
- ⏳ WAITING  2        │  🤖 Squash, with the title as the message. Merging deploys to the test   │nted
-                      │  site.                                                                   │Mina for a review
-   web-app#88  Faster │                                                                          │ 1 commit
-   Waiting for Aiko to│  ╭────────────╮ ╭───────────────╮                                        │ted 4 times
-                      │  │  y  Merge  │ │  esc  Cancel  │                                        │sted changes, 4
-   web-app#85  Keyboar│  ╰────────────╯ ╰───────────────╯                                        │
-   Draft              │                                                                          │Mina for a review
-                      ╰──────────────────────────────────────────────────────────────────────────╯ it
- 🎉 DONE TODAY  1                                                    │
+ 🔔 Needs you  3 ─────────────────────────────────────────────────── │  KIT-205 Tooltips for touch screens
+                                                                     │  yours · design-kit#166 · opened Mon · round 1
+▌  Tooltips for touch screens                   ━━━━━━  4/4    2 min │
+▌  Ready to merge                                     design-kit#166 │  ✓ Review   Approved by Mina
+                                                                     │  ✓ Checks   12 passed
+   Rate limit the export endpoint                                3 d │  ✓ Points   4 of 4 resolved
+   Mina asks for a review, overdue                    Mina · api#121 │
+                                                                     │  🤖 Ready to merge 3f9c2ab into main
+   Mark months held at the floor                ━━━───  2/4   12 min │     Squash, with the title as the message.
+   Claude asks: Months below 1 day: should the    Jonas · web-app#95 │     Merging deploys to the test site.
+   export round them u╭──────────────────────────────────────────────────────────────────────────╮
+                      │                                                                          │────────────────────
+ 🤖 With Claude  1 ───│  Merge design-kit#166 into main?                                         │
+                      │                                                                          │ ready to merge
+   Forecast runs apply│  KIT-205 Tooltips for touch screens                                      │
+   Reviewing the fixes│  3f9c2ab · approved by Mina · 12 checks passed                           │oved
+                      │                                                                          │d 1 commit
+ ⏳ Waiting  2 ───────│  🤖 Squash, with the title as the message. Merging deploys to the test   │nted
+                      │  site.                                                                   │ented
+   Faster first paint │                                                                          │ Mina for a review
+   Waiting for Aiko to│  ╭────────────╮ ╭───────────────╮                                        │d 1 commit
+                      │  │  y  Merge  │ │  esc  Cancel  │                                        │nted 4 times
+   Keyboard shortcuts │  ╰────────────╯ ╰───────────────╯                                        │ested changes, 4
+   Draft              │                                                                          │
+                      ╰──────────────────────────────────────────────────────────────────────────╯ Mina for a review
+ 🎉 Done today  7 ────────────────────────────────────────────────── │         15:02  🌱 You opened it
                                                                      │
-   api#109  Cache the exchange rates                    merged 14:22 │
-                                                                     │
-                                                                     │
-                                                                     │
-                                                                     │ ╭──────────────────────╮ ╭──────────────╮
-                                                                     │ │  g  Go ahead, merge  │ │  n  Not yet  │
-                                                                     │ ╰──────────────────────╯ ╰──────────────╯
-                                                                     │ ╭─────────────╮ ╭──────────────╮ ╭───────────╮
-                                                                     │ │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
-                                                                     │ ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+   Cache the exchange rates                         api#109    14:22 │
+   Remember the chosen columns                   web-app#94    13:27 │
+   Small inputs use the same text size       design-kit#165    13:02 │
+   Open a shared link in the right workspace     web-app#93    12:02 │
+   Deleting an import removes its drafts            api#116    11:02 │  ╭──────────────────────╮ ╭──────────────╮
+                                                                     │  │  g  Go ahead, merge  │ │  n  Not yet  │
+   m  Show 2 more                                                    │  ╰──────────────────────╯ ╰──────────────╯
+                                                                     │  ╭─────────────╮ ╭──────────────╮ ╭───────────╮
+                                                                     │  │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
+                                                                     │  ╰─────────────╯ ╰──────────────╯ ╰───────────╯
 ─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
- 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys
+ ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

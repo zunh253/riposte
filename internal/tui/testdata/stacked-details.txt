@@ -1,44 +1,44 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-   design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
-   Ready to merge                                                         2 min
+   Tooltips for touch screens                              ━━━━━━  4/4    2 min
+   Ready to merge                                                design-kit#166
 
-   api#121  Rate limit the export endpoint                   Mina  ──────   –
-   Mina asks for a review                                          overdue, 3 d
+   Rate limit the export endpoint                                           3 d
+   Mina asks for a review, overdue                               Mina · api#121
 
-▌  web-app#95  Mark months held at the floor                Jonas  ━━━───  2/4
-▌ ╭──────────────────────────────────────────────────────────────────────────╮
-▌ │                                                                          │n
+▌  Mark months held at the floor                           ━━━───  2/4   12 min
+▌ ╭──────────────────────────────────────────────────────────────────────────╮5
+▌ │                                                                          │
   │  WEB-311 Mark months held at the floor                                   │
-  │  web-app#95                                                              │
+  │  web-app#95                                                              │─
   │                                                                          │
-  │  🙋 Claude asks  12 min                                                  │
-  │                                                                          │n
+  │  🙋 Claude asks  12 min                                                  │n
+  │                                                                          │7
   │  Months below 1 day: should the export round them up, or leave them      │
-  │  out?                                                                    │
+  │  out?                                                                    │─
   │  The issue only says "show every month", and Mina and Jonas read that    │
-  │  differently.                                                            │
+  │  differently.                                                            │h
   │                                                                          │
 ──│   1    Round them up (recommended)                                       │──
   │   2    Leave them out                                                    │
- W│   r    Reply in your own words                                           │
- J│   l    Let Claude decide                                                 │
+  │   r    Reply in your own words                                           │
+  │   l    Let Claude decide                                                 │
   │   esc  Cancel                                                            │
   │                                                                          │
   ╰──────────────────────────────────────────────────────────────────────────╯
- Months below 1 day: should the export round them up, or leave them out?
- The issue only says "show every month", and Mina and Jonas read that
- differently.
+  Months below 1 day: should the export round them up, or leave them out?
+  The issue only says "show every month", and Mina and Jonas read that
+  differently.
 
-  ›    Round them up (recommended)
-  ›    Leave them out
-  ›    Reply in your own words
-  ›    Let Claude decide
-    ▼ more
+   ›    Round them up (recommended)
+   ›    Leave them out
+   ›    Reply in your own words
+   ›    Let Claude decide
+     ▼ more
 
- [ ⏎  Answer ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
+  [ ⏎  Answer ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys
+ ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

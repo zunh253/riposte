@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image/color"
 	"io"
 	"maps"
 	"slices"
@@ -61,8 +62,9 @@ type Dashboard struct {
 	settings config.Config
 	bindings []binding
 	look     look
-	dark     bool
-	focused  bool
+	// background is the terminal's own, if it told.
+	background color.Color
+	focused    bool
 
 	width, height int
 
@@ -83,7 +85,9 @@ type Dashboard struct {
 	trouble      string // why Claude Code can't be asked
 	past         map[string][]pull.Line
 
-	team     string
+	team string
+	// allDone shows everything that was merged today, and not only the newest.
+	allDone  bool
 	query    field
 	finding  bool
 	selected string
@@ -146,7 +150,7 @@ func Run(ctx context.Context, backend Backend, options Options) error {
 // New makes a dashboard. It ends with the context.
 func New(ctx context.Context, backend Backend, options Options) *Dashboard {
 	d := &Dashboard{
-		ctx: ctx, backend: backend, options: options, focused: !options.Resumed, dark: true,
+		ctx: ctx, backend: backend, options: options, focused: !options.Resumed,
 		past: make(map[string][]pull.Line), moved: make(map[string]time.Time), errands: make(map[string]errand), frame: newSheet(0), previous: newSheet(0),
 	}
 	if !options.Resumed {
@@ -161,7 +165,7 @@ func (d *Dashboard) now() time.Time { return d.options.Now() }
 func (d *Dashboard) apply(settings config.Config) {
 	d.settings = settings
 	d.bindings = bindings(settings.Keys)
-	d.look = newLook(d.dark, settings.Look.Emoji)
+	d.look = newLook(d.background, settings.Look.Emoji)
 	if d.team != "" && !settings.Teams.Has(d.team) {
 		d.team = ""
 	}
@@ -266,8 +270,8 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		d.width, d.height, d.changed = msg.Width, msg.Height, time.Time{}
 		d.rows.free = false
 	case tea.BackgroundColorMsg:
-		d.dark = msg.IsDark()
-		d.look = newLook(d.dark, d.settings.Look.Emoji)
+		d.background = msg.Color
+		d.look = newLook(d.background, d.settings.Look.Emoji)
 	case tea.FocusMsg:
 		d.focused, d.alerts.tells = true, true
 		// Coming back means that you want to know how things are now.
@@ -674,6 +678,15 @@ func (d *Dashboard) do(a action) tea.Cmd {
 	case showTeam:
 		d.chooseTeam(a.n)
 		return d.remember()
+	case turnTeam:
+		teams := len(d.settings.Teams) + 1 // and all of them together
+		if teams > 2 {
+			now := slices.IndexFunc(d.settings.Teams, func(t board.Team) bool { return t.Key == d.team }) + 1
+			d.chooseTeam((now + a.n + teams) % teams)
+		}
+		return d.remember()
+	case showMore:
+		d.allDone = !d.allDone
 	case find:
 		d.finding, d.dialog, d.open = true, nil, false
 	case found:

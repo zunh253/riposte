@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -273,7 +274,7 @@ func (a *app) pass(d time.Duration) {
 func (a *app) press(keys ...string) {
 	a.t.Helper()
 	for _, key := range keys {
-		named := map[string]rune{"enter": tea.KeyEnter, "esc": tea.KeyEscape, "up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "backspace": tea.KeyBackspace}
+		named := map[string]rune{"enter": tea.KeyEnter, "esc": tea.KeyEscape, "up": tea.KeyUp, "down": tea.KeyDown, "left": tea.KeyLeft, "right": tea.KeyRight, "tab": tea.KeyTab, "backspace": tea.KeyBackspace}
 		msg := tea.KeyPressMsg{}
 		switch code, ok := named[key]; {
 		case ok:
@@ -342,16 +343,20 @@ func (a *app) did(want ...string) {
 	}
 }
 
-// selected returns the first line of the selected row.
+// selected returns the pull request of the selected row.
 func (a *app) selected() string {
 	for _, line := range a.lines() {
-		if text, ok := strings.CutPrefix(line, "▌"); ok {
-			name, _, _ := strings.Cut(strings.TrimSpace(text), " ")
-			return name
+		if strings.HasPrefix(line, "▌") {
+			line, _, _ = strings.Cut(line, "│")
+			if name := reference.FindString(line); name != "" {
+				return name
+			}
 		}
 	}
 	return ""
 }
+
+var reference = regexp.MustCompile(`[\w-]+#\d+`)
 
 // picture compares the screen with a file. With -update it writes the file, and the diff is reviewed like code.
 func (a *app) picture(name string) {

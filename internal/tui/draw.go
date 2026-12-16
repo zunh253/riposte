@@ -118,22 +118,21 @@ func (d *Dashboard) header() *sheet {
 	out := newSheet(d.width)
 	l := d.look
 	type tab struct {
-		text string
-		does action
+		name, count string
+		width       int
+		chosen      bool
+		does        action
 	}
 	var tabs []tab
+	wanted := 0
 	add := func(n int, name string, team string, list board.List) {
-		text := name
+		t := tab{name: " " + name + " ", chosen: d.team == team, does: action{verb: showTeam, n: n}}
 		if n := needing(list.Rows); n > 0 {
-			text += fmt.Sprintf(" %d", n)
+			t.count = fmt.Sprintf("%d ", n)
 		}
-		text = " " + text + " "
-		if d.team == team {
-			text = l.chosen(plain, text)
-		} else {
-			text = l.as(plain, text)
-		}
-		tabs = append(tabs, tab{text, action{verb: showTeam, n: n}})
+		t.width = len([]rune(t.name)) + len(t.count)
+		wanted += t.width + 1
+		tabs = append(tabs, t)
 	}
 	if len(d.settings.Teams) > 1 {
 		add(0, "All", "", d.list)
@@ -144,29 +143,41 @@ func (d *Dashboard) header() *sheet {
 
 	fresh := l.freshness(d) + " "
 	line := &strip{}
-	line.put(" " + l.strong(plain, "RIPOSTE") + "  ")
-	room, gap := d.width-ansi.StringWidth(fresh), ""
-	if d.width < stacked { // the teams get a line of their own, with some distance between them for fingers
+	line.put(" " + l.symbol(sign) + l.strong(plain, "Riposte") + "   ")
+	if narrow := d.width < stacked; narrow || line.width+wanted+ansi.StringWidth(fresh) > d.width { // the teams get a line of their own
 		line.onto(out, fresh)
-		line, room, fresh, gap = &strip{}, d.width, "", "  "
-		line.put(" ")
+		line, fresh = &strip{}, ""
 	}
+	gap := " "
+	if d.width < stacked && line.width+wanted+len(tabs) < d.width {
+		gap = "  " // some distance for fingers
+	}
+	several := wanted > d.width
+	from, to := 0, 0 // where the chosen one is
 	for _, t := range tabs {
-		if line.width+ansi.StringWidth(t.text) > room {
-			line.onto(out, fresh)
-			line, room, fresh = &strip{}, d.width, ""
-			line.put(" ")
+		if line.width+t.width > d.width {
+			line.onto(out, "")
+			line = &strip{}
 		}
-		line.putFor(t.does, t.text)
+		switch {
+		case t.chosen && several:
+			line.putFor(t.does, l.chosen(plain, t.name+t.count))
+		case t.chosen:
+			from, to = line.width, line.width+t.width
+			line.putFor(t.does, l.strong(plain, t.name)+l.strong(needs, t.count))
+		default:
+			line.putFor(t.does, l.as(quiet, t.name)+l.as(needs, t.count))
+		}
 		line.put(gap)
 	}
-	if len(tabs) > 0 || d.width >= stacked {
+	if len(tabs) > 0 || fresh != "" {
 		line.onto(out, fresh)
 	}
-	if d.reminder.show {
-		out.addFor(action{verb: showWeek}, spread(" "+l.symbol("📝")+l.as(plain, "It's time for this week's report"), l.as(quiet, d.hint(showWeek))+" ", d.width))
+	rule := d.joined("┬")
+	if to > from {
+		rule = ansi.Cut(rule, 0, from) + l.strong(plain, strings.Repeat("━", to-from)) + ansi.Cut(rule, to, d.width)
 	}
-	out.add(d.joined("┬"))
+	out.add(rule)
 	return out
 }
 
@@ -238,9 +249,9 @@ func (d *Dashboard) footer() *sheet {
 			hints = append(hints, hint{d.keyOf(o.verb, o.label), o.label, action{verb: o.verb}})
 		}
 	}
-	answering := d.answersHere() && len(d.claude.questions(d.ref())) > 0 // then these keys are for the answers
-	if len(d.settings.Teams) > 1 && !answering {
-		hints = append(hints, hint{"1-9", "Team", action{verb: showTeam}})
+	answering := d.answersHere() && len(d.claude.questions(d.ref())) > 0 // then some keys are for the answers
+	if len(d.settings.Teams) > 1 {
+		hints = append(hints, hint{d.keysOf(turnTeam), "Team", action{verb: turnTeam, n: 1}})
 	}
 	for _, general := range []struct {
 		verb  verb

@@ -213,17 +213,18 @@ func TestMarkOnTheTab(t *testing.T) {
 		}
 	}
 	open(t, 120, 42, nil, func(a *app) {
-		title(a, "(2) Riposte") // a hold and a question
-		a.press("3")            // only one team is on the screen
+		title(a, "🤺 (2) Riposte") // a hold and a question
+		a.press("3")              // only one team is on the screen
 		newcomer(a)
 		a.pass(61 * time.Second)
-		title(a, "(3) Riposte")
+		title(a, "🤺 (3) Riposte")
 		a.press("0") // now you've seen the new one
-		title(a, "(2) Riposte")
+		title(a, "🤺 (2) Riposte")
 		a.world.asks = func(c *tui.Claude) { *c = tui.Claude{} }
 		a.pass(5 * time.Second)
-		title(a, "Riposte")
+		title(a, "🤺 Riposte")
 	})
+	open(t, 120, 42, func(_ *world, o *tui.Options) { o.Settings = silent(o.Settings) }, func(a *app) { title(a, "(2) Riposte") })
 }
 
 func TestQuietHours(t *testing.T) {
@@ -307,6 +308,7 @@ func TestHalfThePictureDecidesNothing(t *testing.T) {
 func TestBackAfterARestart(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, func(_ *world, o *tui.Options) { o.Resumed = true }, func(a *app) {
-		a.did("needed shown played: 2 pull requests need you, 2 are new, 1 was merged | design-kit#166, web-app#95, api#121, api#117, api#109")
+		a.did("needed shown played: 2 pull requests need you, 2 are new, 7 were merged | design-kit#166, web-app#95, api#121, api#117, " +
+			"api#109, web-app#94, design-kit#165, web-app#93, api#116, design-kit#164, api#115")
 	})
 }

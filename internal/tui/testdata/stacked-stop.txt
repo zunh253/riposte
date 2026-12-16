@@ -1,44 +1,44 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-▌  design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
-▌  Ready to merge                                                         2 min
+▌  Tooltips for touch screens                              ━━━━━━  4/4    2 min
+▌  Ready to merge                                                design-kit#166
 
-   api#121  Rate limit the export endpoint                   Mina  ──────   –
-   Mina asks for a review                                          overdue, 3 d
+   Rate limit the export endpoint                                           3 d
+   Mina asks for a review, overdue                               Mina · api#121
 
-   web-app#95  Mark months held at the floor                Jonas  ━━━───  2/4
-   Claude asks: Months below 1 day: should the export round them up, or
-   leave them out?                                                       12 min
+   Mark months held at the floor                           ━━━───  2/4   12 min
+   Claude asks: Months below 1 day: should the export round  Jonas · web-app#95
+   them up, or leave them out?
 
- 🤖 WITH CLAUDE  1
+ 🤖 With Claude  1 ────────────────────────────────────────────────────────────
   ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │n
+  │  Stop Claude on design-kit#166?                                          │7
   │                                                                          │
-  │  Stop Claude on design-kit#166?                                          │n
-  │                                                                          │
-  │  KIT-205 Tooltips for touch screens                                      │
+  │  KIT-205 Tooltips for touch screens                                      │─
   │  The conversation stays, and you can start again at any time.            │
-  │                                                                          │
+  │                                                                          │h
   │  ╭──────────────────╮ ╭───────────────╮                                  │
 ──│  │  y  Stop Claude  │ │  esc  Cancel  │                                  │──
   │  ╰──────────────────╯ ╰───────────────╯                                  │
- K│                                                                          │
- y╰──────────────────────────────────────────────────────────────────────────╯
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
 
- ✅ Approved by Mina
- ✅ 12 checks passed
- ✅ 4 of 4 points resolved
+  ✓ Review   Approved by Mina
+  ✓ Checks   12 passed
+  ✓ Points   4 of 4 resolved
 
- 🤖 Ready to merge 3f9c2ab into main
-    Squash, with the title as the message. Merging deploys to the test site.
+  🤖 Ready to merge 3f9c2ab into main
+     Squash, with the title as the message. Merging deploys to the test site.
 
- HISTORY
- today  15:00  🤖 Claude is ready to merge 3f9c2ab
-        14:57  ✅ Mina approved
-    ▼ more
+  History ────────────────────────────────────────────────────────────────────
 
- [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
+     ▼ more
+
+  [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ]
+  [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys
+ ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

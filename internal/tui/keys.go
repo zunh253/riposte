@@ -3,6 +3,7 @@ package tui
 import (
 	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/zunh253/riposte/internal/config"
 )
@@ -22,6 +23,8 @@ func bindings(keys config.Keys) []binding {
 	return []binding{
 		{keys["up"], action{verb: move, n: -1}, "Up"},
 		{keys["down"], action{verb: move, n: 1}, "Down"},
+		{keys["previous_team"], action{verb: turnTeam, n: -1}, "The previous team"},
+		{keys["next_team"], action{verb: turnTeam, n: 1}, "The next team"},
 		{keys["main"], action{verb: mainStep}, "The main button, never \"go ahead\""},
 		{keys["go_ahead"], action{verb: goAhead}, "Go ahead: merge or approve"},
 		{keys["not_yet"], action{verb: notYet}, "Not yet, send it back"},
@@ -31,6 +34,7 @@ func bindings(keys config.Keys) []binding {
 		{keys["browser"], action{verb: browse}, "Open in the browser"},
 		{keys["stop"], action{verb: stop}, "Stop Claude"},
 		{keys["find"], action{verb: find}, "Find"},
+		{keys["more"], action{verb: showMore}, "All that's done today"},
 		{keys["week"], action{verb: showWeek}, "The week, and its report"},
 		{keys["refresh"], action{verb: refresh}, "Refresh"},
 		{keys["help"], action{verb: help}, "All keys"},
@@ -75,4 +79,17 @@ func (d *Dashboard) keyOf(v verb, label string) string {
 	return ""
 }
 
-func short() map[string]string { return map[string]string{"enter": "⏎", "up": "↑", "down": "↓"} }
+// keysOf returns the keys for a verb that goes in two directions.
+func (d *Dashboard) keysOf(v verb) string {
+	var keys []string
+	for _, b := range d.bindings {
+		if b.does.verb == v {
+			keys = append(keys, cmp.Or(short()[b.keys[0]], b.keys[0]))
+		}
+	}
+	return strings.Join(keys, " ")
+}
+
+func short() map[string]string {
+	return map[string]string{"enter": "⏎", "up": "↑", "down": "↓", "left": "←", "right": "→", "tab": "⇥", "shift+tab": "⇧⇥"}
+}

@@ -91,6 +91,24 @@ func (w *World) fill(now time.Time) {
 	cache.Threads = []pull.Thread{thread(true, comment(p.mina, ago(day)))}
 
 	w.prs = []pull.PR{tooltips, months, limits, forecast, paint, shortcuts, cache}
+	for _, done := range []struct {
+		repo   string
+		number int
+		title  string
+		author pull.Person
+		before time.Duration
+	}{
+		{"web-app", 94, "WEB-305 Remember the chosen columns", p.you, 95 * time.Minute},
+		{"design-kit", 165, "KIT-203, KIT-204: Small inputs use the same text size", p.mina, 2 * time.Hour},
+		{"web-app", 93, "WEB-301 Open a shared link in the right workspace", p.jonas, 3 * time.Hour},
+		{"api", 116, "API-385 Deleting an import removes its drafts", p.aiko, 4 * time.Hour},
+		{"design-kit", 164, "KIT-201 Help texts work from the keyboard", p.you, 5 * time.Hour},
+		{"api", 115, "API-383 List workspaces without a login record", p.you, 6 * time.Hour},
+	} {
+		pr := open(done.repo, done.number, done.title, done.author, 2*day)
+		pr.State, pr.MergedAt, pr.MergedBy = pull.Merged, ago(done.before), done.author
+		w.prs = append(w.prs, pr)
+	}
 
 	running := func(pr pull.PR, doing board.Doing, since time.Duration) session.Session {
 		return session.Session{Ref: pr.Ref, Role: pr.MyRole(), Tab: "block:demo", Doing: doing, Since: ago(since)}

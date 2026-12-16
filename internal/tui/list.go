@@ -12,13 +12,21 @@ import (
 	"github.com/zunh253/riposte/internal/pull"
 )
 
-const barWidth = 6
+const (
+	barWidth = 6
+	ageWidth = 8 // as in "23 d 4 h"
+	// doneAtFirst is how many of today's merged pull requests are shown until you ask for all.
+	doneAtFirst = 5
+)
 
 // drawList draws all groups. It also returns which lines belong to the selected row.
 func (d *Dashboard) drawList(width int, narrow bool) (out *sheet, top, bottom int) {
 	out = newSheet(width)
 	l := d.look
 	rows := d.visible()
+	if d.reminder.show {
+		out.addFor(action{verb: showWeek}, spread(" "+l.symbol("📝")+l.as(plain, "It's time for this week's report"), l.as(quiet, d.hint(showWeek))+" ", width))
+	}
 	if query := d.query.value(); query != "" && !d.finding {
 		out.addFor(action{verb: back}, " "+l.symbol("🔎")+l.strong(plain, query)+l.as(quiet, fmt.Sprintf("   %d found, esc shows all", len(rows))))
 	}
@@ -47,7 +55,7 @@ func (d *Dashboard) drawList(width int, narrow bool) (out *sheet, top, bottom in
 		emoji string
 		title string
 		tone  role
-	}{{board.NeedsYou, "🔔", "NEEDS YOU", needs}, {board.WithClaude, "🤖", "WITH CLAUDE", claude}, {board.Waiting, "⏳", "WAITING", quiet}} {
+	}{{board.NeedsYou, "🔔", "Needs you", needs}, {board.WithClaude, "🤖", "With Claude", claude}, {board.Waiting, "⏳", "Waiting", quiet}} {
 		var members []board.Row
 		for _, row := range rows {
 			if row.Group == part.group {
@@ -57,7 +65,7 @@ func (d *Dashboard) drawList(width int, narrow bool) (out *sheet, top, bottom in
 		if len(members) == 0 {
 			continue
 		}
-		out.add("", " "+l.symbol(part.emoji)+l.strong(part.tone, fmt.Sprintf("%s  %d", part.title, len(members))), "")
+		out.add("", l.section(width, part.emoji, part.tone, part.title, len(members)), "")
 		for i, row := range members {
 			if i > 0 {
 				out.add("")
@@ -75,7 +83,7 @@ func (d *Dashboard) drawList(width int, narrow bool) (out *sheet, top, bottom in
 			}
 		}
 	}
-	d.drawDone(out)
+	d.drawDone(out, narrow)
 	out.add("")
 	return out, top, bottom
 }
@@ -104,52 +112,108 @@ func needing(rows []board.Row) int {
 	return n
 }
 
+// drawRow draws a card: the title, what it waits for, and whose it is. Where there's room, the last two share a line.
 func (d *Dashboard) drawRow(row board.Row, width int, narrow, chosen bool) []string {
 	l := d.look
-	mark := "  "
+	mark, air := " ", "  "
 	if chosen {
-		mark = l.strong(plain, "▌") + " "
+		mark = l.strong(plain, "▌")
 	}
-	if !narrow {
-		mark += " "
+	if narrow {
+		air = " "
 	}
+	mark += air
 	inner := width - ansi.StringWidth(mark) - 1
 
-	name, title := row.PR.Ref.Short(), board.Headline(row.PR.Title, row.Team)
-	if chosen {
-		name, title = l.strong(plain, name), l.strong(plain, title)
-	} else {
-		name, title = l.as(plain, name), l.as(plain, title)
+	title := board.Headline(row.PR.Title, row.Team)
+	switch _, moved := d.moved[row.PR.Ref.Key()]; {
+	case moved:
+		title = l.chosen(plain, title)
+	case chosen:
+		title = l.strong(plain, title)
+	default:
+		title = l.as(plain, title)
 	}
-	if _, fresh := d.moved[row.PR.Ref.Key()]; fresh {
-		title = l.chosen(plain, ansi.Strip(title))
+	tone := quiet
+	if row.Overdue {
+		tone = bad
 	}
-	who := l.as(yours, "you")
-	if row.PR.MyRole() == pull.Reviewer {
-		who = l.as(others, row.PR.Author.Short())
-	}
+	age := right(l.as(tone, board.Age(d.now().Sub(row.Since))), ageWidth)
 
-	progress := l.progress(row.PR.Progress())
 	var lines []string
 	if narrow {
-		lines = []string{mark + spread(name+"  "+who, progress, inner), mark + fit(title, inner)}
+		lines = append([]string{title}, l.waits(row, inner)...)
+		lines = append(lines, l.origin(row.PR, inner, age))
 	} else {
-		lines = []string{mark + spread(name+"  "+title, fit(" "+right(who, min(10, ansi.StringWidth(who))), min(11, ansi.StringWidth(who)+1))+"  "+progress, inner)}
-	}
-
-	age, tone := board.Age(d.now().Sub(row.Since)), quiet
-	if row.Overdue {
-		age, tone = "overdue, "+age, bad
-	}
-	parts := wrap(row.Sentence, max(10, inner-ansi.StringWidth(age)-2))
-	for i, part := range parts {
-		text := l.as(groupTone(row.Group), part)
-		if i == len(parts)-1 {
-			text = spread(text, l.as(tone, age), inner)
+		if progress := l.progress(row.PR.Progress(), true); progress != "" {
+			age = progress + " " + age
 		}
-		lines = append(lines, mark+text)
+		lines = []string{spread(title, age, inner)}
+		whose := l.whose(row.PR, inner/2)
+		for i, line := range l.waits(row, inner-ansi.StringWidth(whose)-2) {
+			if i == 0 {
+				line = spread(line, whose, inner)
+			}
+			lines = append(lines, line)
+		}
+	}
+	for i, line := range lines {
+		lines[i] = fit(mark+fit(line, inner), width)
+		if chosen {
+			lines[i] = l.onRaised(lines[i])
+		}
 	}
 	return lines
+}
+
+// waits says what a pull request waits for. It's never cut.
+func (l look) waits(row board.Row, width int) []string {
+	const late = "overdue"
+	text := row.Sentence
+	if row.Overdue {
+		text += ", " + late
+	}
+	lines := wrap(text, width)
+	for i, line := range lines {
+		before, isLate := line, false
+		if row.Overdue && i == len(lines)-1 {
+			before, isLate = strings.CutSuffix(line, late)
+		}
+		lines[i] = l.as(groupTone(row.Group), before)
+		if isLate {
+			lines[i] += l.strong(bad, late)
+		}
+	}
+	return lines
+}
+
+// whose names the author, if that isn't you, and the pull request. The author gives way when there's little room, and the
+// repository after that.
+func (l look) whose(pr pull.PR, room int) string {
+	ref := l.as(quiet, pr.Ref.Short())
+	if pr.MyRole() == pull.Reviewer {
+		if both := l.as(others, pr.Author.Short()) + l.as(quiet, " · ") + ref; ansi.StringWidth(both) <= room {
+			return both
+		}
+	}
+	if ansi.StringWidth(ref) <= room {
+		return ref
+	}
+	return l.as(quiet, fmt.Sprintf("#%d", pr.Ref.Number))
+}
+
+// origin is the last line of a card on a phone. The bar gives way first, because its numbers say the same.
+func (l look) origin(pr pull.PR, width int, age string) string {
+	end := age
+	for _, bar := range []bool{true, false} {
+		if progress := l.progress(pr.Progress(), bar); progress != "" {
+			end = progress + " " + age
+		}
+		if room := width - ansi.StringWidth(end) - 1; ansi.StringWidth(l.whose(pr, width)) <= room {
+			break
+		}
+	}
+	return spread(l.whose(pr, width-ansi.StringWidth(end)-1), end, width)
 }
 
 func groupTone(group board.Group) role {
@@ -163,10 +227,10 @@ func groupTone(group board.Group) role {
 	return quiet
 }
 
-// progress shows how many review points are resolved, as a bar and as numbers.
-func (l look) progress(p pull.Progress) string {
+// progress shows how many review points are resolved. It's empty until somebody has reviewed.
+func (l look) progress(p pull.Progress, bar bool) string {
 	if !p.Started() {
-		return l.as(faint, strings.Repeat("─", barWidth)) + l.as(quiet, "   –  ")
+		return ""
 	}
 	full := barWidth * p.Resolved / p.Points
 	if p.Resolved > 0 {
@@ -176,11 +240,15 @@ func (l look) progress(p pull.Progress) string {
 	if p.Resolved == p.Points {
 		tone = good
 	}
-	return l.as(good, strings.Repeat("━", full)) + l.as(faint, strings.Repeat("─", barWidth-full)) + l.as(tone, fit(right(fmt.Sprintf("%d/%d", p.Resolved, p.Points), 5), 6))
+	numbers := l.as(tone, fmt.Sprintf("%d/%d", p.Resolved, p.Points))
+	if !bar {
+		return numbers
+	}
+	return l.as(good, strings.Repeat("━", full)) + l.as(faint, strings.Repeat("─", barWidth-full)) + right(numbers, 5)
 }
 
-// drawDone lists what was merged today, one line each.
-func (d *Dashboard) drawDone(out *sheet) {
+// drawDone lists what was merged today, one line each. After a busy day that's a lot, so only the newest are there at first.
+func (d *Dashboard) drawDone(out *sheet, narrow bool) {
 	list := d.list
 	if d.team != "" {
 		list = list.Of(d.team)
@@ -189,9 +257,29 @@ func (d *Dashboard) drawDone(out *sheet) {
 		return
 	}
 	l := d.look
-	out.add("", " "+l.symbol("🎉")+l.strong(good, fmt.Sprintf("DONE TODAY  %d", len(list.Done))), "")
-	for _, done := range list.Done {
-		at := done.PR.MergedAt.In(d.options.Zone).Format("15:04")
-		out.add(spread("   "+l.as(quiet, done.PR.Ref.Short()+"  "+board.Headline(done.PR.Title, done.Team)), l.as(quiet, "merged "+at), out.width-1))
+	out.add("", l.section(out.width, "🎉", good, "Done today", len(list.Done)), "")
+	shown, label := list.Done, "Show fewer"
+	if rest := len(list.Done) - doneAtFirst; rest > 0 && !d.allDone {
+		shown, label = list.Done[:doneAtFirst], fmt.Sprintf("Show %d more", rest)
+	}
+	before := "   "
+	if narrow {
+		before = "  "
+	}
+	for _, done := range shown {
+		ref, at := l.link(quiet, done.PR.Ref.Short(), done.PR.Ref.URL()), l.as(quiet, right(done.PR.MergedAt.In(d.options.Zone).Format("15:04"), ageWidth))
+		title := board.Headline(done.PR.Title, done.Team)
+		if narrow {
+			out.add(spread(before+l.link(quiet, title, done.PR.Ref.URL()), at, out.width-1))
+			continue
+		}
+		out.add(spread(before+l.as(quiet, title), ref+" "+at, out.width-1))
+	}
+	if len(list.Done) > doneAtFirst {
+		key := l.strong(plain, d.keyOf(showMore, "")) + "  "
+		if narrow {
+			key = ""
+		}
+		out.addFor(action{verb: showMore}, "", before+key+l.as(plain, label))
 	}
 }

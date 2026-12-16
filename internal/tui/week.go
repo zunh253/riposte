@@ -227,7 +227,7 @@ func (d *Dashboard) drawWeek() *sheet {
 func (d *Dashboard) weekHeader() *sheet {
 	l, v := d.look, d.week
 	out := newSheet(d.width)
-	title := " " + l.strong(plain, fmt.Sprintf("WEEK %d", v.of.Number)) + "  " + l.as(quiet, v.of.Days())
+	title := " " + l.strong(plain, fmt.Sprintf("Week %d", v.of.Number)) + "  " + l.as(quiet, v.of.Days())
 	turn := func(by int) string {
 		if !d.hasWeek(by) {
 			return ""
@@ -303,12 +303,12 @@ func (d *Dashboard) weekText() *sheet {
 		d.table(out, numbers)
 	}
 	if v.of == d.thisWeek() {
-		out.add(" " + l.symbol("🧊") + l.strong(plain, "STUCK"))
+		out.add(l.section(d.width, "🧊", plain, "Stuck", -1))
 		d.stuck(out)
 		out.add("")
 	}
 	if report, written := v.reports[v.of]; written || d.writing {
-		out.add(" " + l.symbol("📝") + l.strong(plain, "REPORT"))
+		out.add(l.section(d.width, "📝", plain, "Report", -1))
 		d.aboutReport(out, report, written)
 		out.add("")
 	}
@@ -333,7 +333,7 @@ func (d *Dashboard) table(out *sheet, numbers week.Numbers) {
 				out.add("")
 			}
 			part = row.Part
-			out.add(" " + l.symbol(symbolOf(part)) + l.strong(plain, strings.ToUpper(string(part))))
+			out.add(l.section(d.width, symbolOf(part), plain, string(part), -1))
 		}
 		tone := quiet
 		switch row.Verdict {

@@ -1,24 +1,24 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-▌ ╭──────────────────────────────────────────────────────────────────────────╮
-▌ │                                                                          │n
+▌ ╭──────────────────────────────────────────────────────────────────────────╮n
+▌ │                                                                          │6
   │  What should Claude wait for?                                            │
-  │                                                                          │
-  │  KIT-205 Tooltips for touch screens                                      │d
+  │                                                                          │d
+  │  KIT-205 Tooltips for touch screens                                      │1
   │  3f9c2ab · approved by Mina · 12 checks passed                           │
-  │                                                                          │
-  │   1    Wait for me                                                       │
-  │   2    After the release                                                 │n
+  │                                                                          │n
+  │   1    Wait for me                                                       │5
+  │   2    After the release                                                 │
   │   3    I want to look first                                              │
-  │   r    In your own words                                                 │
+  │   r    In your own words                                                 │─
   │   esc  Cancel                                                            │
-  │                                                                          │
-  ╰──────────────────────────────────────────────────────────────────────────╯n
+  │                                                                          │n
+  ╰──────────────────────────────────────────────────────────────────────────╯7
 
- ⏳ WAITING  2
+ ⏳ Waiting  2 ────────────────────────────────────────────────────────────────
    ▼ more
 ────────────────────────────────────────────────────────────────────────────────
  g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys
