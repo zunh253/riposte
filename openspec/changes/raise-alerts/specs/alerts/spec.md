@@ -7,7 +7,7 @@ Tell you that something needs you while you're busy with something else, without
 ## ADDED Requirements
 
 ### Requirement: Only when it needs you
-The system SHALL alert only when a pull request starts to need you, or when one was merged or approved. Progress and waiting SHALL be silent.
+The system SHALL alert only when a pull request starts to need you, when it becomes overdue, or when one was merged or approved. Progress and waiting SHALL be silent.
 
 #### Scenario: Claude starts fixing
 - **WHEN** Claude starts working on comments
@@ -16,6 +16,39 @@ The system SHALL alert only when a pull request starts to need you, or when one 
 #### Scenario: Ready
 - **WHEN** Claude holds for your go-ahead
 - **THEN** you're alerted with the pull request and "ready to merge"
+
+### Requirement: Every pull request in your list
+The system SHALL alert for every pull request in your list and for every reason that makes it need you, whether or not a Claude session works on it. What the dashboard shows or hides at that moment SHALL make no difference.
+
+#### Scenario: No session
+- **WHEN** Mina requests your review on a pull request that no session has ever worked on
+- **THEN** you're alerted with the pull request and "Mina asked for your review"
+
+#### Scenario: Hidden by a filter
+- **WHEN** the dashboard shows only the team WEB and a pull request of the team API starts to need you
+- **THEN** you're alerted
+
+### Requirement: One reminder
+When something that needs you becomes overdue, the system SHALL remind you once.
+
+#### Scenario: Forgotten review
+- **WHEN** your review was requested eight working hours ago and you haven't reacted
+- **THEN** you get one reminder that says how long it has waited, and no further ones
+
+### Requirement: While the dashboard is closed
+The system SHALL offer to check for you every five minutes while the dashboard is closed. It SHALL do so only after you agreed, and SHALL be possible to switch off with one command. It SHALL NOT announce anything that an open dashboard announces.
+
+#### Scenario: Not asked for
+- **WHEN** you never agreed to it
+- **THEN** nothing of Riposte runs while it's closed, apart from what a Claude session waits for
+
+#### Scenario: Closed over lunch
+- **WHEN** you agreed, the dashboard is closed, and CI fails on your pull request
+- **THEN** you're alerted within six minutes
+
+#### Scenario: Opened later
+- **WHEN** you open the dashboard after such an alert
+- **THEN** it isn't announced a second time
 
 ### Requirement: Once per reason
 The system SHALL alert once for each reason and pull request, also after a restart. If the reason goes away and comes back, it SHALL alert again.

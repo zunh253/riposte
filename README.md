@@ -51,6 +51,7 @@ The same running dashboard, with buttons made for thumbs.
 - ⚡ **Best in [Rex](https://www.superlogical.com/rex).** Live status from every tab, one key to get there, and notifications that open the right one. Works in other terminals as well.
 - 🔒 **Read-only.** Riposte can't merge, approve or comment. Only your Claude session can, after you said so.
 - 🏠 **Local.** No server, no account, no analytics.
+- 🔔 **It comes to you.** A mark, a notification and a sound for every PR that needs you, even with the dashboard closed if you like.
 - 📦 **One small Go program.** No background service.
 - 📊 **A look back.** The numbers of your week, and a draft of your weekly report.
 

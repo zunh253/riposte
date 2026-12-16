@@ -18,7 +18,7 @@ The system SHALL show your open pull requests, those that request your review, a
 - **THEN** it's shown as waiting
 
 ### Requirement: Exactly one group
-Every pull request SHALL be in exactly one group: needs you, with Claude, or waiting. When several reasons apply, the first of these SHALL count: Claude asks or holds; Claude works or watches; something waits for you; something waits for others.
+Every pull request SHALL be in exactly one group: needs you, with Claude, or waiting. When several reasons apply, the first of these SHALL count: Claude asks, holds or has an open question; Claude works or watches; something waits for you; something waits for others.
 
 #### Scenario: Claude is on it
 - **WHEN** your pull request has unanswered comments and Claude is fixing them
