@@ -54,7 +54,7 @@ func TestRun(t *testing.T) {
 	// Nobody may be listening any more, so don't wait for that.
 	press := func(key string) { go func() { _, _ = io.WriteString(keys, key) }() }
 	for waiting := true; waiting; { // until the first list is there
-		press("t")
+		press("kkkkt") // the one on top has a session
 		select {
 		case command := <-w.ran:
 			if strings.Join(command, " ") != "claude attach 5f0c" {

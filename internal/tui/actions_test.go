@@ -377,23 +377,26 @@ func TestTapJustAfterTheOrderChanged(t *testing.T) {
 	}
 }
 
-func TestDialogClosesWhenItsReasonIsGone(t *testing.T) {
+// It doesn't close by itself, or the next key would do something else.
+func TestDialogSaysWhenItsReasonIsGone(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, nil, func(a *app) {
 		a.press("g")
 		a.shows("Merge design-kit#166")
 		a.world.asks = func(c *tui.Claude) { c.Holds = nil }
 		a.pass(5 * time.Second)
-		a.hides("Merge design-kit#166 into main?")
 		a.shows("Claude doesn't wait for this any more.")
-		a.press("y")
+		a.hides("y  Merge")
+		a.press("y", "enter")
 		a.did()
+		a.press("esc")
+		a.hides("Claude doesn't wait for this any more.")
 	})
 }
 
 func TestRefreshing(t *testing.T) {
 	t.Parallel()
-	open(t, 120, 42, nil, func(a *app) {
+	open(t, 42, 16, nil, func(a *app) {
 		a.world.refreshes()
 		a.pass(10 * time.Minute)
 		if got := a.world.refreshes(); got < 9 || got > 11 {

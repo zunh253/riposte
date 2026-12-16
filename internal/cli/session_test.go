@@ -20,6 +20,7 @@ import (
 
 // terminal opens sessions that only exist here.
 type terminal struct {
+	stuck  error // Claude Code doesn't answer
 	opened []session.Wish
 	live   []session.Live
 	step   session.Step
@@ -50,7 +51,13 @@ func withTerminal(t *testing.T, settings string) (*world, *terminal) {
 	w.deps.Desk = func(memory session.Memory, settings config.Config) session.Desk {
 		return session.Desk{
 			Memory: memory, Tabs: term, Background: term, InRex: true, Config: settings, Now: w.deps.Now,
-			Running: func(context.Context) ([]session.Live, error) { return term.live, nil }, NewID: func() string { return "5f0c" },
+			Running: func(ctx context.Context) ([]session.Live, error) {
+				if _, limited := ctx.Deadline(); term.stuck != nil && !limited {
+					t.Error("this could wait forever")
+				}
+				return term.live, term.stuck
+			},
+			NewID: func() string { return "5f0c" },
 		}
 	}
 	w.deps.Hand = func(_ context.Context, command []string) error {

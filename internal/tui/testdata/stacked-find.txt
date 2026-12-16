@@ -41,4 +41,4 @@
 
  [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 🔎 Find: for
+ 🔎 Find: for                                                             Done

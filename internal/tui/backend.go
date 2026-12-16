@@ -18,8 +18,8 @@ type Backend interface {
 	// Known returns the last known list, without asking GitHub.
 	Known(ctx context.Context) (gather.State, error)
 	Refresh(ctx context.Context, before gather.State) (gather.State, error)
-	// Claude says what Claude does and what it waits for. With an error, it returns what it could find out.
-	Claude(ctx context.Context) (Claude, error)
+	// Claude says what Claude does and what it waits for. With an error, whatever it couldn't find out is as before.
+	Claude(ctx context.Context, before Claude) (Claude, error)
 	// Past is what Claude asked and did on a pull request, for its history.
 	Past(ctx context.Context, pr pull.PR) ([]pull.Line, error)
 	// Next waits until something else than the dashboard changed the database or the configuration.

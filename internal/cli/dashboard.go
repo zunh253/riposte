@@ -21,6 +21,9 @@ import (
 // lookAgain is how often the dashboard looks for what other processes changed.
 const lookAgain = 500 * time.Millisecond
 
+// patience is how long Claude Code may take to list its sessions.
+const patience = 5 * time.Second
+
 type dashboardCommand struct {
 	Demo bool `help:"Try it out with made-up pull requests. Nothing real is read or changed."`
 }
@@ -118,8 +121,8 @@ func (b *backend) Refresh(ctx context.Context, before gather.State) (gather.Stat
 	return state, err
 }
 
-func (b *backend) Claude(ctx context.Context) (tui.Claude, error) {
-	return b.world.claude(ctx, b.memory, b.current())
+func (b *backend) Claude(ctx context.Context, before tui.Claude) (tui.Claude, error) {
+	return b.world.claude(ctx, b.memory, b.current(), before)
 }
 
 func (b *backend) Past(ctx context.Context, pr pull.PR) ([]pull.Line, error) {
@@ -186,10 +189,23 @@ func (w World) gatherer(github GitHub, memory Memory, settings config.Config) ga
 	return gather.Gatherer{Source: github, Memory: memory, Owners: settings.Owners, Zone: w.Zone, Now: w.Now}
 }
 
-// claude finds out what Claude is doing. With an error, it returns what it could find out.
-func (w World) claude(ctx context.Context, memory Memory, settings config.Config) (tui.Claude, error) {
-	sessions, err1 := w.Desk(memory, settings).All(ctx)
+// claude finds out what Claude is doing. With an error, whatever it couldn't find out is as before.
+func (w World) claude(ctx context.Context, memory Memory, settings config.Config, before tui.Claude) (tui.Claude, error) {
+	// What Claude asks for is in the database, so a Claude Code that hangs mustn't keep it from you.
+	patient, cancel := context.WithTimeoutCause(ctx, patience, errors.New("it didn't answer"))
+	defer cancel()
+	now := before
+	sessions, err1 := w.Desk(memory, settings).All(patient)
+	if err1 == nil {
+		now.Sessions = sessions
+	}
 	holds, err2 := memory.OpenHolds(ctx, w.Now())
+	if err2 == nil {
+		now.Holds = holds
+	}
 	questions, err3 := memory.OpenQuestions(ctx)
-	return tui.Claude{Sessions: sessions, Holds: holds, Questions: questions}, errors.Join(err1, err2, err3)
+	if err3 == nil {
+		now.Questions = questions
+	}
+	return now, errors.Join(err1, err2, err3)
 }

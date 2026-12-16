@@ -42,6 +42,10 @@ func (s *sheet) below(other *sheet) {
 		z.y += s.height()
 		s.zones = append(s.zones, z)
 	}
+	if other.width == s.width { // measuring text is what takes the time, so do it once
+		s.lines = append(s.lines, other.lines...)
+		return
+	}
 	s.add(other.lines...)
 }
 
@@ -71,7 +75,7 @@ func (s *sheet) line(i int) string {
 func (s *sheet) part(from, height int) *sheet {
 	out := newSheet(s.width)
 	for i := range height {
-		out.add(s.line(from + i))
+		out.lines = append(out.lines, s.line(from+i))
 	}
 	for _, z := range s.zones {
 		top, bottom := max(z.y, from), min(z.y+z.height, from+height)
@@ -169,6 +173,7 @@ func wrap(text string, width int) []string {
 	if width <= 0 {
 		return nil
 	}
+	text = strings.ReplaceAll(text, "\t", "    ") // a tab has no width of its own
 	lines := strings.Split(ansi.Wrap(text, width, " "), "\n")
 	for i, line := range lines {
 		lines[i] = strings.TrimRight(line, " ")

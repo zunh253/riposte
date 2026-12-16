@@ -93,6 +93,17 @@ It shows the exact commit, who approved, and whatever Claude noted from the PR, 
 
 Afterwards the PR moves to **🎉 Done today** with its time. That's the whole celebration, plus one short sound.
 
+## No accidents
+
+The list changes while you use it, and some buttons can't be undone. So:
+
+- **Only you move the selection**, once the first fresh list is there. Keys act on what you see, never on something in another team or outside of a search.
+- **A dialog never closes by itself.** If there's nothing left to decide, it says so and stays until you close it. Otherwise the rest of a sentence that you're typing would turn into keys, and `g` `y` is a go-ahead.
+- **A tap is for what was there when you aimed.** If the screen changed by itself within the last half second, the tap counts for the picture before. The second tap of a double tap never does something else than the first.
+- **The facts in a go-ahead are about the same commit.** If the list still knows an older one, the dialog says that its approvals and checks aren't read yet.
+- **What you asked for gets finished**, even if you quit right after. The dashboard closes a moment later then.
+- **A key that can't do anything says why.**
+
 ## The week
 
 ```text

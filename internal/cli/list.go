@@ -11,6 +11,7 @@ import (
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/gather"
+	"github.com/zunh253/riposte/internal/tui"
 )
 
 // freshEnough is how old a list may be that's printed without asking GitHub again.
@@ -45,7 +46,7 @@ func (c listCommand) Run(ctx context.Context, world World) (err error) {
 		failure = fmt.Errorf("this list is from %s: %w", state.At.In(world.Zone).Format(clock), failure)
 	}
 	// Not knowing what Claude does is no reason to show nothing.
-	claude, unknown := world.claude(ctx, memory, settings)
+	claude, unknown := world.claude(ctx, memory, settings, tui.Claude{})
 	list := settings.Rules().Arrange(state.Items(), claude.Work(), world.Now())
 	if c.Team != "" {
 		list = list.Of(strings.ToUpper(c.Team))

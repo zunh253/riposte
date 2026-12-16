@@ -101,7 +101,7 @@ func (w *World) Refresh(context.Context, gather.State) (gather.State, error) {
 }
 
 // Claude returns what Claude is doing.
-func (w *World) Claude(context.Context) (tui.Claude, error) {
+func (w *World) Claude(context.Context, tui.Claude) (tui.Claude, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.catchUp()

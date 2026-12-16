@@ -21,4 +21,4 @@
 
  [ ⏎  Answer ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   r Refresh   q Quit   ? All keys
+ / Find   q Quit   ? All keys

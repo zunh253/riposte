@@ -55,7 +55,7 @@ func TestDashboardKnowsWhatListKnows(t *testing.T) {
 		if len(term.opened) != 1 || strings.Contains(term.opened[0].Prompt, "hold") {
 			t.Errorf("opened %+v", term.opened)
 		}
-		claude, err := backend.Claude(ctx)
+		claude, err := backend.Claude(ctx, tui.Claude{})
 		if err != nil || len(claude.Sessions) != 1 || claude.Sessions[0].Doing != board.Starting {
 			t.Fatalf("got %+v, %v", claude, err)
 		}
@@ -66,7 +66,7 @@ func TestDashboardKnowsWhatListKnows(t *testing.T) {
 		if err := backend.Stop(ctx, claude.Sessions[0]); err != nil {
 			t.Error(err)
 		}
-		if claude, _ := backend.Claude(ctx); len(claude.Sessions) != 0 {
+		if claude, _ := backend.Claude(ctx, tui.Claude{}); len(claude.Sessions) != 0 {
 			t.Errorf("still there: %+v", claude)
 		}
 	})
@@ -94,7 +94,7 @@ func TestDecisionsReachClaude(t *testing.T) {
 		if change, err := backend.Next(ctx); err != nil || change != (tui.Change{}) {
 			t.Errorf("heard %+v, %v", change, err)
 		}
-		claude, err := backend.Claude(ctx)
+		claude, err := backend.Claude(ctx, tui.Claude{})
 		if err != nil || len(claude.Holds) != 1 || len(claude.Questions) != 1 {
 			t.Fatalf("got %+v, %v", claude, err)
 		}
@@ -111,7 +111,7 @@ func TestDecisionsReachClaude(t *testing.T) {
 		if got, _ := other.QuestionsOf(ctx, ref); got[0].Answer != "Yes" {
 			t.Errorf("Claude hears %+v", got)
 		}
-		if claude, _ := backend.Claude(ctx); len(claude.Holds)+len(claude.Questions) != 0 {
+		if claude, _ := backend.Claude(ctx, tui.Claude{}); len(claude.Holds)+len(claude.Questions) != 0 {
 			t.Errorf("still waiting: %+v", claude)
 		}
 
@@ -122,6 +122,34 @@ func TestDecisionsReachClaude(t *testing.T) {
 		}
 		if all := strings.Join(past, "\n"); err != nil || !strings.Contains(all, "You said not yet: Later") || !strings.Contains(all, "Claude asked") {
 			t.Errorf("the history says:\n%s\n%v", all, err)
+		}
+	})
+}
+
+// What Claude asks for is in the database, so it doesn't depend on Claude Code.
+func TestClaudeCodeHangs(t *testing.T) {
+	t.Parallel()
+	w, term := withTerminal(t, teams)
+	w.dashboard(t, func(ctx context.Context, backend tui.Backend, _ tui.Options) {
+		other, err := w.deps.Memory(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = other.Close() }()
+		if err := backend.Start(ctx, listed()[2], board.Hold); err != nil {
+			t.Fatal(err)
+		}
+		before, err := backend.Claude(ctx, tui.Claude{})
+		if err != nil || len(before.Sessions) != 1 {
+			t.Fatalf("got %+v, %v", before, err)
+		}
+		if _, err := other.StartHold(ctx, hold.Hold{Ref: ref, Kind: hold.Merge, Head: strings.Repeat("a", 40), Text: "Squash", Started: w.deps.Now()}); err != nil {
+			t.Fatal(err)
+		}
+		term.stuck = errors.New("run claude: it didn't answer")
+		after, err := backend.Claude(ctx, before)
+		if err == nil || len(after.Holds) != 1 || len(after.Sessions) != 1 {
+			t.Errorf("got %+v, %v", after, err)
 		}
 	})
 }

@@ -24,6 +24,7 @@ const (
 	stop
 	showTeam
 	find
+	found
 	refresh
 	help
 	quit
@@ -59,6 +60,9 @@ type offer struct {
 func (d *Dashboard) offers(row board.Row) []offer {
 	var out []offer
 	ref := row.PR.Ref
+	if _, busy := d.errands[ref.Key()]; busy {
+		return []offer{{browse, "Browser", plain}}
+	}
 	if len(d.claude.questions(ref)) > 0 {
 		out = append(out, offer{mainStep, "Answer", needs})
 	}
@@ -77,11 +81,12 @@ func (d *Dashboard) offers(row board.Row) []offer {
 		if row.PR.MyRole() == pull.Reviewer {
 			name = "Attack"
 		}
+		hold, auto := offer{start, name, claude}, offer{startAuto, name + ", auto", plain}
 		if d.finish(row) == board.Auto {
-			out = append(out, offer{startAuto, name + ", auto", claude})
-		} else {
-			out = append(out, offer{start, name, claude}, offer{startAuto, name + ", auto", plain})
+			hold, auto = auto, hold
+			hold.tone, auto.tone = claude, plain
 		}
+		out = append(out, hold, auto)
 	}
 	return append(out, offer{browse, "Browser", plain})
 }
@@ -100,6 +105,27 @@ func (d *Dashboard) possible(row board.Row, v verb) bool {
 		}
 	}
 	return false
+}
+
+// whyNot explains why a verb does nothing for a pull request right now.
+func (d *Dashboard) whyNot(row board.Row, v verb) string {
+	name := row.PR.Ref.Short()
+	if busy, ok := d.errands[row.PR.Ref.Key()]; ok {
+		return busy.text
+	}
+	_, running := d.claude.session(row.PR.Ref)
+	switch v { //nolint:exhaustive // the others are always possible
+	case goAhead, notYet:
+		return "Claude doesn't wait for a go-ahead on " + name + "."
+	case goThere, stop:
+		return "Claude isn't running on " + name + "."
+	case start, startAuto:
+		if running {
+			return "Claude is already on " + name + "."
+		}
+		return "Claude waits for your go-ahead on " + name + "."
+	}
+	return ""
 }
 
 // main is what Enter does. It never gives the go-ahead.

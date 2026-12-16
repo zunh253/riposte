@@ -10,6 +10,9 @@ import (
 	"github.com/zunh253/riposte/internal/program"
 )
 
+// ErrElsewhere says that you're looking at another device, so a page that opens on this computer is of no use to you.
+var ErrElsewhere = errors.New("the device that you're using doesn't let Riposte open pages. Tap the link in the details, or turn on Remote Control in its Rex settings")
+
 // Browser opens web pages.
 type Browser struct {
 	Run program.Runner
@@ -26,8 +29,10 @@ func (b Browser) Open(ctx context.Context, page string) error {
 	if address, err := url.Parse(page); err != nil || address.Scheme != "https" || address.Host != "github.com" {
 		return errors.New("only pages on GitHub can be opened")
 	}
-	if b.Device != nil && b.Device(ctx, page) == nil {
-		return nil
+	if b.Device != nil {
+		if err := b.Device(ctx, page); err == nil || errors.Is(err, ErrElsewhere) {
+			return err
+		}
 	}
 	opener := "xdg-open"
 	if b.System == "darwin" {

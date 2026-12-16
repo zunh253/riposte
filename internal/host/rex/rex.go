@@ -10,6 +10,7 @@ import (
 	"slices"
 
 	"github.com/zunh253/riposte/internal/clean"
+	"github.com/zunh253/riposte/internal/host"
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/session"
 )
@@ -150,9 +151,33 @@ func (r Rex) Browse(ctx context.Context, page string) error {
 		return errors.New("no device shows this terminal")
 	}
 	if _, err := r.Run(ctx, "rex", "--client", device, "do", "client.url.open", "url="+page); err != nil {
+		if r.elsewhere(ctx, device) {
+			return host.ErrElsewhere
+		}
 		return fmt.Errorf("open the page on your device: %w", err)
 	}
 	return nil
+}
+
+// elsewhere says whether a device is certainly not this computer: the app on this computer uses a local socket.
+func (r Rex) elsewhere(ctx context.Context, device string) bool {
+	var answer struct {
+		Clients []struct {
+			ID   string `json:"client_id"`
+			From struct {
+				Transport string `json:"transport"`
+			} `json:"principal"`
+		} `json:"clients"`
+	}
+	if r.ask(ctx, &answer, "client", "ls", "--json") != nil {
+		return false
+	}
+	for _, client := range answer.Clients {
+		if client.ID == device {
+			return client.From.Transport != "" && client.From.Transport != "unix"
+		}
+	}
+	return false
 }
 
 func (r Rex) sessionOf(ctx context.Context, block string) (place, error) {

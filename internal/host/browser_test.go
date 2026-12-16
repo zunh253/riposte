@@ -15,6 +15,7 @@ func TestOpen(t *testing.T) {
 	t.Parallel()
 	works := func(context.Context, string) error { return nil }
 	fails := func(context.Context, string) error { return errors.New("no Remote Control") }
+	phone := func(context.Context, string) error { return host.ErrElsewhere }
 	for name, test := range map[string]struct {
 		browser host.Browser
 		page    string
@@ -25,6 +26,7 @@ func TestOpen(t *testing.T) {
 		"on Linux":              {host.Browser{System: "linux"}, page, "xdg-open " + page, ""},
 		"on your device":        {host.Browser{System: "darwin", Device: works}, page, "", ""},
 		"device can't":          {host.Browser{System: "darwin", Device: fails}, page, "open " + page, ""},
+		"a phone can't":         {host.Browser{System: "darwin", Device: phone}, page, "", "Tap the link"},
 		"from another computer": {host.Browser{System: "linux", Remote: true}, page, "", "isn't on this computer"},
 		"another site":          {host.Browser{System: "darwin"}, "https://example.com", "", "only pages on GitHub"},
 		"a file":                {host.Browser{System: "darwin"}, "file:///etc/passwd", "", "only pages on GitHub"},

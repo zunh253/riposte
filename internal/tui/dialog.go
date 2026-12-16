@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"context"
 	"fmt"
 	"slices"
 	"strconv"
@@ -25,17 +26,20 @@ const (
 	helping
 )
 
-// dialog asks for one decision. Until it's made, nothing else can be pressed.
+// dialog asks for one decision. Until it's made, nothing else can be pressed. Only you close it: if it closed by itself,
+// the next key would do something that you didn't mean.
 type dialog struct {
 	kind     dialogKind
-	pr       string
+	pr       pull.PR
 	hold     hold.Hold
 	session  session.Session
 	question question.Question
 	// writing says that you answer in your own words.
 	writing bool
-	input   field
-	scroll  scroll
+	// over says that what it's about has changed, so there's nothing left to decide.
+	over   bool
+	input  field
+	scroll scroll
 }
 
 // reasons are ready-made, because writing is hard on a phone.
@@ -44,13 +48,16 @@ func reasons() []string {
 }
 
 func (d *Dashboard) ask(row board.Row, q question.Question) {
-	d.dialog = &dialog{kind: answering, pr: row.PR.Ref.Key(), question: q}
+	d.dialog = &dialog{kind: answering, pr: row.PR, question: q}
 }
 
-// checkDialog closes a dialog when what it's about has changed.
+// checkDialog finds out whether what a dialog is about has changed.
 func (d *Dashboard) checkDialog() {
 	if d.dialog == nil {
 		return
+	}
+	if row, ok := d.row(d.dialog.pr.Ref.Key()); ok {
+		d.dialog.pr = row.PR
 	}
 	still := true
 	switch d.dialog.kind {
@@ -62,29 +69,22 @@ func (d *Dashboard) checkDialog() {
 		_, still = d.claude.session(d.dialog.session.Ref)
 	case helping:
 	}
-	if !still {
-		d.dialog = nil
-		d.say("Claude doesn't wait for this any more.")
-	}
+	d.dialog.over = d.dialog.over || !still
 }
 
 func (d *Dashboard) dialogKey(msg tea.KeyPressMsg) tea.Cmd {
 	name := msg.String()
+	if name == "esc" {
+		return d.do(action{verb: back})
+	}
 	if d.dialog.writing {
-		switch name {
-		case "enter":
+		if name == "enter" {
 			return d.do(action{verb: confirm})
-		case "esc":
-			d.dialog.writing = false
-			return nil
 		}
 		d.typed(msg)
 		return nil
 	}
 	switch name {
-	case "esc":
-		d.dialog = nil
-		return nil
 	case "up", "k":
 		d.dialog.scroll.by(-1)
 		return nil
@@ -110,6 +110,9 @@ func (d *Dashboard) dialogKey(msg tea.KeyPressMsg) tea.Cmd {
 // dialogButtons are the possible decisions.
 func (d *Dashboard) dialogButtons() []button {
 	cancel := button{key: "esc", label: "Cancel", tone: plain, does: action{verb: back}}
+	if d.dialog.over {
+		return []button{{key: "esc", label: "Back", tone: plain, does: action{verb: back}}}
+	}
 	if d.dialog.writing {
 		return []button{{key: "⏎", label: "Send", tone: good, does: action{verb: confirm}}, {key: "esc", label: "Back", tone: plain, does: action{verb: back}}}
 	}
@@ -158,9 +161,17 @@ func (d *Dashboard) decide(a action) tea.Cmd {
 		if i < 0 {
 			return nil
 		}
-		d.dialog = &dialog{kind: answering, pr: d.claude.Questions[i].Ref.Key(), question: d.claude.Questions[i]}
+		q := d.claude.Questions[i]
+		row, ok := d.row(q.Ref.Key())
+		if _, busy := d.errands[q.Ref.Key()]; busy || !ok {
+			return nil
+		}
+		d.ask(row, q)
 	}
 	open := d.dialog
+	if open.over {
+		return nil
+	}
 	if a.verb == write {
 		open.writing = true
 		return nil
@@ -184,7 +195,8 @@ func (d *Dashboard) decide(a action) tea.Cmd {
 	case open.kind == stopping && a.verb == confirm:
 		s := open.session
 		d.dialog = nil
-		return d.run("", "Claude is stopped on "+s.Ref.Short()+". The conversation is still there: `claude --resume`", func() error { return d.backend.Stop(d.ctx, s) })
+		return d.run(s.Ref, "Stopping Claude", "", "Claude is stopped on "+s.Ref.Short()+". The conversation is still there: `claude --resume`",
+			func(ctx context.Context) error { return d.backend.Stop(ctx, s) })
 	}
 	return nil
 }
@@ -213,17 +225,28 @@ func (d *Dashboard) drawDialog() (top *sheet, x, y int) {
 	if s != pads && (d.dialog.kind == answering || d.dialog.kind == refusing) && !d.dialog.writing {
 		s = slim
 	}
+	draw := func(all []button) *sheet {
+		if s != slim || d.dialog.kind == confirming || d.dialog.kind == stopping {
+			return d.look.buttons(inner, s, all)
+		}
+		out := newSheet(inner)
+		for _, b := range all { // options can be long, so each one gets its own lines
+			out.below(d.look.option(inner, b))
+		}
+		return out
+	}
 	below := newSheet(inner)
 	if d.dialog.writing {
 		below.add("", d.look.as(needs, "› ")+d.dialog.input.draw(d.look, inner-4))
 	}
 	below.add("")
-	if s == slim && d.dialog.kind != confirming && d.dialog.kind != stopping {
-		for _, b := range all { // options can be long, so each one gets its own lines
-			below.below(d.look.option(inner, b))
-		}
+	if drawn := draw(all); len(all) > 2 && text.height()+drawn.height()+3 > height {
+		// Not everything fits, so the options scroll together with what they're about.
+		text.add("")
+		text.below(draw(all[:len(all)-1]))
+		below.below(draw(all[len(all)-1:]))
 	} else {
-		below.below(d.look.buttons(inner, s, all))
+		below.below(drawn)
 	}
 
 	room := height - below.height() - 2
@@ -288,7 +311,6 @@ func (l look) framed(s *sheet, width int) *sheet {
 func (d *Dashboard) dialogText(width int) *sheet {
 	out := newSheet(width)
 	l, open := d.look, d.dialog
-	row, _ := d.row(open.pr)
 	paragraph := func(r role, text string) {
 		for _, line := range wrap(text, width) {
 			out.add(l.as(r, line))
@@ -299,31 +321,41 @@ func (d *Dashboard) dialogText(width int) *sheet {
 			out.add(l.strong(plain, line))
 		}
 	}
+	if open.over {
+		text := "Claude doesn't wait for this any more."
+		if open.writing {
+			text += " Nothing was sent."
+		}
+		for _, line := range wrap(text, width) {
+			out.add(l.strong(needs, line))
+		}
+		out.add("")
+	}
 	switch open.kind {
 	case helping:
 		d.helpText(out)
 	case answering:
-		title(row.PR.Title)
-		out.add(l.as(quiet, row.PR.Ref.Short()), "")
+		title(open.pr.Title)
+		out.add(l.as(quiet, open.pr.Ref.Short()), "")
 		d.questionText(out, open.question)
 	case stopping:
-		title("Stop Claude on " + row.PR.Ref.Short() + "?")
+		title("Stop Claude on " + open.pr.Ref.Short() + "?")
 		out.add("")
-		paragraph(plain, row.PR.Title)
+		paragraph(plain, open.pr.Title)
 		paragraph(quiet, "The conversation stays, and you can start again at any time.")
 	case confirming, refusing:
 		h := open.hold
-		what := fmt.Sprintf("Merge %s into %s?", row.PR.Ref.Short(), row.PR.Base)
+		what := fmt.Sprintf("Merge %s into %s?", open.pr.Ref.Short(), open.pr.Base)
 		if h.Kind == hold.Approve {
-			what = "Approve " + row.PR.Ref.Short() + "?"
+			what = "Approve " + open.pr.Ref.Short() + "?"
 		}
 		if open.kind == refusing {
 			what = "What should Claude wait for?"
 		}
 		title(what)
 		out.add("")
-		paragraph(plain, row.PR.Title)
-		paragraph(quiet, strings.Join(facts(row.PR, h), " · "))
+		paragraph(plain, open.pr.Title)
+		paragraph(quiet, strings.Join(facts(open.pr, h), " · "))
 		if h.Text != "" && open.kind == confirming {
 			out.add("")
 			paragraph(plain, l.symbol("🤖")+h.Text)
@@ -332,9 +364,17 @@ func (d *Dashboard) dialogText(width int) *sheet {
 	return out
 }
 
+// about says whether what's known of a pull request is about the same commit as a hold. Right after a push, it may not be.
+func about(pr pull.PR, h hold.Hold) bool {
+	return strings.HasPrefix(pr.Head, h.Head) || strings.HasPrefix(h.Head, pr.Head)
+}
+
 // facts are what a go-ahead relies on.
 func facts(pr pull.PR, h hold.Hold) []string {
 	out := []string{h.Head[:min(7, len(h.Head))]}
+	if !about(pr, h) {
+		return append(out, "its approvals and checks aren't read yet")
+	}
 	if h.Kind == hold.Merge {
 		if approvals := pr.Approvals(); len(approvals) > 0 {
 			var who []string

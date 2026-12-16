@@ -38,6 +38,7 @@ type app struct {
 	world    *world
 	messages chan tea.Msg
 	quit     bool
+	tapped   [2]int // the last place
 }
 
 // world is the made-up one, which can also fail and takes notes.
@@ -76,8 +77,8 @@ func (w *world) Refresh(ctx context.Context, before gather.State) (gather.State,
 	return state, err
 }
 
-func (w *world) Claude(ctx context.Context) (tui.Claude, error) {
-	claude, _ := w.World.Claude(ctx)
+func (w *world) Claude(ctx context.Context, before tui.Claude) (tui.Claude, error) {
+	claude, _ := w.World.Claude(ctx, before)
 	if w.asks != nil {
 		w.asks(&claude)
 	}
@@ -205,21 +206,27 @@ func (a *app) run(cmd tea.Cmd) {
 
 // pass lets time go by, and handles everything that happens meanwhile.
 func (a *app) pass(d time.Duration) {
-	for until := time.Now().Add(d); ; time.Sleep(min(20*time.Millisecond, time.Until(until))) {
-		for waiting := true; waiting; {
+	handle := func(msg tea.Msg) {
+		if _, ok := msg.(tea.QuitMsg); ok {
+			a.quit = true
+		}
+		a.send(msg)
+	}
+	for over := time.After(d); ; {
+		select {
+		case msg := <-a.messages:
+			handle(msg)
+			continue
+		case <-over:
+		}
+		for { // what happened at the very last moment
 			synctest.Wait()
 			select {
 			case msg := <-a.messages:
-				if _, ok := msg.(tea.QuitMsg); ok {
-					a.quit = true
-				}
-				a.send(msg)
+				handle(msg)
 			default:
-				waiting = false
+				return
 			}
-		}
-		if !time.Now().Before(until) {
-			return
 		}
 	}
 }
@@ -263,6 +270,7 @@ func (a *app) tap(text string) {
 }
 
 func (a *app) click(x, y int) {
+	a.tapped = [2]int{x, y}
 	a.send(tea.MouseClickMsg{X: x, Y: y, Button: tea.MouseLeft})
 	a.pass(time.Millisecond)
 }

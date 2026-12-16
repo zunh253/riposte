@@ -1,13 +1,14 @@
 package tui
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
@@ -31,8 +32,10 @@ const (
 	highlight = 1500 * time.Millisecond
 	// unfresh is from when on a list that's being refreshed counts as an old one.
 	unfresh = 5 * time.Minute
-	// stillMoving is how long after a change of the order a click is for what was there before.
+	// stillMoving is how long after a change on the screen a click is for what was there before.
 	stillMoving = 500 * time.Millisecond
+	// errandTime is how long something that you asked for may take.
+	errandTime = time.Minute
 )
 
 // Options are what the dashboard needs besides the backend.
@@ -60,19 +63,22 @@ type Dashboard struct {
 
 	width, height int
 
-	state       gather.State
-	claude      Claude
-	list        board.List // all teams
-	started     bool       // the last known list is there
-	refreshing  bool
-	asking      bool
-	nextRefresh time.Time
-	nextClaude  time.Time
-	offline     error
-	offlineAt   time.Time
-	saving      bool
-	trouble     string // why Claude Code can't be asked
-	past        map[string][]pull.Line
+	state   gather.State
+	claude  Claude
+	list    board.List // all teams
+	started bool       // the last known list is there
+	// While one of these is under way, it may have read too early to know the latest. Then it has to happen again.
+	refreshing, refreshAgain bool
+	asking, askAgain         bool
+	// fresh and heard say that GitHub and Claude Code have answered for the first time.
+	fresh, heard bool
+	nextRefresh  time.Time
+	nextClaude   time.Time
+	offline      error
+	offlineAt    time.Time
+	saving       bool
+	trouble      string // why Claude Code can't be asked
+	past         map[string][]pull.Line
 
 	team     string
 	query    field
@@ -90,18 +96,40 @@ type Dashboard struct {
 	// quitting says that you closed it, so it shouldn't come back by itself.
 	quitting bool
 	moved    map[string]time.Time
+	// errands are what you asked for on a pull request, until it's done and the screen knows.
+	errands map[string]errand
+	work    sync.WaitGroup
 
 	frame, previous *sheet
-	reordered       time.Time
+	changed         time.Time // when the frame changed by itself
+	clicked         click
+}
+
+type errand struct {
+	text string
+	done bool
+}
+
+// click is the last one, to recognise when somebody clicks twice.
+type click struct {
+	x, y int
+	at   time.Time
+	does action
 }
 
 // Run shows the dashboard until you quit.
 func Run(ctx context.Context, backend Backend, options Options) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel() // ends the background work
-	if _, err := tea.NewProgram(
-		New(ctx, backend, options), tea.WithContext(ctx), tea.WithInput(options.In), tea.WithOutput(options.Out), tea.WithoutSignalHandler(),
-	).Run(); err != nil {
+	d := New(ctx, backend, options)
+	_, err := tea.NewProgram(
+		d, tea.WithContext(ctx), tea.WithInput(options.In), tea.WithOutput(options.Out), tea.WithoutSignalHandler(),
+	).Run()
+
+	late := time.AfterFunc(beat, func() { _, _ = fmt.Fprintln(options.Out, "Finishing what you asked for…") })
+	d.work.Wait()
+	late.Stop()
+	if err != nil {
 		return fmt.Errorf("show the dashboard: %w", err)
 	}
 	return nil
@@ -111,7 +139,7 @@ func Run(ctx context.Context, backend Backend, options Options) error {
 func New(ctx context.Context, backend Backend, options Options) *Dashboard {
 	d := &Dashboard{
 		ctx: ctx, backend: backend, options: options, focused: true, dark: true,
-		past: make(map[string][]pull.Line), moved: make(map[string]time.Time), frame: newSheet(0), previous: newSheet(0),
+		past: make(map[string][]pull.Line), moved: make(map[string]time.Time), errands: make(map[string]errand), frame: newSheet(0), previous: newSheet(0),
 	}
 	d.apply(options.Settings)
 	return d
@@ -149,6 +177,7 @@ type (
 		lines []pull.Line
 	}
 	doneMsg struct {
+		pr   string
 		text string
 		err  error
 	}
@@ -171,11 +200,13 @@ func nextBeat() tea.Cmd { return tea.Tick(beat, func(time.Time) tea.Msg { return
 
 func (d *Dashboard) askAboutClaude() tea.Cmd {
 	if d.asking {
+		d.askAgain = true
 		return nil
 	}
 	d.asking = true
+	before := d.claude
 	return func() tea.Msg {
-		claude, err := d.backend.Claude(d.ctx)
+		claude, err := d.backend.Claude(d.ctx, before)
 		return claudeMsg{claude, err}
 	}
 }
@@ -189,6 +220,7 @@ func (d *Dashboard) waitForChange() tea.Cmd {
 
 func (d *Dashboard) refresh() tea.Cmd {
 	if d.refreshing {
+		d.refreshAgain = true
 		return nil
 	}
 	d.refreshing = true
@@ -202,20 +234,23 @@ func (d *Dashboard) refresh() tea.Cmd {
 // Update takes in what happened, and draws the next frame.
 func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
+	byItself := false
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:
-		d.reordered = time.Time{} // you've seen the new order
+		d.changed = time.Time{} // you've seen what's there now
+		d.touch()
 		cmd = d.key(msg)
 	case tea.PasteMsg:
 		d.typed(msg)
 	case tea.MouseClickMsg:
 		if msg.Button == tea.MouseLeft {
+			d.touch()
 			cmd = d.click(msg.X, msg.Y)
 		}
 	case tea.MouseWheelMsg:
 		d.wheel(msg)
 	case tea.WindowSizeMsg:
-		d.width, d.height, d.reordered = msg.Width, msg.Height, time.Time{}
+		d.width, d.height, d.changed = msg.Width, msg.Height, time.Time{}
 		d.rows.free = false
 	case tea.BackgroundColorMsg:
 		d.dark = msg.IsDark()
@@ -223,14 +258,23 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.FocusMsg:
 		d.focused = true
 		// Coming back means that you want to know how things are now.
-		d.nextRefresh, d.nextClaude = time.Time{}, time.Time{}
-		cmd = d.keepFresh()
+		if d.started {
+			cmd = tea.Batch(d.refresh(), d.askAboutClaude())
+		}
 	case tea.BlurMsg:
 		d.focused = false
 	default:
+		byItself = true
 		cmd = d.news(msg)
 	}
+	before := d.frame
 	d.draw()
+	if byItself && !slices.Equal(before.zones, d.frame.zones) {
+		if d.now().Sub(d.changed) >= stillMoving {
+			d.previous = before
+		}
+		d.changed = d.now()
+	}
 	return d, cmd
 }
 
@@ -250,34 +294,19 @@ func (d *Dashboard) news(msg tea.Msg) tea.Cmd {
 	case freshMsg:
 		return d.refreshed(msg)
 	case claudeMsg:
-		d.asking = false
-		pause := askClaude
-		if !d.focused {
-			pause = askClaudeUnseen
-		}
-		d.nextClaude = d.now().Add(pause)
-		trouble := ""
-		if msg.err != nil {
-			trouble = sentence(msg.err)
-		}
-		if trouble != d.trouble { // once is enough
-			d.say(trouble)
-		}
-		d.trouble = trouble
-		if d.finished(msg.claude) {
-			d.nextRefresh = time.Time{}
-		}
-		d.claude = msg.claude
-		d.arrange()
-		d.checkDialog()
-		return tea.Batch(d.keepFresh(), d.remember())
+		return d.told(msg)
 	case changeMsg:
-		return d.changed(msg)
+		return d.react(msg)
 	case pastMsg:
 		d.past[msg.pr] = msg.lines
 	case doneMsg:
 		d.say(msg.text)
+		if errand, known := d.errands[msg.pr]; known {
+			errand.done = true
+			d.errands[msg.pr] = errand
+		}
 		if msg.err != nil {
+			delete(d.errands, msg.pr)
 			d.say(sentence(msg.err))
 		}
 		return d.askAboutClaude()
@@ -287,13 +316,55 @@ func (d *Dashboard) news(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
+// told takes in what Claude Code says about its sessions.
+func (d *Dashboard) told(msg claudeMsg) tea.Cmd {
+	d.asking = false
+	pause := askClaude
+	if !d.focused {
+		pause = askClaudeUnseen
+	}
+	d.nextClaude = d.now().Add(pause)
+	trouble := ""
+	if msg.err != nil {
+		trouble = sentence(msg.err)
+	}
+	if trouble != d.trouble { // once is enough
+		d.say(trouble)
+	}
+	d.trouble = trouble
+	over := d.finished(msg.claude)
+	d.claude = msg.claude
+
+	var cmds []tea.Cmd
+	if d.askAgain {
+		d.askAgain = false
+		cmds = append(cmds, d.askAboutClaude())
+	} else {
+		maps.DeleteFunc(d.errands, func(_ string, e errand) bool { return e.done })
+	}
+	if over {
+		cmds = append(cmds, d.refresh())
+	}
+	d.arrange()
+	d.heard = true
+	d.settle()
+	return tea.Batch(append(cmds, d.keepFresh(), d.remember())...)
+}
+
+// settle stops following the most important pull request once the whole picture is there. From then on, the selection only
+// moves when you move it.
+func (d *Dashboard) settle() { d.touched = d.touched || d.fresh && d.heard }
+
+// touch does the same as soon as you do anything with what you see.
+func (d *Dashboard) touch() { d.touched = d.touched || len(d.list.Rows) > 0 }
+
 // keepFresh starts whatever is due.
 func (d *Dashboard) keepFresh() tea.Cmd {
 	var due []tea.Cmd
-	if d.started && !d.now().Before(d.nextRefresh) {
+	if d.started && !d.refreshing && !d.now().Before(d.nextRefresh) {
 		due = append(due, d.refresh())
 	}
-	if !d.now().Before(d.nextClaude) {
+	if !d.asking && !d.now().Before(d.nextClaude) {
 		due = append(due, d.askAboutClaude())
 	}
 	return tea.Batch(due...)
@@ -313,6 +384,12 @@ func (d *Dashboard) refreshed(msg freshMsg) tea.Cmd {
 		d.offline = msg.err
 	}
 	d.arrange()
+	d.fresh = d.fresh || msg.err == nil
+	d.settle()
+	if d.refreshAgain {
+		d.refreshAgain = false
+		return tea.Batch(d.refresh(), d.remember())
+	}
 	return d.remember()
 }
 
@@ -324,7 +401,7 @@ func (d *Dashboard) finished(now Claude) bool {
 	})
 }
 
-func (d *Dashboard) changed(msg changeMsg) tea.Cmd {
+func (d *Dashboard) react(msg changeMsg) tea.Cmd {
 	if msg.err != nil {
 		if errors.Is(msg.err, context.Canceled) {
 			return nil
@@ -337,11 +414,9 @@ func (d *Dashboard) changed(msg changeMsg) tea.Cmd {
 	if msg.change.Settings != nil {
 		d.apply(*msg.change.Settings)
 		d.say("The configuration changed.")
-		d.nextRefresh = time.Time{}
+		d.arrange()
+		return tea.Batch(d.waitForChange(), d.askAboutClaude(), d.refresh())
 	}
-	d.arrange()
-	// What was asked a moment ago may be outdated already.
-	d.nextClaude = time.Time{}
 	return tea.Batch(d.waitForChange(), d.askAboutClaude())
 }
 
@@ -373,11 +448,8 @@ func (d *Dashboard) arrange() {
 		}
 	}
 
-	after := d.visible()
-	if !slices.EqualFunc(before, after, func(a, b board.Row) bool { return a.PR.Ref.Same(b.PR.Ref) }) {
-		d.reordered, d.previous = now, d.frame
-	}
-	d.keepSelection(before, after)
+	d.keepSelection(before, d.visible())
+	d.checkDialog()
 }
 
 // keepSelection moves to the neighbour when the selected pull request is gone.
@@ -417,8 +489,15 @@ func (d *Dashboard) visible() []board.Row {
 	return out
 }
 
-// current is the selected row.
-func (d *Dashboard) current() (board.Row, bool) { return d.row(d.selected) }
+// current is the selected row, if you can see it.
+func (d *Dashboard) current() (board.Row, bool) {
+	rows := d.visible()
+	i := slices.IndexFunc(rows, func(r board.Row) bool { return r.PR.Ref.Key() == d.selected })
+	if i < 0 {
+		return board.Row{}, false
+	}
+	return rows[i], true
+}
 
 // ref is the selected pull request. If there's none, it's none that exists.
 func (d *Dashboard) ref() pull.Ref {
@@ -451,13 +530,19 @@ func (d *Dashboard) key(msg tea.KeyPressMsg) tea.Cmd {
 	if name == "ctrl+c" {
 		return d.do(action{verb: quit})
 	}
+	if d.tooSmall() { // nothing else is on the screen, so nothing else works
+		if does, _ := d.press(name); does.verb == quit && !d.finding && (d.dialog == nil || !d.dialog.writing) {
+			return d.do(does)
+		}
+		return nil
+	}
 	if d.dialog != nil {
 		return d.dialogKey(msg)
 	}
 	if d.finding {
 		switch name {
 		case "enter":
-			d.finding = false
+			return d.do(action{verb: found})
 		case "esc":
 			d.stopFinding()
 		case "up", "down":
@@ -484,7 +569,8 @@ func (d *Dashboard) key(msg tea.KeyPressMsg) tea.Cmd {
 // typed passes text to whatever is being written.
 func (d *Dashboard) typed(msg tea.Msg) {
 	switch {
-	case d.dialog != nil && d.dialog.writing:
+	case d.tooSmall():
+	case d.dialog != nil && d.dialog.writing && !d.dialog.over:
 		d.dialog.input.take(msg)
 	case d.finding:
 		before := d.visible()
@@ -500,15 +586,20 @@ func (d *Dashboard) stopFinding() {
 	d.rows.free = false
 }
 
-// click does what's under the finger. Right after the order changed, that's what was there before.
+// click does what's under the finger. Right after something changed by itself, that's what was there before. And the second
+// tap of a double tap never does something else than the first.
 func (d *Dashboard) click(x, y int) tea.Cmd {
-	frame := d.frame
-	if d.dialog == nil && d.now().Sub(d.reordered) < stillMoving {
+	now, frame := d.now(), d.frame
+	if now.Sub(d.changed) < stillMoving {
 		frame = d.previous
 	}
 	does, ok := frame.at(x, y)
-	d.reordered = time.Time{}
-	if !ok {
+	before := d.clicked
+	if before.does != does && now.Sub(before.at) < stillMoving && max(before.x-x, x-before.x) <= 3 && max(before.y-y, y-before.y) <= 1 {
+		return nil
+	}
+	d.clicked, d.changed = click{x, y, now, does}, time.Time{}
+	if !ok || d.tooSmall() {
 		return nil
 	}
 	return d.do(does)
@@ -550,8 +641,10 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		return d.remember()
 	case find:
 		d.finding, d.dialog, d.open = true, nil, false
+	case found:
+		d.finding = false
 	case refresh:
-		d.dialog, d.nextRefresh = nil, time.Time{}
+		d.dialog = nil
 		return tea.Batch(d.refresh(), d.askAboutClaude())
 	case help:
 		d.dialog = &dialog{kind: helping}
@@ -577,7 +670,10 @@ func (d *Dashboard) do(a action) tea.Cmd {
 
 // act does something with a pull request, if that still makes sense.
 func (d *Dashboard) act(a action) tea.Cmd {
-	row, ok := d.row(cmp.Or(a.pr, d.selected))
+	row, ok := d.current()
+	if a.pr != "" {
+		row, ok = d.row(a.pr)
+	}
 	if !ok {
 		return nil
 	}
@@ -591,6 +687,7 @@ func (d *Dashboard) act(a action) tea.Cmd {
 		}
 	}
 	if !d.possible(row, a.verb) {
+		d.say(d.whyNot(row, a.verb))
 		return nil
 	}
 	s, _ := d.claude.session(row.PR.Ref)
@@ -600,37 +697,46 @@ func (d *Dashboard) act(a action) tea.Cmd {
 		if a.verb == startAuto {
 			finish = board.Auto
 		}
-		return d.run("🚀", session.Skill(row.PR.MyRole())+" is starting on "+row.PR.Ref.Short(), func() error { return d.backend.Start(d.ctx, row.PR, finish) })
+		return d.run(row.PR.Ref, "Starting Claude", "🚀", session.Skill(row.PR.MyRole())+" is starting on "+row.PR.Ref.Short(),
+			func(ctx context.Context) error { return d.backend.Start(ctx, row.PR, finish) })
 	case goThere:
 		return func() tea.Msg {
 			step, err := d.backend.Show(d.ctx, s)
 			return stepMsg{step, err}
 		}
 	case browse:
-		return d.run("", "", func() error { return d.backend.Browse(d.ctx, row.PR.Ref.URL()) })
+		return func() tea.Msg { return doneMsg{err: d.backend.Browse(d.ctx, row.PR.Ref.URL())} }
 	case goAhead, notYet:
 		h, _ := d.claude.hold(row.PR.Ref)
-		d.dialog = &dialog{kind: confirming, pr: row.PR.Ref.Key(), hold: h}
+		d.dialog = &dialog{kind: confirming, pr: row.PR, hold: h}
 		if a.verb == notYet {
 			d.dialog.kind = refusing
 		}
+		if !about(row.PR, h) {
+			return d.refresh()
+		}
 	case stop:
-		d.dialog = &dialog{kind: stopping, pr: row.PR.Ref.Key(), session: s}
+		d.dialog = &dialog{kind: stopping, pr: row.PR, session: s}
 	}
 	return nil
 }
 
-// run does something in the background and says how it went.
-func (d *Dashboard) run(emoji, text string, what func() error) tea.Cmd {
-	if text != "" {
-		text = d.look.symbol(emoji) + strings.ToUpper(text[:1]) + text[1:] + "."
-	}
-	return func() tea.Msg {
-		if err := what(); err != nil {
-			return doneMsg{err: err}
+// run does what you asked for in the background, and says how it went. It's finished even if you quit meanwhile.
+func (d *Dashboard) run(ref pull.Ref, doing, emoji, text string, what func(context.Context) error) tea.Cmd {
+	pr := ref.Key()
+	d.errands[pr] = errand{text: doing + " on " + ref.Short() + "…"}
+	d.say(d.errands[pr].text)
+	done := doneMsg{pr: pr, text: d.look.symbol(emoji) + strings.ToUpper(text[:1]) + text[1:] + "."}
+	result := make(chan doneMsg, 1)
+	d.work.Go(func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(d.ctx), errandTime)
+		defer cancel()
+		if err := what(ctx); err != nil {
+			done = doneMsg{pr: pr, err: err}
 		}
-		return doneMsg{text: text}
-	}
+		result <- done
+	})
+	return func() tea.Msg { return <-result }
 }
 
 // step does what's left after showing a session.
@@ -680,6 +786,8 @@ func (d *Dashboard) pick(key string) tea.Cmd {
 
 func (d *Dashboard) back() {
 	switch {
+	case d.dialog != nil && d.dialog.writing && !d.dialog.over:
+		d.dialog.writing = false
 	case d.dialog != nil:
 		d.dialog = nil
 	case d.open && d.roomForOne():
@@ -727,7 +835,7 @@ func (d *Dashboard) decided(h hold.Hold, decision hold.Decision, note string) te
 			text = "go. Claude approves " + h.Ref.Short() + " now"
 		}
 	}
-	return d.run(emoji, text, func() error { return d.backend.Decide(d.ctx, h, decision, note) })
+	return d.run(h.Ref, "Passing that on to Claude", emoji, text, func(ctx context.Context) error { return d.backend.Decide(ctx, h, decision, note) })
 }
 
 // answered passes an answer on.
@@ -737,5 +845,5 @@ func (d *Dashboard) answered(q question.Question, outcome question.Outcome, answ
 	if outcome == question.Left {
 		text = "left to Claude, which recommends: " + q.Options[0]
 	}
-	return d.run("🤖", text, func() error { return d.backend.Answer(d.ctx, q, outcome, answer) })
+	return d.run(q.Ref, "Passing that on to Claude", "🤖", text, func(ctx context.Context) error { return d.backend.Answer(ctx, q, outcome, answer) })
 }

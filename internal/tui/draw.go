@@ -28,7 +28,10 @@ func (d *Dashboard) roomForOne() bool {
 // answersHere says that the details fill the screen, so the number keys are for answers and not for teams.
 func (d *Dashboard) answersHere() bool { return d.open && d.roomForOne() }
 
-func (d *Dashboard) tooSmall() bool { return d.width < smallest || d.height < smallestUp }
+// tooSmall says that there's no room for anything. Before the size is known, nobody can say that.
+func (d *Dashboard) tooSmall() bool {
+	return d.width > 0 && (d.width < smallest || d.height < smallestUp)
+}
 
 // draw makes the next frame.
 func (d *Dashboard) draw() {
@@ -184,7 +187,11 @@ func (d *Dashboard) footer() *sheet {
 	l := d.look
 	switch {
 	case d.finding:
-		out.add(d.joined("┴"), " "+l.symbol("🔎")+l.strong(plain, "Find: ")+d.query.draw(l, d.width-14))
+		out.add(d.joined("┴"))
+		line := &strip{}
+		line.put(fit(" "+l.symbol("🔎")+l.strong(plain, "Find: ")+d.query.draw(l, d.width-22), d.width-8))
+		line.putFor(action{verb: found}, "  "+l.strong(plain, "Done")+"  ")
+		line.onto(out, "")
 		return out
 	case d.notice != "" && d.now().Before(d.until):
 		out.add(d.joined("┴"))
@@ -214,13 +221,17 @@ func (d *Dashboard) footer() *sheet {
 			hints = append(hints, hint{d.keyOf(o.verb, o.label), o.label, action{verb: o.verb}})
 		}
 	}
-	if len(d.settings.Teams) > 1 {
+	answering := d.answersHere() && len(d.claude.questions(d.ref())) > 0 // then these keys are for the answers
+	if len(d.settings.Teams) > 1 && !answering {
 		hints = append(hints, hint{"1-9", "Team", action{verb: showTeam}})
 	}
 	for _, general := range []struct {
 		verb  verb
 		label string
 	}{{find, "Find"}, {refresh, "Refresh"}, {quit, "Quit"}} {
+		if general.verb == refresh && answering {
+			continue
+		}
 		hints = append(hints, hint{d.keyOf(general.verb, ""), general.label, action{verb: general.verb}})
 	}
 	last := hint{d.keyOf(help, ""), "All keys", action{verb: help}}

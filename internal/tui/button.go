@@ -39,7 +39,7 @@ func (b button) text(s shape) string {
 func (l look) buttons(width int, s shape, all []button) *sheet {
 	out := newSheet(width)
 	for _, row := range rows(width, s, all) {
-		line := newSheet(width)
+		line := &sheet{}
 		x := 0
 		for _, p := range row {
 			drawn := l.drawn(p.button, p.width, s)

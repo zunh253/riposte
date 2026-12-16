@@ -27,6 +27,9 @@ func (d *Dashboard) drawDetails(width, height int) *sheet {
 		s = slim
 	}
 	below := d.look.buttons(inner, s, d.buttonsFor(row, s))
+	if height-below.height() < 7 {
+		below = d.look.buttons(inner, slim, d.buttonsFor(row, slim))
+	}
 	content := newSheet(inner)
 	d.describe(content, row)
 
@@ -67,7 +70,14 @@ func (d *Dashboard) describe(out *sheet, row board.Row) {
 	}
 	out.add(append(wrap(strings.Join(facts, dot), out.width), "")...)
 
+	busy, underway := d.errands[pr.Ref.Key()]
+	if underway {
+		out.add(l.symbol("⏳")+l.as(claude, busy.text), "")
+	}
 	for _, q := range d.claude.questions(pr.Ref) {
+		if underway {
+			break
+		}
 		d.questionText(out, q)
 		out.add("")
 		for _, b := range answers(q) {
@@ -94,11 +104,8 @@ func (d *Dashboard) describe(out *sheet, row board.Row) {
 		}
 	}
 
-	if h, holding := d.claude.hold(pr.Ref); holding {
-		out.add("")
-		d.holdText(out, h, pr)
-	} else if work, doing := d.doingNow(row); doing {
-		out.add("", l.symbol("🤖")+l.as(claude, work))
+	if !underway { // or that's on top already
+		d.nowText(out, row)
 	}
 
 	out.add("", l.strong(quiet, "HISTORY"))
@@ -179,6 +186,16 @@ func (d *Dashboard) questionText(out *sheet, q question.Question) {
 		for _, line := range wrap(q.Context, out.width) {
 			out.add(l.as(plain, line))
 		}
+	}
+}
+
+// nowText says what Claude waits for, or what it does.
+func (d *Dashboard) nowText(out *sheet, row board.Row) {
+	if h, holding := d.claude.hold(row.PR.Ref); holding {
+		out.add("")
+		d.holdText(out, h, row.PR)
+	} else if work, doing := d.doingNow(row); doing {
+		out.add("", d.look.symbol("🤖")+d.look.as(claude, work))
 	}
 }
 
