@@ -49,6 +49,8 @@ type Repo struct {
 type Alerts struct {
 	Notify bool
 	Sound  bool
+	// Phone lets Claude send its own notifications while the dashboard is open. They reach your phone as well.
+	Phone bool
 	// Quiet is the part of the day without notifications and sounds. It's empty if there's none.
 	Quiet week.Span
 }

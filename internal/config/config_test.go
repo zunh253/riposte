@@ -44,6 +44,7 @@ name = "acme/api"
 folder = "/srv/api/"
 
 [alerts]
+phone = true
 notify = false
 quiet = "18:00-08:00"
 
@@ -75,7 +76,7 @@ func TestParseEverything(t *testing.T) {
 		},
 		RespondWithin: 4 * time.Hour,
 		Keys:          config.DefaultKeys(),
-		Alerts:        config.Alerts{Sound: true, Quiet: week.Span{From: clock(18, 0), To: clock(8, 0)}},
+		Alerts:        config.Alerts{Sound: true, Phone: true, Quiet: week.Span{From: clock(18, 0), To: clock(8, 0)}},
 		Look:          config.Look{Emoji: true},
 	}
 	zone := cmp.FilterPath(func(p cmp.Path) bool { return p.Last().String() == ".Zone" }, cmp.Ignore())

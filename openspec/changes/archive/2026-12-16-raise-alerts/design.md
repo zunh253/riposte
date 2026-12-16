@@ -2,7 +2,7 @@
 
 ## Context
 
-Rex turns status reports from any program into tab marks, notifications, a Dock badge and sounds, each with its own setting. See [Rex, in depth](../../../docs/architecture.md#rex-in-depth).
+Rex turns status reports from any program into tab marks, notifications, a Dock badge and sounds, each with its own setting. See [Rex, in depth](../../../../docs/architecture.md#rex-in-depth).
 
 ## Goals / Non-Goals
 
@@ -18,7 +18,9 @@ Rex turns status reports from any program into tab marks, notifications, a Dock 
 
 **Elsewhere, use the system's own tools** for notifications and sounds, with the terminal bell as a last resort.
 
-**Claude's own questions are already announced by its tab in Rex**, so Riposte doesn't repeat them there. When Claude [calls you in](../archive/2026-12-16-call-you-in/proposal.md), Riposte announces it, because that's about the pull request and stays open when the tab closes.
+**Claude's own questions are already announced by its tab in Rex**, so Riposte doesn't repeat them there. When Claude [calls you in](../2026-12-16-call-you-in/proposal.md), Riposte announces it, because that's about the pull request and stays open when the tab closes.
+
+**Claude's own notifications pause while the dashboard is open.** The skills also notify you, which reaches a phone. Two programs telling the same thing is what this change avoids, so Riposte's commands tell Claude whether somebody already does it. If you want both, there's a setting.
 
 **Alerts come from the full list, never from what's on the screen.** A filter is for your eyes only.
 

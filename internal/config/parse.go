@@ -39,6 +39,7 @@ type file struct {
 	Alerts struct {
 		Notify *bool  `toml:"notify"`
 		Sound  *bool  `toml:"sound"`
+		Phone  bool   `toml:"phone"`
 		Quiet  string `toml:"quiet"`
 	} `toml:"alerts"`
 	Look struct {
@@ -114,7 +115,7 @@ func (r *reader) wrong(setting, format string, args ...any) {
 
 func (r *reader) read(raw file) Config {
 	config := Config{
-		Alerts: Alerts{Notify: orTrue(raw.Alerts.Notify), Sound: orTrue(raw.Alerts.Sound)},
+		Alerts: Alerts{Notify: orTrue(raw.Alerts.Notify), Sound: orTrue(raw.Alerts.Sound), Phone: raw.Alerts.Phone},
 		Look:   Look{Emoji: orTrue(raw.Look.Emoji), Motion: orTrue(raw.Look.Motion)},
 	}
 	if len(raw.Owners) == 0 {

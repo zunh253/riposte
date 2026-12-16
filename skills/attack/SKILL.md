@@ -26,6 +26,8 @@ riposte done '<PR url>'                               # clean up at the end
 
 If the program isn't found, tell the user to install it and stop: without it you'd miss news.
 
+**Where this skill says *notify*,** go by the line `NOTIFICATIONS` in the last output of `state`, `watch` or `ask`. Either the open dashboard tells the user, or you do, with one `PushNotification`. Never send one for anything else.
+
 ## 1. Start
 
 1. **Find the PR.** A Linear link: Linear's `get_diff` returns the GitHub `url`, and people's full names.
@@ -143,7 +145,7 @@ Approve when all of this holds:
 
 The approval carries the user's name. If something important can't be verified from here (a risky migration, an access rule, a design decision), call them in instead ("When a person is needed").
 
-**In hold mode, the user decides.** Write the approval into a file, word for word as you would post it. Then run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
+**In hold mode, the user decides.** Write the approval into a file, word for word as you would post it. Notify ("✋ Ready to approve: WEB-311 …"), run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
 
 ```bash
 riposte hold '<PR url>' --role reviewer --head <full head sha from state> --text-file <file>
@@ -198,7 +200,7 @@ Mina expects them, and the issue doesn't say. The old export left them out, and 
 riposte ask '<PR url>' --role reviewer --text-file <file>
 ```
 
-It returns right away, and the question waits on the PR until it's answered, even if this session ends. Send a `PushNotification` too, and put the question with its options into your message, so that they can answer right here. Then do everything that doesn't depend on the answer and start `watch`, which also ends when the answer arrives. Don't approve, and don't `hold`, while a question is open. If your change request still stands, leave it there until then. If the author is waiting for the answer as well, say in the thread that you're clarifying it.
+It returns right away, and the question waits on the PR until it's answered, even if this session ends. Notify, and put the question with its options into your message, so that they can answer right here. Then do everything that doesn't depend on the answer and start `watch`, which also ends when the answer arrives. Don't approve, and don't `hold`, while a question is open. If your change request still stands, leave it there until then. If the author is waiting for the answer as well, say in the thread that you're clarifying it.
 
 - **`ANSWER to question <number>`** in the output of `watch` or `state`: do what it says, and tell the people who are waiting for it what was decided.
 - **Answered here in the session, or it settled itself**, for instance because the author changed the code: write into a file how, and close it with `riposte ask '<PR url>' --role reviewer --settled <number> --text-file <file>`.
@@ -219,7 +221,7 @@ git -C "$MAIN" worktree list                                 # nothing of this r
 
 `--force` is there because your test edits would make git refuse. Use it only on worktrees created for this review. Run `git status` in each first, and if it shows changes you didn't make, leave that one and name it in the report.
 
-**Then report.** Run `history`, then `done`. Send a `PushNotification` ("🎉 Merged: WEB-311 …"), then write this as your final message:
+**Then report.** Run `history`, then `done`. Notify ("🎉 Merged: WEB-311 …"), then write this as your final message:
 
 ```markdown
 # 🎉 Merged: WEB-311 Mark months held at the floor

@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/zunh253/riposte/internal/alert"
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/gather"
@@ -32,6 +33,7 @@ type World struct {
 	// plans are what will happen by itself.
 	plans   []plan
 	changed chan struct{}
+	known   alert.Known
 }
 
 type plan struct {
@@ -62,6 +64,7 @@ func Settings(zone *time.Location) config.Config {
 		},
 		Calendar:      week.Calendar{Days: days, Hours: week.Span{From: week.Clock(9 * time.Hour), To: week.Clock(17 * time.Hour)}, Zone: zone},
 		RespondWithin: 8 * time.Hour,
+		Alerts:        config.Alerts{Notify: true, Sound: true},
 		Look:          config.Look{Emoji: true, Motion: true},
 	}
 }
@@ -109,6 +112,18 @@ func (w *World) Claude(context.Context, tui.Claude) (tui.Claude, error) {
 		Sessions: slices.Clone(w.claude.Sessions), Holds: slices.Clone(w.claude.Holds), Questions: slices.Clone(w.claude.Questions),
 	}, nil
 }
+
+// Announce remembers what you were told of until you leave.
+func (w *World) Announce(_ context.Context, reasons []alert.Reason, now alert.Moment) ([]alert.Reason, alert.Known, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	announce, known := alert.Decide(reasons, w.known, now)
+	w.known = known
+	return announce, known, nil
+}
+
+// Alert does nothing, because nothing really happened.
+func (*World) Alert(context.Context, alert.Alert, bool, bool) error { return nil }
 
 // Past is what Claude did before you came.
 func (w *World) Past(_ context.Context, pr pull.PR) ([]pull.Line, error) {

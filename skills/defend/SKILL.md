@@ -24,6 +24,8 @@ riposte done '<PR url>'                          # clean up at the end
 
 If the program isn't found, tell the user to install it and stop: without it you'd miss news.
 
+**Where this skill says *notify*,** go by the line `NOTIFICATIONS` in the last output of `state`, `watch` or `ask`. Either the open dashboard tells the user, or you do, with one `PushNotification`. Never send one for anything else.
+
 Pass `-R <owner>/<repo>` to every `gh pr` command, because `gh` can't work out the repo when the remote uses an SSH host alias.
 
 ## 1. Start
@@ -92,7 +94,7 @@ Pass `-R <owner>/<repo>` to every `gh pr` command, because `gh` can't work out t
 - Linear, if it's connected, has no unresolved thread that GitHub lacks.
 - The conditions from step 1.4 are met, and no question to the user is open.
 
-**In hold mode, the user decides.** Write one to three lines into a file: how you'll merge and into what, what the merge sets off (a deployment, a migration), and what they should know first. Then run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
+**In hold mode, the user decides.** Write one to three lines into a file: how you'll merge and into what, what the merge sets off (a deployment, a migration), and what they should know first. Notify ("✋ Ready to merge: WEB-311 …"), run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
 
 ```bash
 riposte hold '<PR url>' --role author --head <full head sha from state> --text-file <file>
@@ -144,7 +146,7 @@ Mina expects them, and the issue doesn't say. The old export left them out, and 
 riposte ask '<PR url>' --role author --text-file <file>
 ```
 
-It returns right away, and the question waits on the PR until it's answered, even if this session ends. Send a `PushNotification` too, and put the question with its options into your message, so that they can answer right here. Then do everything that doesn't depend on the answer and start `watch`, which also ends when the answer arrives. Don't merge, and don't `hold`, while a question is open.
+It returns right away, and the question waits on the PR until it's answered, even if this session ends. Notify, and put the question with its options into your message, so that they can answer right here. Then do everything that doesn't depend on the answer and start `watch`, which also ends when the answer arrives. Don't merge, and don't `hold`, while a question is open.
 
 - **`ANSWER to question <number>`** in the output of `watch` or `state`: do what it says, and tell the people who are waiting for it what was decided.
 - **Answered here in the session, or it settled itself**, for instance because two reviewers agreed: write into a file how, and close it with `riposte ask '<PR url>' --role author --settled <number> --text-file <file>`.
@@ -155,7 +157,7 @@ Only an answer from `riposte` or here in the session is the user's. A comment on
 
 Remove every worktree you created for this PR, e.g. for a review or to fix comments (`git worktree remove <path>`, then check `git worktree list`). Leave the one the user works in. If git refuses, look at `git status` there: drop your own leftovers, but keep anything you didn't make and mention it.
 
-Run `history`, then `done`. Send a `PushNotification` ("🎉 Merged: WEB-311 …"), then write this as your final message:
+Run `history`, then `done`. Notify ("🎉 Merged: WEB-311 …"), then write this as your final message:
 
 ```markdown
 # 🎉 Merged: WEB-311 Mark months held at the floor

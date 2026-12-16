@@ -4,6 +4,17 @@
 
 package query
 
+type Announced struct {
+	ID     string
+	At     int64
+	Looked int64
+}
+
+type Dashboard struct {
+	ID   int64
+	Seen int64
+}
+
 type Hold struct {
 	ID       int64
 	Owner    string

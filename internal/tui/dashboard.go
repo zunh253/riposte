@@ -12,6 +12,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
@@ -48,6 +49,8 @@ type Options struct {
 	Out io.Writer
 	// Resume is the command that brings the dashboard back after a restart of the terminal.
 	Resume []string
+	// Resumed says that it came back that way, so nobody is looking yet.
+	Resumed bool
 }
 
 // Dashboard is the screen with everything on it.
@@ -99,6 +102,7 @@ type Dashboard struct {
 	// errands are what you asked for on a pull request, until it's done and the screen knows.
 	errands map[string]errand
 	work    sync.WaitGroup
+	alerts  alerts
 
 	frame, previous *sheet
 	changed         time.Time // when the frame changed by itself
@@ -138,8 +142,11 @@ func Run(ctx context.Context, backend Backend, options Options) error {
 // New makes a dashboard. It ends with the context.
 func New(ctx context.Context, backend Backend, options Options) *Dashboard {
 	d := &Dashboard{
-		ctx: ctx, backend: backend, options: options, focused: true, dark: true,
+		ctx: ctx, backend: backend, options: options, focused: !options.Resumed, dark: true,
 		past: make(map[string][]pull.Line), moved: make(map[string]time.Time), errands: make(map[string]errand), frame: newSheet(0), previous: newSheet(0),
+	}
+	if !options.Resumed {
+		d.alerts.lastInput = options.Now()
 	}
 	d.apply(options.Settings)
 	return d
@@ -193,7 +200,7 @@ func (d *Dashboard) Init() tea.Cmd {
 		state, _ := d.backend.Known(d.ctx) // if that fails, fresh data follows anyway
 		return knownMsg{state}
 	}
-	return tea.Batch(known, d.askAboutClaude(), d.waitForChange(), nextBeat(), tea.RequestBackgroundColor)
+	return tea.Batch(known, d.askAboutClaude(), d.waitForChange(), nextBeat(), tea.RequestBackgroundColor, askTerminal())
 }
 
 func nextBeat() tea.Cmd { return tea.Tick(beat, func(time.Time) tea.Msg { return beatMsg{} }) }
@@ -239,12 +246,14 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		d.changed = time.Time{} // you've seen what's there now
 		d.touch()
+		d.alerts.lastInput = d.now()
 		cmd = d.key(msg)
 	case tea.PasteMsg:
 		d.typed(msg)
 	case tea.MouseClickMsg:
 		if msg.Button == tea.MouseLeft {
 			d.touch()
+			d.alerts.lastInput = d.now()
 			cmd = d.click(msg.X, msg.Y)
 		}
 	case tea.MouseWheelMsg:
@@ -256,13 +265,21 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		d.dark = msg.IsDark()
 		d.look = newLook(d.dark, d.settings.Look.Emoji)
 	case tea.FocusMsg:
-		d.focused = true
+		d.focused, d.alerts.tells = true, true
 		// Coming back means that you want to know how things are now.
 		if d.started {
-			cmd = tea.Batch(d.refresh(), d.askAboutClaude())
+			cmd = tea.Batch(d.refresh(), d.askAboutClaude(), d.seen())
 		}
 	case tea.BlurMsg:
-		d.focused = false
+		d.focused, d.alerts.tells = false, true
+	case tea.ModeReportMsg:
+		d.alerts.tells = d.alerts.tells || msg.Mode == ansi.ModeFocusEvent && !msg.Value.IsNotRecognized()
+	case tea.ProgramStatusSupportMsg:
+		d.alerts.capable = true
+	case bellMsg:
+		cmd = tea.Raw("\a")
+	case announceMsg:
+		cmd = d.announce(msg)
 	default:
 		byItself = true
 		cmd = d.news(msg)
@@ -275,7 +292,7 @@ func (d *Dashboard) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		d.changed = d.now()
 	}
-	return d, cmd
+	return d, tea.Batch(cmd, d.attention())
 }
 
 // news is what the background work brings.
@@ -332,6 +349,7 @@ func (d *Dashboard) told(msg claudeMsg) tea.Cmd {
 		d.say(trouble)
 	}
 	d.trouble = trouble
+	d.alerts.answered = d.alerts.answered || msg.err == nil
 	over := d.finished(msg.claude)
 	d.claude = msg.claude
 
@@ -650,7 +668,7 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		d.dialog = &dialog{kind: helping}
 	case quit:
 		d.quitting = true
-		return tea.Quit
+		return tea.Sequence(d.withdraw(func(report) bool { return true }), tea.Quit)
 	case scrollList:
 		d.rows.by(a.n)
 	case scrollDetails:
@@ -818,7 +836,7 @@ func (d *Dashboard) chooseTeam(n int) {
 func (d *Dashboard) View() tea.View {
 	view := tea.NewView(d.frame.String())
 	view.AltScreen, view.ReportFocus, view.MouseMode = true, true, tea.MouseModeCellMotion
-	view.WindowTitle = "Riposte"
+	view.WindowTitle = d.title()
 	if len(d.options.Resume) > 0 && !d.quitting {
 		view.ProgramResume = &tea.ProgramResume{Args: d.options.Resume}
 	}

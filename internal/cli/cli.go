@@ -11,6 +11,7 @@ import (
 
 	"github.com/alecthomas/kong"
 
+	"github.com/zunh253/riposte/internal/alert"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/follow"
@@ -60,9 +61,22 @@ type Memory interface {
 	Questions
 	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
 	Decide(ctx context.Context, id int64, decision hold.Decision, note string, now time.Time) error
+	// DashboardOpen reports whether a dashboard is open. DashboardHere is its sign of life, and DashboardGone its end.
+	DashboardOpen(ctx context.Context, now time.Time) (bool, error)
+	DashboardHere(ctx context.Context, now time.Time) error
+	DashboardGone(ctx context.Context) error
+	// Announce remembers what you've been told of, and returns what's new of it.
+	Announce(ctx context.Context, now alert.Known, at time.Time) (first map[string]bool, err error)
+	Announced(ctx context.Context) (alert.Known, error)
 	// Version changes when another process changes something.
 	Version(ctx context.Context) (int64, error)
 	Close() error
+}
+
+// Announcer gets your attention. It fails where you wouldn't notice.
+type Announcer interface {
+	Notify(ctx context.Context, it alert.Alert) error
+	Play(ctx context.Context, kind alert.Kind) error
 }
 
 // Checkout is the Git folder that a command runs in.
@@ -100,6 +114,8 @@ type World struct {
 	Dashboard func(ctx context.Context, backend tui.Backend, options tui.Options) error
 	// Browse opens a page on the device that you're using.
 	Browse func(ctx context.Context, page string) error
+	// Announcer gets your attention with the tools of the system.
+	Announcer Announcer
 	// Self is the command that starts this program again.
 	Self []string
 	// Shortcut is nil outside of Rex.
@@ -127,6 +143,7 @@ type commands struct {
 	Go       goCommand       `cmd:"" help:"Go to the Claude session of a pull request."`
 	Stop     stopCommand     `cmd:"" help:"Stop the Claude session of a pull request."`
 
+	Alert  alertCommand  `cmd:"" help:"Try out how an alert looks and sounds."`
 	Setup  setupCommand  `cmd:"" help:"Propose a configuration, and save it if you agree."`
 	Doctor doctorCommand `cmd:"" help:"Check that everything works."`
 	Skills skillsCommand `cmd:"" help:"The Claude Code skills that come with Riposte."`

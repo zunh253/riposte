@@ -28,6 +28,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 |---|---|---|
 | `internal/pull` | A PR, what blocks it, what's news, its rounds and progress | Rules |
 | `internal/board` | What needs you, the order, the one sentence | Rules |
+| `internal/alert` | What's worth an interruption, once, and as one when several come together | Rules |
 | `internal/week` | Working hours, the numbers and their trends | Rules |
 | `internal/gather` | Keeps the whole list fresh | Flow |
 | `internal/follow` | Waiting for news on one PR | Flow |
@@ -38,12 +39,11 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/question` | Claude's questions and your answers | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
-| `internal/host` | Opens a page in the browser | Edge |
+| `internal/host` | Opens a page in the browser, shows notifications and plays sounds | Edge |
 | `internal/host/rex` | Opens tabs, jumps to them and closes them, and opens pages on the device in use | Edge |
 | `internal/claude` | What Claude Code's sessions are doing, background sessions, and later the report's sentences | Edge |
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
-| `internal/alert` | Notifications and sounds | Edge |
 | `internal/git` | The repository and branch you're in, and your clones | Edge |
 | `internal/program` | Starts other programs, without a shell. Nothing else may. | Edge |
 | `internal/disk` | Writes files in one step | Edge |
@@ -78,6 +78,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte hold <pr> --role … --head … --text-file …` | Skills | Waits for your go-ahead |
 | `riposte ask <pr> --role … --text-file …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
+| `riposte alert [needed\|new\|merged]` | You | Tries out how an alert looks and sounds |
 | `riposte palette list\|choose <pr>` | Rex | What its command palette shows and does |
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`, `130` interrupted.
@@ -158,6 +159,24 @@ A hold belongs to a running process that renews it every 30 seconds. If the sess
 
 The dashboard and every following skill share one SQLite file in WAL mode. Writes are single, short transactions. Nobody keeps a transaction open while waiting for anything. The dashboard checks SQLite's change counter twice a second, which costs next to nothing and works across processes.
 
+### Getting your attention
+
+What's worth an alert is a rule (`internal/alert`): it takes the whole list, whatever the screen shows of it, and says which of the three reasons there are. Each has a name of its own, such as "the question of 15:02 on acme/api#121". The names of those you've been told about are in the database, so a restart or a second dashboard says nothing twice. A reason that's gone is forgotten.
+
+Several reasons at the same moment become one alert. While you look at the dashboard, they count as told. During quiet hours they wait, and what's still true afterwards is announced then. As long as the picture isn't complete, because GitHub or Claude Code hasn't answered, nothing is decided.
+
+**Exactly one way makes a noise**, and the dashboard picks the first one that works:
+
+1. The terminal, if it says that it understands status reports. Rex does.
+2. The tools of the system: `osascript` and `afplay` on macOS, `notify-send` and `pw-play`, `paplay` or `aplay` on Linux. Texts are passed as arguments and never as a part of a script. The sounds are made by the program itself.
+3. The terminal's bell, for example over SSH, where the tools would talk to an empty room.
+
+The number on the tab is always there, because it makes no noise: it's a part of the window's title.
+
+Whether you look at the dashboard is something the terminal tells. For those that don't, you're there for a minute after each key.
+
+Claude's sessions can notify you as well, also on your phone. While the dashboard is open they leave it to Riposte: its commands print who tells you, and the skills go by that. With `phone = true` both do.
+
 ## Data
 
 | Table | Holds | Kept |
@@ -198,6 +217,7 @@ rex_session = "web-app"    # left out: the repo's name
 [alerts]
 notify = true
 sound = true
+phone = false              # also let Claude notify you itself while the dashboard is open
 quiet = "18:00-08:30"
 
 [look]
@@ -212,6 +232,7 @@ A typo is an error that names the line and the closest valid setting. The dashbo
 
 ## Rex, in depth
 
+- **Claude's own prompts**, such as a permission, are announced by Claude Code at its own tab. Riposte doesn't repeat them there.
 - **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per alert, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
 - **Going to a tab in another session** uses Rex's `session.select` on the device you're typing on, which Rex knows as the owner of Riposte's terminal. This needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
 - **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it. The file only passes on what the hidden commands `riposte palette list` and `choose` answer, so it rarely changes. Going there is an action of your own device, so this works without Remote Control. While the dashboard is open the list is there at once. Otherwise it's read again first, which takes a few seconds.
@@ -263,7 +284,7 @@ A new one needs a line here and a reason in its pull request.
 
 | Level | Covers | How |
 |---|---|---|
-| Rules | Every blocker, every kind of news, and what needs you | Tables of cases. 100% of branches. |
+| Rules | Every blocker, every kind of news, what needs you, and what's worth an alert | Tables of cases. 100% of branches. |
 | Time | Settling, quiet periods, working hours, daylight saving | `testing/synctest`: hours pass in milliseconds |
 | Edges | GitHub answers, Rex events, `claude agents` output | Recorded examples with invented names |
 | Database | Several processes at once, every migration | Real files in a temporary folder |
