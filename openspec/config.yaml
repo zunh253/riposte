@@ -1,0 +1,31 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Riposte is a personal terminal dashboard for pull requests, written in Go. It shows whose move
+  it is and starts the /attack and /defend Claude Code skills.
+
+  One fact, one home:
+  - openspec/ says WHAT the system does, as behaviour that can be tested.
+  - docs/product.md says why and for whom, docs/design.md how it looks and speaks,
+    docs/architecture.md how it is built, docs/security.md what could go wrong.
+  Link between them instead of repeating.
+
+  Words used in specs: "your move", "Claude's move", "their move"; "attack" is reviewing a
+  teammate's pull request, "defend" is getting your own merged; "hold" is Claude waiting for your
+  "final touch", which is the merge or the approval.
+
+  This repository must never contain names of employers, customers, colleagues, private
+  repositories or issue keys. Examples use acme/web-app, acme/api, acme/design-kit, the teams
+  WEB, API and KIT, and the people Mina, Jonas and Aiko.
+
+rules:
+  specs:
+    - Describe what can be observed from outside. No package, function, library or table names.
+    - Put a number in the spec when the behaviour depends on it.
+    - Keep each requirement under 500 characters. Split it when it grows.
+  design:
+    - Only decisions that docs/architecture.md doesn't already cover. Link to it for the rest.
+  tasks:
+    - Only work that is finished and checked inside the repository. Checks by hand go into the pull request.
+    - Start with the rules and their tests, then the edges, then the screen or command.

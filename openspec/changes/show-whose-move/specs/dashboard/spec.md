@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+Show everything you need at a glance and make every action one key, click or tap away, from a wide screen to a phone.
+
+## ADDED Requirements
+
+### Requirement: Opening fast
+The dashboard SHALL show the last known list at once with its age, and replace it when fresh data arrives.
+
+#### Scenario: Morning
+- **WHEN** you open the dashboard for the first time that day
+- **THEN** yesterday's list appears immediately, marked with its time, and is updated in place
+
+### Requirement: Staying fresh
+The dashboard SHALL refresh at least every minute while it has focus and every five minutes otherwise. Regular refreshing SHALL use less than 500 of GitHub's hourly points. It SHALL show how old the data is.
+
+#### Scenario: Coming back
+- **WHEN** you return to the dashboard after half an hour in another tab
+- **THEN** it refreshes right away
+
+#### Scenario: Offline
+- **WHEN** GitHub can't be reached
+- **THEN** the last list stays, and the header says since when it's offline
+
+### Requirement: One team at a time
+You SHALL be able to limit the dashboard to one team and back to all. Each team SHALL show how many pull requests are your move there, also while another team is selected.
+
+#### Scenario: Focus on one team
+- **WHEN** you choose team API
+- **THEN** only its pull requests are shown, and the other teams keep their counts
+
+### Requirement: Any size
+The dashboard SHALL adapt while running to any size from 38 columns and 16 rows. It SHALL always show what each pull request waits for in full.
+
+#### Scenario: From desk to phone
+- **WHEN** you open the running dashboard on a phone
+- **THEN** it changes to one column and keeps the selection
+
+#### Scenario: Too small
+- **WHEN** the terminal is smaller than that
+- **THEN** it asks for more room, and returns as it was when there is
+
+### Requirement: Keys, clicks and taps
+Every action SHALL be possible with the keyboard alone and with clicks or taps alone, without hovering, dragging, long presses or modifier keys.
+
+#### Scenario: Phone without a keyboard
+- **WHEN** you use only taps in a window of 42 columns
+- **THEN** you can open a pull request, start a session, make the final touch, send it back and return
+
+### Requirement: No accidents
+The final touch and stopping SHALL ask for confirmation. The main button's key SHALL never make the final touch. The selection SHALL stay on the same pull request when the order changes.
+
+#### Scenario: List changes under your finger
+- **WHEN** a new pull request appears on top just as you press a key
+- **THEN** the key acts on the pull request that was selected
+
+### Requirement: Meaning without colour
+Every status SHALL be clear from words and symbols alone. The dashboard SHALL respect the request for no colour and fit both light and dark terminals.
+
+#### Scenario: No colour
+- **WHEN** colours are switched off in the terminal's environment
+- **THEN** nothing is lost except the colour
+
+### Requirement: The same list as text
+`list` SHALL print the same pull requests in the same order as plain sentences, or as JSON for scripts.
+
+#### Scenario: Screen reader
+- **WHEN** you run `list`
+- **THEN** each pull request is one sentence without decoration
