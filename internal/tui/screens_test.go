@@ -192,3 +192,31 @@ func TestOpensWithTheLastKnownList(t *testing.T) {
 		a.shows("up to date", "design-kit#166")
 	})
 }
+
+// A pull request that moves to another group stands out for a moment, but not while the first list is still coming together.
+func TestMovingStandsOut(t *testing.T) {
+	t.Parallel()
+	standsOut := func(a *app) bool {
+		for line := range strings.SplitSeq(a.View().Content, "\n") {
+			if at := strings.Index(line, "Tooltips"); at > 0 && strings.Contains(ansi.Strip(line), "design-kit#166") {
+				return strings.Contains(line[max(0, strings.LastIndex(line[:at], "\x1b")):at], ";7;") // reversed
+			}
+		}
+		return false
+	}
+	for _, motion := range []bool{true, false} {
+		open(t, 120, 42, func(_ *world, o *tui.Options) { o.Settings.Look.Motion = motion }, func(a *app) {
+			if standsOut(a) {
+				t.Error("it stands out from the start")
+			}
+			a.press("g", "y")
+			if standsOut(a) != motion {
+				t.Errorf("with motion %v, it stands out: %v", motion, !motion)
+			}
+			a.pass(2 * time.Second)
+			if standsOut(a) {
+				t.Error("it still stands out")
+			}
+		})
+	}
+}

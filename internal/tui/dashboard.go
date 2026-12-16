@@ -438,7 +438,7 @@ func (d *Dashboard) arrange() {
 	d.list = d.settings.Rules().Arrange(d.state.Items(), d.claude.Work(), now)
 	for _, row := range d.list.Rows {
 		key := row.PR.Ref.Key()
-		if group, known := groups[key]; known && group != row.Group && d.settings.Look.Motion {
+		if group, known := groups[key]; known && group != row.Group && d.settings.Look.Motion && d.fresh && d.heard {
 			d.moved[key] = now.Add(highlight)
 		}
 	}
