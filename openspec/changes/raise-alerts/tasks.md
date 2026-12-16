@@ -2,9 +2,9 @@
 
 ## 1. Rules
 
-- [ ] 1.1 Decide what's worth an alert, once per reason, with quiet hours and bundling
+- [ ] 1.1 Decide about the three reasons, each announced once, with quiet hours and bundling
 - [ ] 1.2 Decide who announces it: Riposte, the terminal or Claude's tab
-- [ ] 1.3 Cover every reason in the list, with and without a session
+- [ ] 1.3 Show that everything else stays silent
 
 ## 2. Ways
 

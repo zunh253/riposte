@@ -50,6 +50,7 @@ The same running dashboard, with buttons made for thumbs.
 ## Good to know
 
 - ⚡ **Best in [Rex](https://www.superlogical.com/rex).** Live status from every tab, one key to get there, and notifications that open the right one. Works in other terminals as well.
+- 🔔 **Three alerts, no more.** A new PR for you, a person is needed, and merged.
 - 🔒 **Read-only.** Riposte can't merge, approve or comment. Only your Claude session can, after you said so.
 - 🏠 **Local.** No server, no account, no analytics.
 - 📦 **One small Go program.** No background service.

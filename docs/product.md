@@ -91,13 +91,15 @@ Riposte itself never writes to GitHub. It tells the Claude session to go ahead, 
 
 ## Getting your attention
 
-For every PR in your list, with or without a Claude session. Only when something needs you, and once per reason:
+Three things are worth an interruption:
 
-- **The tab** shows a "needs you" mark with a count.
-- **A notification** names the PR and what it needs.
-- **A sound**: one for "needs you", another for a merge.
+- 👀 **New:** someone else's PR appears in your list.
+- 🙋 **A person is needed:** Claude calls you in, waits for your go-ahead, asks for a permission, or stopped before it was done.
+- 🎉 **Merged:** one of your PRs, or one you reviewed, went in.
 
-Each can be switched off, and quiet hours silence the last two. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
+Everything else is silent. Failed checks, comments and pushes only change the list.
+
+Each comes once, as a mark on the tab, a notification and a short sound. Each of these can be switched off, and quiet hours silence the last two. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
 
 ## On a phone
 
