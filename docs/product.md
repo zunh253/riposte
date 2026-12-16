@@ -76,11 +76,17 @@ Riposte itself never writes to GitHub. It tells the Claude session to go ahead, 
 
 ## Getting your attention
 
-Only when something needs you, and once per reason:
+For every PR in your list, with or without a Claude session. Only when something needs you, and once per reason:
 
 - **The tab** shows a "needs you" mark with a count.
 - **A notification** names the PR and what it needs.
 - **A sound**: one for "needs you", another for a merge.
+
+If something becomes overdue, you get one reminder.
+
+When a decision isn't Claude's to make, it can ask for you: two reviewers disagree, or a comment is really a product question. The PR then shows the question itself and stays in "Needs you" until it's answered.
+
+Alerts also work while the dashboard is closed, if you want that. Your system then runs a short check every five minutes. It's off until you say yes.
 
 Each can be switched off, and quiet hours silence the last two. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
 
