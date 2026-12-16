@@ -1,0 +1,40 @@
+ WEEK 51  14 – 20 December          ‹ 50
+──────────────────────────────────────────
+ 🚀 YOUR PRS
+  Merged                                6
+    ▄▅▆▄▇▆█▆   so far
+    WEB 3, API 2, KIT 1
+  From ready to merged, median    1 d 3 h
+    ███▇▆▆▆▅   faster
+  Wait for the first review, median   5 h
+    ▅▅▅▅▅▇▇█   slower
+  Rounds until merged, median           1
+    ██▆▆▆▆▃▃   fewer
+
+ 👀 YOUR REVIEWS
+  Given                                 9
+    ▇▇▆█▇██▆   so far
+  Your response, median            48 min
+    █▆▆▄▄▃▂▂   faster
+
+ 🤖 CLAUDE'S SHARE
+  Rounds it handled                    14
+    ···▂██▇▅
+    It needed you for 2 questions and 4
+    go-aheads
+
+ 🧊 STUCK
+    api#121  Rate limit the export endpoi…
+      Waiting for you: Mina asks for a
+      review, for 2 d 6 h
+
+ Times count your working hours only. A
+ day has 8 of them.
+
+
+ ╭──────────────────────────────────────╮
+ │           Write the report           │
+ ╰──────────────────────────────────────╯
+ ╭──────────────────────────────────────╮
+ │                 Back                 │
+ ╰──────────────────────────────────────╯

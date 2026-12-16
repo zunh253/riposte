@@ -1,0 +1,15 @@
+{"data": {
+  "rateLimit": {"remaining": 4321},
+  "viewer": {"login": "aiko", "name": "Aiko"},
+  "search": {"pageInfo": {"hasNextPage": true, "endCursor": "page2"}, "nodes": [
+    {"number": 95, "title": "WEB-311 Mark\u001b[2J months", "createdAt": "2026-12-14T10:00:00Z",
+      "author": {"__typename": "User", "login": "jonas", "name": "Jonas"}, "repository": {"name": "web-app", "owner": {"login": "acme"}},
+      "commits": {"nodes": [
+        {"commit": {"committedDate": "2026-12-14T09:00:00Z", "parents": {"totalCount": 1}}},
+        {"commit": {"committedDate": "2026-12-14T09:30:00Z", "parents": {"totalCount": 2}}}]},
+      "timelineItems": {"pageInfo": {"hasPreviousPage": false}, "nodes": [
+        {"__typename": "ReviewRequestedEvent", "createdAt": "2026-12-14T10:01:00Z", "requestedReviewer": {"__typename": "User", "login": "aiko", "name": "Aiko"}},
+        {"__typename": "PullRequestReview", "databaseId": 11, "state": "APPROVED", "body": "", "submittedAt": "2026-12-14T11:00:00Z",
+          "author": {"__typename": "User", "login": "aiko", "name": "Aiko"}, "comments": {"nodes": []}},
+        {"__typename": "MergedEvent", "createdAt": "2026-12-14T12:00:00Z", "mergeRefName": "main"}]}},
+    {"number": 1, "title": "Odd", "repository": {"name": "../..", "owner": {"login": "acme"}}}]}}}

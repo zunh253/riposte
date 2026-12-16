@@ -46,10 +46,15 @@ func (d *Dashboard) draw() {
 		d.frame = out.part(0, d.height)
 		return
 	}
-	out := d.header()
-	below := d.footer()
-	out.below(d.body(d.height - out.height() - below.height()))
-	out.below(below)
+	var out *sheet
+	if d.week != nil {
+		out = d.drawWeek()
+	} else {
+		out = d.header()
+		below := d.footer()
+		out.below(d.body(d.height - out.height() - below.height()))
+		out.below(below)
+	}
 	if d.dialog != nil {
 		top, x, y := d.drawDialog()
 		out.cover(top, x, y)
@@ -158,8 +163,19 @@ func (d *Dashboard) header() *sheet {
 	if len(tabs) > 0 || d.width >= stacked {
 		line.onto(out, fresh)
 	}
+	if d.reminder.show {
+		out.addFor(action{verb: showWeek}, spread(" "+l.symbol("📝")+l.as(plain, "It's time for this week's report"), l.as(quiet, d.hint(showWeek))+" ", d.width))
+	}
 	out.add(d.joined("┬"))
 	return out
+}
+
+// hint is the key for a verb, where there's a keyboard.
+func (d *Dashboard) hint(v verb) string {
+	if d.width < stacked {
+		return "›"
+	}
+	return d.keyOf(v, "")
 }
 
 func (l look) freshness(d *Dashboard) string {
@@ -204,9 +220,10 @@ func (d *Dashboard) footer() *sheet {
 			return out
 		}
 		out.add(d.rule())
-		line, half := &strip{}, d.width/2
-		line.putFor(action{verb: refresh}, fit("   "+l.as(quiet, "Refresh"), half))
-		line.putFor(action{verb: help}, fit("   "+l.as(quiet, "More"), d.width-half))
+		line, third := &strip{}, d.width/3
+		line.putFor(action{verb: refresh}, fit("   "+l.as(quiet, "Refresh"), third))
+		line.putFor(action{verb: showWeek}, fit("   "+l.as(quiet, "Week"), third))
+		line.putFor(action{verb: help}, fit("   "+l.as(quiet, "More"), d.width-2*third))
 		line.onto(out, "")
 		return out
 	}
@@ -228,7 +245,7 @@ func (d *Dashboard) footer() *sheet {
 	for _, general := range []struct {
 		verb  verb
 		label string
-	}{{find, "Find"}, {refresh, "Refresh"}, {quit, "Quit"}} {
+	}{{find, "Find"}, {showWeek, "Week"}, {refresh, "Refresh"}, {quit, "Quit"}} {
 		if general.verb == refresh && answering {
 			continue
 		}

@@ -21,4 +21,4 @@
 
  [ ⏎  Answer ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- / Find   q Quit   ? All keys
+ / Find   w Week   q Quit   ? All keys

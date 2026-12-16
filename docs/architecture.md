@@ -38,10 +38,11 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/question` | Claude's questions and your answers | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
+| `internal/weekly` | Reads past weeks, and writes the report about one | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
-| `internal/host` | Opens a page in the browser, shows notifications and plays sounds | Edge |
+| `internal/host` | Opens a page in the browser and a file in your editor, shows notifications and plays sounds | Edge |
 | `internal/host/rex` | Opens tabs, jumps to them and closes them, and opens pages on the device in use | Edge |
-| `internal/claude` | What Claude Code's sessions are doing, background sessions, and later the report's sentences | Edge |
+| `internal/claude` | What Claude Code's sessions are doing, background sessions, and the report's sentences | Edge |
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
 | `internal/git` | The repository and branch you're in, and your clones | Edge |
@@ -177,6 +178,23 @@ Whether you look at the dashboard is something the terminal tells. For those tha
 
 Claude's sessions can notify you as well, also on your phone. While the dashboard is open they leave it to Riposte: its commands print who tells you, and the skills go by that. With `phone = true` both do.
 
+### The week
+
+**Counting is Riposte's job, and writing is Claude's.** A language model is good at sentences and unreliable at numbers.
+
+The past comes from GitHub, so the trend is there from the first day. One search finds everything that changed in a few days and brings what happened on each PR along. For eight busy weeks that's about 25 questions, six at a time, and takes 15 to 20 seconds (measured, with 70 PRs a week). It costs up to 600 points once. Afterwards only what's new is read. Below 1,000 remaining points the past has to wait, because your list is more important.
+
+What's stored is who did what and when, without anything that people wrote apart from titles. The numbers themselves are worked out each time.
+
+The report:
+
+1. Riposte writes down the facts: what was shipped and reviewed, what's stuck, what's next, and the numbers as finished sentences.
+2. `claude --print` turns them into a page. It runs without tools, without your settings and without a `CLAUDE.md`, and the conversation isn't kept. So a PR title that contains an instruction can only become words on a page.
+3. Every PR, link and number in its answer has to be in the facts, also the numbers written as words. Anything else is marked, and a link to anywhere else is taken out. PRs that it left out are added at the end, and so are the numbers.
+4. The page becomes a file that only you can read. One that you changed is never replaced: the next one is called `2026-W51-2.md`.
+
+If Claude doesn't answer within 45 seconds, the facts are the report.
+
 ## Data
 
 | Table | Holds | Kept |
@@ -185,7 +203,8 @@ Claude's sessions can notify you as well, also on your phone. While the dashboar
 | `seen` | What each role has already been told | Until `done` |
 | `sessions` | Which Claude session belongs to which PR | 1 year |
 | `holds` | Open and decided holds | 1 year |
-| `event` | Facts for the history and the week: who, what, when | 1 year |
+| `stories`, `past` | What happened on your PRs and those you reviewed: who, what, when. And which time that covers. | 1 year |
+| `reports` | Where each report is, and a checksum that tells whether you changed it | For good |
 | `questions` | What Claude asked, and what you answered | 1 year |
 | `alerted` | What you've been told about | Until it's no longer true |
 

@@ -2,7 +2,7 @@
 
 ## Context
 
-What's in the numbers and the report is in [the product spec](../../../docs/product.md#the-week).
+What's in the numbers and the report is in [the product spec](../../../../docs/product.md#the-week).
 
 ## Goals / Non-Goals
 

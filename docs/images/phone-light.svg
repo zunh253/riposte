@@ -76,7 +76,8 @@
 <text x="39.29" y="711.5" fill="#5B6470" textLength="50.58" lengthAdjust="spacingAndGlyphs">▼ more</text>
 <text x="14.00" y="729.5" fill="#B4BAC4" textLength="354.06" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────</text>
 <text x="39.29" y="747.5" fill="#5B6470" textLength="59.01" lengthAdjust="spacingAndGlyphs">Refresh</text>
-<text x="216.32" y="747.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">More</text>
+<text x="157.31" y="747.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Week</text>
+<text x="275.33" y="747.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">More</text>
 <rect x="410.6" y="0.5" width="381.1" height="765.0" rx="12" fill="#FCFCFD" stroke="#C9CED6"/>
 <circle cx="430" cy="16" r="5" fill="#C9CED6"/>
 <circle cx="447" cy="16" r="5" fill="#C9CED6"/>

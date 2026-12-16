@@ -45,6 +45,9 @@ type world struct {
 	listed   []pull.PR
 	stopErr  error
 	stopped  []pull.Ref
+	facts    string
+	draft    string
+	penErr   error
 	out, bad bytes.Buffer
 	deps     cli.World
 }
@@ -75,6 +78,22 @@ func (w *world) Timeline(context.Context, pull.Ref) (pull.Timeline, error) {
 	}}, w.err
 }
 
+func (w *world) Past(_ context.Context, _ []string, from, to time.Time) ([]pull.Timeline, error) {
+	if from.After(noon) || to.Before(noon) {
+		return nil, w.err
+	}
+	return []pull.Timeline{{Ref: pull.Ref{Owner: "acme", Repo: "api", Number: 109}, Title: "API-7 Cache the exchange rates", Me: aiko, Events: []pull.Event{
+		{At: noon.Add(-4 * time.Hour), Who: aiko, Kind: pull.Opened},
+		{At: noon.Add(-2 * time.Hour), Who: aiko, Kind: pull.MergedInto},
+	}}}, w.err
+}
+
+// Write plays Claude.
+func (w *world) Write(_ context.Context, _, facts string) (string, error) {
+	w.facts = facts
+	return w.draft, w.penErr
+}
+
 func (w *world) ForBranch(_ context.Context, repository pull.Repository, branch string) (pull.Ref, error) {
 	w.branch = repository.String() + " " + branch
 	return ref, w.err
@@ -103,9 +122,10 @@ func newWorld(t *testing.T) *world {
 		Now: func() time.Time { return noon.Add(20 * time.Minute) }, Zone: time.FixedZone("EET", 2*60*60),
 		GitHub: func() (cli.GitHub, error) { return w, nil },
 		Memory: func(ctx context.Context) (cli.Memory, error) { return store.Open(ctx, path) },
-		Events: w, Checkout: w,
-		In:    strings.NewReader(""),
-		Place: config.Place{Home: home, Env: func(string) string { return "" }},
+		Events: w, Checkout: w, Pen: w,
+		Editor: func(path string) ([]string, error) { return []string{"vi", path}, nil },
+		In:     strings.NewReader(""),
+		Place:  config.Place{Home: home, Env: func(string) string { return "" }},
 		Skills: skills.Skills{
 			Content: fstest.MapFS{}, Folder: filepath.Join(home, "skills"), Backups: filepath.Join(home, "old"), Version: "v1.2.3",
 		},

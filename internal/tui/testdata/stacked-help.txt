@@ -4,22 +4,22 @@
  🔔 NEEDS YOU  3
 
 ▌  design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
-▌  Ready to merge                                                         2 min
-  ╭──────────────────────────────────────────────────────────────────────────╮
+▌ ╭──────────────────────────────────────────────────────────────────────────╮n
   │                                                                          │
-  │  Keys                                                                    │d
-  │                                                                          │
+  │  Keys                                                                    │
+  │                                                                          │d
   │  ↑ k       Up                                                            │
   │  ↓ j       Down                                                          │
-  │  ⏎         The main button, never "go ahead"                             │n
-  │  g         Go ahead: merge or approve                                    │
+  │  ⏎         The main button, never "go ahead"                             │
+  │  g         Go ahead: merge or approve                                    │n
   │  n         Not yet, send it back                                         │
   │  a d       Start Claude: attack or defend                                │
   │  A D       The same, and Claude finishes by itself                       │
-  │  t         Go to Claude                                                  │n
-  │  o         Open in the browser                                           │
+  │  t         Go to Claude                                                  │
+  │  o         Open in the browser                                           │n
   │  x         Stop Claude                                                   │
   │  /         Find                                                          │
+  │  w         The week, and its report                                      │
   │  r         Refresh                                                       │
   │  ?         All keys                                                      │
 ──│  q         Quit                                                          │──
@@ -41,4 +41,4 @@
 
  [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   r Refresh   q Quit   ? All keys
+ 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys

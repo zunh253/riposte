@@ -109,14 +109,24 @@ Rex's phone app shows the same terminal as your computer, so Riposte has to work
 
 A second screen with the numbers of your week:
 
-- **Yours:** merged per team, time from open to merge, time waiting for the first review.
-- **Reviews:** how many you gave, how fast you answered, rounds until approval.
+- **Yours:** merged per team, time from ready to merged, time waiting for the first review, rounds until the merge.
+- **Reviews:** how many you gave, and how fast you answered.
 - **Claude's share:** rounds it handled, and how often it needed you.
 - **Stuck:** what has been quiet too long, and who it waits for.
 
 Each number shows the last eight weeks as a trend. People appear only as "who it waits for", never in a ranking.
 
-**The weekly report** is a one-page draft for yourself: shipped, reviewed, stuck, next. On Friday afternoon Riposte says it's time, and one key writes it. Riposte collects the facts, Claude writes the sentences, and you edit the file. Nothing is ever sent. Without Claude you still get the facts.
+How it's counted:
+
+- **Only your working hours count**, as set in the configuration. A PR that was ready on Friday at 16:00 and merged on Monday at 10:00 took two hours.
+- **Times are medians**, so one PR that waited over the holidays doesn't colour the whole week. A PR belongs to the week in which it was merged, and a wait to the week in which it ended.
+- **Drafts don't wait.** The time while a PR was a draft or closed is left out.
+- **A round** is when somebody raised points and the author did something about them. Remarks by bots count, because they take the same work. But a bot isn't a first review.
+- **Your answer is timed from a request with your name on it.** A request to a whole team has nobody's clock running.
+- **Better or worse** is said from three PRs in a week on, and when the number differs by a fifth from what's usual for you.
+- **Claude's share** are the rounds and reviews that happened while a session was on the PR.
+
+**The weekly report** is a one-page draft for yourself: shipped, reviewed, stuck, next. On Friday afternoon Riposte says it's time, and one key writes it. Riposte collects the facts, Claude writes the sentences, and you edit the file. Whatever Claude wrote that isn't in the facts is marked for you to check, and what it forgot is added. Nothing is ever sent. Without Claude you still get the facts.
 
 ## First run
 

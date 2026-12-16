@@ -26,6 +26,7 @@ func TestPicturesInTheDocs(t *testing.T) {
 		"phone":     {42, 40, "The dashboard on a phone: the list, and one pull request with large buttons", [][]string{nil, {"enter"}}},
 		"question":  {42, 36, "A question by Claude on a phone, with its possible answers as buttons", [][]string{{"down", "down", "enter"}}},
 		"go-ahead":  {80, 24, "The last question before a merge", [][]string{{"g"}}},
+		"week":      {100, 27, "The numbers of a week, each with eight weeks of trend", [][]string{{"w"}}},
 	} {
 		for mode, background := range map[string]ansi.RGBColor{"dark": {R: 0x14, G: 0x16, B: 0x1B}, "light": {R: 0xFC, G: 0xFC, B: 0xFD}} {
 			t.Run(name+" "+mode, func(t *testing.T) {

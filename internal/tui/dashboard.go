@@ -94,8 +94,12 @@ type Dashboard struct {
 	rows    scroll
 	details scroll
 	dialog  *dialog
-	notice  string
-	until   time.Time
+	// week is the screen with the numbers, if it's open.
+	week     *weekView
+	writing  bool // a report
+	reminder reminder
+	notice   string
+	until    time.Time
 	// quitting says that you closed it, so it shouldn't come back by itself.
 	quitting bool
 	moved    map[string]time.Time
@@ -300,7 +304,7 @@ func (d *Dashboard) news(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case beatMsg:
 		d.arrange()
-		return tea.Batch(nextBeat(), d.keepFresh())
+		return tea.Batch(nextBeat(), d.keepFresh(), d.remind())
 	case knownMsg:
 		d.started = true
 		if d.state.At.IsZero() {
@@ -329,6 +333,10 @@ func (d *Dashboard) news(msg tea.Msg) tea.Cmd {
 		return d.askAboutClaude()
 	case stepMsg:
 		return d.step(msg)
+	case weekMsg:
+		return d.counted(msg)
+	case reportMsg:
+		d.reported(msg)
 	}
 	return nil
 }
@@ -435,7 +443,11 @@ func (d *Dashboard) react(msg changeMsg) tea.Cmd {
 		d.arrange()
 		return tea.Batch(d.waitForChange(), d.askAboutClaude(), d.refresh())
 	}
-	return tea.Batch(d.waitForChange(), d.askAboutClaude())
+	cmds := []tea.Cmd{d.waitForChange(), d.askAboutClaude()}
+	if d.reminder.show { // maybe that was the report
+		cmds = append(cmds, d.lookForReport(d.reminder.week))
+	}
+	return tea.Batch(cmds...)
 }
 
 // say shows a message for a while.
@@ -635,6 +647,8 @@ func (d *Dashboard) wheel(msg tea.MouseWheelMsg) {
 	switch {
 	case d.dialog != nil:
 		d.dialog.scroll.by(lines)
+	case d.week != nil:
+		d.week.scroll.by(lines)
 	case d.overDetails(msg.X, msg.Y):
 		d.details.by(lines)
 	default:
@@ -644,6 +658,9 @@ func (d *Dashboard) wheel(msg tea.MouseWheelMsg) {
 
 // do is where keys, clicks and taps meet.
 func (d *Dashboard) do(a action) tea.Cmd {
+	if d.week != nil && d.dialog == nil {
+		a = d.inWeek(a)
+	}
 	switch a.verb {
 	case move:
 		return d.move(a.n)
@@ -681,6 +698,15 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		return d.decide(a)
 	case mainStep, start, startAuto, goAhead, notYet, goThere, browse, stop:
 		return d.act(a)
+	case showWeek:
+		d.dialog, d.open = nil, false
+		return d.openWeek()
+	case otherWeek:
+		return d.turnTo(a.n)
+	case writeReport:
+		return d.writeReport()
+	case openReport:
+		return d.openReport()
 	case nothing:
 	}
 	return nil
@@ -797,7 +823,7 @@ func (d *Dashboard) pick(key string) tea.Cmd {
 	if _, ok := d.row(key); !ok {
 		return nil
 	}
-	d.selected, d.open, d.touched = key, true, true
+	d.selected, d.open, d.touched, d.week = key, true, true, nil
 	d.details = scroll{}
 	return d.remember()
 }
@@ -808,6 +834,8 @@ func (d *Dashboard) back() {
 		d.dialog.writing = false
 	case d.dialog != nil:
 		d.dialog = nil
+	case d.week != nil:
+		d.week = nil
 	case d.open && d.roomForOne():
 		d.open = false
 	case d.query.value() != "":

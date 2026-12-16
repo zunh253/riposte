@@ -31,6 +31,7 @@ func bindings(keys config.Keys) []binding {
 		{keys["browser"], action{verb: browse}, "Open in the browser"},
 		{keys["stop"], action{verb: stop}, "Stop Claude"},
 		{keys["find"], action{verb: find}, "Find"},
+		{keys["week"], action{verb: showWeek}, "The week, and its report"},
 		{keys["refresh"], action{verb: refresh}, "Refresh"},
 		{keys["help"], action{verb: help}, "All keys"},
 		{keys["quit"], action{verb: quit}, "Quit"},
@@ -42,6 +43,10 @@ func (d *Dashboard) press(key string) (action, bool) {
 	switch key {
 	case "esc":
 		return action{verb: back}, true
+	case "left", "right":
+		if d.week != nil {
+			return action{verb: otherWeek, n: map[string]int{"left": -1, "right": 1}[key]}, true
+		}
 	case "pgup", "ctrl+u":
 		return action{verb: scrollDetails, n: -5}, true
 	case "pgdown", "ctrl+d":

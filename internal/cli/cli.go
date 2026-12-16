@@ -22,6 +22,7 @@ import (
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
 	"github.com/zunh253/riposte/internal/tui"
+	"github.com/zunh253/riposte/internal/weekly"
 )
 
 // How the program ends. The skills rely on these numbers.
@@ -37,6 +38,7 @@ const (
 type GitHub interface {
 	follow.Source
 	gather.Source
+	weekly.Source
 	Timeline(ctx context.Context, ref pull.Ref) (pull.Timeline, error)
 	ForBranch(ctx context.Context, repository pull.Repository, branch string) (pull.Ref, error)
 	Recent(ctx context.Context, since time.Time) ([]pull.Summary, error)
@@ -58,6 +60,7 @@ type Memory interface {
 	session.Memory
 	session.Linker
 	gather.Memory
+	weekly.Memory
 	Questions
 	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
 	Decide(ctx context.Context, id int64, decision hold.Decision, note string, now time.Time) error
@@ -116,6 +119,10 @@ type World struct {
 	Browse func(ctx context.Context, page string) error
 	// Announcer gets your attention with the tools of the system.
 	Announcer Announcer
+	// Pen writes the sentences of a report.
+	Pen weekly.Pen
+	// Editor is the command that opens a text file for you.
+	Editor func(path string) ([]string, error)
 	// Self is the command that starts this program again.
 	Self []string
 	// Shortcut is nil outside of Rex.
@@ -130,6 +137,7 @@ type World struct {
 type commands struct {
 	Dashboard dashboardCommand `cmd:"" default:"withargs" help:"Show the dashboard. This is also what riposte does without a command."`
 	List      listCommand      `cmd:"" help:"Show which pull requests need you."`
+	Week      weekCommand      `cmd:"" help:"Write the report about a week."`
 
 	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`

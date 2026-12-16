@@ -32,6 +32,14 @@ type Hold struct {
 	Ended    int64
 }
 
+type Past struct {
+	ID     int64
+	Since  int64
+	Until  int64
+	Owners string
+	Form   int64
+}
+
 type Question struct {
 	ID      int64
 	Owner   string
@@ -51,6 +59,13 @@ type Question struct {
 type Refreshed struct {
 	ID int64
 	At int64
+}
+
+type Report struct {
+	Path    string
+	Week    string
+	Written int64
+	Hash    string
 }
 
 type Seen struct {
@@ -84,5 +99,13 @@ type Snapshot struct {
 	Form    int64
 	Mark    string
 	Read    int64
+	Content string
+}
+
+type Story struct {
+	Owner   string
+	Repo    string
+	Number  int64
+	Last    int64
 	Content string
 }
