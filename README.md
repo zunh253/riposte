@@ -12,7 +12,7 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Nearly there.** Everything works: the dashboard, the alerts, the week and its report, the two skills and the setup. Now it has to prove itself in daily use. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Nearly there.** Everything works: the dashboard, the alerts, the week and its report, the skills and the setup. Now it has to prove itself in daily use. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
 
 ## Try it
 
@@ -27,7 +27,7 @@ For the real thing, you also need the [GitHub CLI](https://cli.github.com), sign
 
 ```sh
 riposte                  # proposes a configuration the first time, then opens the dashboard
-riposte skills install   # adds /attack and /defend to Claude Code
+riposte skills install   # adds /attack, /defend and /riposte to Claude Code
 riposte alert            # shows how an alert looks and sounds
 ```
 
@@ -64,7 +64,8 @@ quiet = "18:00-08:30"         # no notifications and sounds in the evening
 
 - **Change it** in any editor. An open dashboard follows as soon as you save.
 - **New repo or team?** Run `riposte setup` again. It only adds what's missing.
-- **Something's off?** `riposte doctor` checks the file and the folders, and mistakes come with their line and a suggestion.
+- **Or let Claude do it:** "add this repo to riposte" is enough, thanks to the `/riposte` skill.
+- **Something's off?** `riposte config check` looks at the file and the folders, and mistakes come with their line and a suggestion.
 
 📖 [Every setting, with its default](docs/configuration.md)
 

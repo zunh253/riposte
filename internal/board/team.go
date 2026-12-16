@@ -33,6 +33,17 @@ func (t Teams) Has(key string) bool {
 	return slices.ContainsFunc(t, func(team Team) bool { return strings.EqualFold(team.Key, key) })
 }
 
+// Auto returns the keys of the teams for which Claude merges and approves without asking.
+func (t Teams) Auto() []string {
+	var keys []string
+	for _, team := range t {
+		if team.Finish == Auto {
+			keys = append(keys, team.Key)
+		}
+	}
+	return keys
+}
+
 // Of finds the team of a pull request by the issue key in its title, or else by its repository.
 func (t Teams) Of(title string, repository pull.Repository) (Team, bool) {
 	if key := IssueKey(title); key != "" {

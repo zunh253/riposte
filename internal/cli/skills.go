@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/clean"
 	"github.com/zunh253/riposte/internal/skills"
 )
 
 type skillsCommand struct {
-	Install installCommand `cmd:"" help:"Install or update /attack and /defend for Claude Code."`
+	Install installCommand `cmd:"" help:"Install or update the skills for Claude Code."`
 	Status  statusCommand  `cmd:"" help:"Show whether the installed skills match this program."`
 }
 
@@ -146,7 +147,7 @@ func (w World) offerSkills(ctx context.Context, yes bool) error {
 		names = append(names, "/"+skill.Name)
 	}
 	if !yes {
-		yes, _ = w.confirm(ctx, fmt.Sprintf("Install %s for Claude Code?", strings.Join(names, " and ")))
+		yes, _ = w.confirm(ctx, fmt.Sprintf("Install %s for Claude Code?", board.And(names)))
 	}
 	if !yes {
 		return errors.Join(ctx.Err(), w.print("You can do it later with "+updateHint+".\n"))

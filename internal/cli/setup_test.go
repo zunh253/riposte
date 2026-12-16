@@ -118,7 +118,9 @@ func TestDoctor(t *testing.T) {
 		Viewer: func(context.Context) (pull.Person, error) { return aiko, nil },
 		Run:    func(_ context.Context, name string, _ ...string) ([]byte, error) { return []byte(name + " 1.2"), nil },
 		Config: func() (config.Config, error) { return config.Config{}, nil },
-		Skills: func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack", State: skills.Current}}, nil },
+		Skills: func() ([]skills.Skill, error) {
+			return []skills.Skill{{Name: "attack", State: skills.Current}, {Name: "defend", State: skills.Current}, {Name: "riposte", State: skills.Current}}, nil
+		},
 	}
 	code, out := w.run(t, "doctor")
 	golden(t, "doctor-fine", out)

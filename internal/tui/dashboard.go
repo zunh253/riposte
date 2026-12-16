@@ -442,8 +442,13 @@ func (d *Dashboard) react(msg changeMsg) tea.Cmd {
 		d.say("The new configuration can't be used, so the old one stays. " + sentence(msg.change.Mistake))
 	}
 	if msg.change.Settings != nil {
+		text := "The configuration changed."
+		before := d.settings.Teams.Auto()
+		if auto := slices.DeleteFunc(msg.change.Settings.Teams.Auto(), func(key string) bool { return slices.Contains(before, key) }); len(auto) > 0 {
+			text += " Claude now merges and approves by itself for " + board.And(auto) + "."
+		}
 		d.apply(*msg.change.Settings)
-		d.say("The configuration changed.")
+		d.say(text)
 		d.arrange()
 		return tea.Batch(d.waitForChange(), d.askAboutClaude(), d.refresh())
 	}

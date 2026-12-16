@@ -130,7 +130,7 @@ How it's counted:
 
 ## First run
 
-`riposte setup` finds your repos, folders and Rex sessions, proposes a configuration and asks before saving it. It also installs the two skills. From install to a working dashboard should take under two minutes.
+`riposte setup` finds your repos, folders and Rex sessions, proposes a configuration and asks before saving it. It also installs the skills. From install to a working dashboard should take under two minutes.
 
 ## What it won't do
 

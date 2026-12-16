@@ -34,7 +34,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/follow` | Waiting for news on one PR | Flow |
 | `internal/setup` | Proposes a configuration from what it finds | Flow |
 | `internal/doctor` | Checks that all the parts work together | Flow |
-| `internal/skills` | Installs the two skills and notices outdated ones | Edge |
+| `internal/skills` | Installs the skills and notices outdated ones | Edge |
 | `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/question` | Claude's questions and your answers | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
@@ -52,7 +52,8 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/tui` | Screens | Face |
 | `internal/demo` | A made-up world behind the dashboard, for trying it out, developing it and drawing its pictures | Edge |
 | `internal/cli` | Commands | Face |
-| `skills/` | The two skills, built into the program | Content |
+| `skills/` | The skills, built into the program | Content |
+| `docs/` | These pages. The one about the configuration is built into the program. | Content |
 | `cmd/riposte` | Connects everything | Main |
 
 **The one rule:** rules import nothing but the standard library and each other. Flows use edges through small interfaces that the flow itself defines. Only `cmd/riposte` knows every concrete type. A linter enforces this, so it can't erode.
@@ -72,7 +73,8 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte go <pr>` / `stop <pr>` | You, scripts | Takes you to its session / ends it after a yes |
 | `riposte week [2026-W51]` | You | Writes the weekly report |
 | `riposte setup` / `doctor` | You | First run / checks that everything fits together |
-| `riposte skills install\|status` | You | Puts the two skills in `~/.claude/skills` |
+| `riposte skills install\|status` | You | Puts the skills in `~/.claude/skills` |
+| `riposte config docs\|path\|check` | You, skills | Explains, finds and checks the configuration, and never changes it |
 | `riposte state <pr> --role …` | Skills | What's outstanding, and marks it as seen |
 | `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
 | `riposte history <pr>` | Skills | Who did what, when |
@@ -217,6 +219,8 @@ Files follow the XDG folders: `~/.config/riposte/config.toml`, `~/.local/share/r
 One TOML file. [Configuration](configuration.md) has every setting. The example there is read by a test, so it can't become wrong.
 
 A typo is an error that names the line and the closest valid setting. The dashboard looks at the file twice a second while it runs, and keeps the last good configuration if the new one is broken.
+
+There's no command that changes a setting. People and Claude both edit the file, because a program that writes TOML loses comments. The `/riposte` skill contains how to do that with care but no settings: for those it reads `riposte config docs`, which always fits the installed version.
 
 ## Rex, in depth
 

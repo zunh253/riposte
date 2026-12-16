@@ -284,10 +284,16 @@ func names(people []pull.Person) string {
 	if len(short) > 3 {
 		short = append(short[:2], fmt.Sprintf("%d others", len(short)-2))
 	}
-	if len(short) == 1 {
-		return short[0]
+	return And(short)
+}
+
+// And lists things the way one says it: WEB, API and KIT.
+func And(things []string) string {
+	last := len(things) - 1
+	if last < 1 {
+		return strings.Join(things, "")
 	}
-	return strings.Join(short[:len(short)-1], ", ") + " and " + short[len(short)-1]
+	return strings.Join(things[:last], ", ") + " and " + things[last]
 }
 
 func count(n int, what string) string {

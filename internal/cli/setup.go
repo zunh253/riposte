@@ -107,7 +107,18 @@ type doctorCommand struct{}
 func (doctorCommand) Run(ctx context.Context, world World) error {
 	_, _ = fmt.Fprintln(world.Err, "🔎 Checking…")
 	findings := doctor.Check(ctx, world.Parts)
-	problems := 0
+	text, problems := findingsText(findings)
+	if err := world.print(text); err != nil {
+		return err
+	}
+	if problems > 0 {
+		return fmt.Errorf("%d of %d parts need fixing", problems, len(findings))
+	}
+	return nil
+}
+
+// findingsText has a line for each finding, and one below it for how to fix it.
+func findingsText(findings []doctor.Finding) (text string, problems int) {
 	width := 0
 	for _, f := range findings {
 		width = max(width, len(f.Part))
@@ -124,11 +135,5 @@ func (doctorCommand) Run(ctx context.Context, world World) error {
 			fmt.Fprintf(&b, "%s%s\n", indent, f.Fix)
 		}
 	}
-	if err := world.print(b.String()); err != nil {
-		return err
-	}
-	if problems > 0 {
-		return fmt.Errorf("%d of %d parts need fixing", problems, len(findings))
-	}
-	return nil
+	return b.String(), problems
 }

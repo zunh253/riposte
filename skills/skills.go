@@ -1,4 +1,4 @@
-// Package skills contains the two Claude Code skills, so that the program can install them.
+// Package skills contains the Claude Code skills, so that the program can install them.
 package skills
 
 import "embed"

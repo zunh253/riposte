@@ -37,7 +37,9 @@ func healthy(t *testing.T) doctor.Parts {
 		Origin:  func(context.Context, string) (pull.Repository, error) { return api, nil },
 		Private: []string{folder, filepath.Join(folder, "missing")},
 		InRex:   true,
-		Skills:  func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack", State: skills.Edited}}, nil },
+		Skills: func() ([]skills.Skill, error) {
+			return []skills.Skill{{Name: "attack", State: skills.Edited}, {Name: "defend", State: skills.Current}, {Name: "riposte", State: skills.Current}}, nil
+		},
 	}
 }
 
@@ -56,12 +58,24 @@ func TestEverythingWorks(t *testing.T) {
 		{Part: "GitHub", Text: "signed in as aiko"},
 		{Part: "GitHub CLI", Text: "gh 1.2"},
 		{Part: "Claude Code", Text: "claude 1.2"},
-		{Part: "Skills", Text: "/attack and /defend are up to date"},
+		{Part: "Skills", Text: "/attack, /defend and /riposte are up to date"},
 		{Part: "Terminal", Text: "Rex, so sessions open as tabs"},
 		{Part: "Configuration", Text: "1 team, 1 repository"},
 		{Part: "Privacy", Text: "only you can read Riposte's files"},
 	}
 	if diff := cmp.Diff(want, doctor.Check(t.Context(), healthy(t))); diff != "" {
+		t.Error(diff)
+	}
+}
+
+func TestSaysWhoFinishesByItself(t *testing.T) {
+	t.Parallel()
+	parts := healthy(t)
+	parts.Config = func() (config.Config, error) {
+		return config.Config{Teams: board.Teams{{Key: "WEB", Finish: board.Auto}, {Key: "API", Finish: board.Hold}, {Key: "KIT", Finish: board.Auto}}}, nil
+	}
+	want := []doctor.Finding{{Part: "Configuration", Text: "3 teams, 0 repositories. Claude merges and approves by itself for WEB and KIT"}}
+	if diff := cmp.Diff(want, parts.Configuration(t.Context())); diff != "" {
 		t.Error(diff)
 	}
 }
@@ -87,6 +101,11 @@ func TestWhatCanBeWrong(t *testing.T) {
 		"no skills": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack"}, {Name: "defend"}}, nil }
 		}, doctor.Problem, "/attack and /defend missing", "skills install"},
+		"no helper": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) {
+				return []skills.Skill{{Name: "defend", State: skills.Current}, {Name: "riposte"}}, nil
+			}
+		}, doctor.Hint, "/riposte missing", "skills install"},
 		"old skills": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) {
 				return []skills.Skill{{Name: "defend", State: skills.Outdated, Stale: true}}, nil
