@@ -1,0 +1,483 @@
+package tui_test
+
+import (
+	"errors"
+	"strings"
+	"testing"
+	"time"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/zunh253/riposte/internal/board"
+	"github.com/zunh253/riposte/internal/config"
+	"github.com/zunh253/riposte/internal/demo"
+	"github.com/zunh253/riposte/internal/gather"
+	"github.com/zunh253/riposte/internal/hold"
+	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/session"
+	"github.com/zunh253/riposte/internal/tui"
+)
+
+func TestMoving(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		for _, step := range []struct{ key, want string }{
+			{"up", "design-kit#166"},
+			{"down", "api#121"},
+			{"j", "web-app#95"},
+			{"j", "api#117"},
+			{"k", "web-app#95"},
+			{"j", "api#117"},
+			{"j", "web-app#88"},
+			{"j", "web-app#85"},
+			{"j", "web-app#85"},
+		} {
+			a.press(step.key)
+			if got := a.selected(); got != step.want {
+				t.Fatalf("after %s, %s is selected, not %s", step.key, got, step.want)
+			}
+		}
+	})
+}
+
+func TestGoAhead(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("g")
+		a.shows("Merge design-kit#166 into main?", "3f9c2ab · approved by Mina · 12 checks passed", "Merging deploys to the test site.")
+		a.did()
+		for _, key := range []string{"enter", "g", "n", "q", " "} {
+			a.press(key)
+		}
+		a.did()
+		a.press("y")
+		a.did(`decide design-kit#166 go ""`)
+		a.shows("🚀 Go. Claude merges design-kit#166 now.", "WITH CLAUDE  2")
+		a.pass(10 * time.Second)
+		a.shows("DONE TODAY  2", "merged 15:02")
+	})
+}
+
+// Enter is pressed without thinking, so it never gives the go-ahead.
+func TestEnterNeverGoesAhead(t *testing.T) {
+	t.Parallel()
+	for _, size := range [][2]int{{120, 42}, {80, 44}, {80, 24}, {42, 40}} {
+		open(t, size[0], size[1], nil, func(a *app) {
+			a.press("enter", "enter", "enter", "enter")
+			for _, did := range a.world.did() {
+				if strings.HasPrefix(did, "decide") {
+					t.Errorf("at %d columns, Enter decided something: %s", size[0], did)
+				}
+			}
+		})
+	}
+}
+
+func TestGoAheadForAnApproval(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("down", "a")
+		a.did("start api#121 hold")
+		a.shows("🚀 Attack is starting on api#121.")
+		a.pass(40 * time.Second)
+		a.shows("Ready to approve", "g  Go ahead, approve")
+		a.press("g")
+		a.shows("Approve api#121?", "I tried it with an empty list")
+		a.press("y")
+		a.did(`decide api#121 go ""`)
+	})
+}
+
+func TestNotYet(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		do   func(*app)
+		want string
+	}{
+		"a ready-made reason": {func(a *app) { a.press("n", "2") }, `decide design-kit#166 not-yet "After the release"`},
+		"clicked":             {func(a *app) { a.tap("Not yet"); a.tap("I want to look first") }, `decide design-kit#166 not-yet "I want to look first"`},
+		"own words": {func(a *app) {
+			a.press("n", "r", "enter") // an empty answer isn't sent
+			a.write("Ask Mina furst")
+			a.press("left", "left", "left", "backspace", "i", "enter")
+		}, `decide design-kit#166 not-yet "Ask Mina first"`},
+		"pasted": {func(a *app) {
+			a.press("n", "r")
+			a.send(tea.PasteMsg{Content: "Wait\nfor \x1b[31mKIT-206"})
+			a.press("enter")
+		}, `decide design-kit#166 not-yet "Wait for KIT-206"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open(t, 120, 42, nil, func(a *app) {
+				test.do(a)
+				a.did(test.want)
+				a.shows("Sent back. Claude goes on with design-kit#166.")
+			})
+		})
+	}
+}
+
+func TestAnswering(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		size [2]int
+		do   func(*app)
+		want string
+	}{
+		"in the dialog":        {[2]int{120, 42}, func(a *app) { a.press("enter", "1") }, `answer web-app#95 answered "Round them up"`},
+		"with a click":         {[2]int{120, 42}, func(a *app) { a.tap("Leave them out") }, `answer web-app#95 answered "Leave them out"`},
+		"left to Claude":       {[2]int{120, 42}, func(a *app) { a.press("enter", "l") }, `answer web-app#95 left ""`},
+		"in own words":         {[2]int{120, 42}, func(a *app) { a.press("enter", "r"); a.write("Ask Jonas"); a.press("enter") }, `answer web-app#95 answered "Ask Jonas"`},
+		"own words by a click": {[2]int{120, 42}, func(a *app) { a.tap("Reply in your own words"); a.write("Both"); a.tap("Send") }, `answer web-app#95 answered "Both"`},
+		"on its own screen":    {[2]int{80, 24}, func(a *app) { a.press("enter", "2") }, `answer web-app#95 answered "Leave them out"`},
+		"on a phone":           {[2]int{42, 40}, func(a *app) { a.tap("Mark months"); a.tap("Round them up") }, `answer web-app#95 answered "Round them up"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open(t, test.size[0], test.size[1], nil, func(a *app) {
+				a.press("down", "down")
+				test.do(a)
+				a.did(test.want)
+				a.hides("Claude asks")
+			})
+		})
+	}
+}
+
+// Next to the list, the numbers belong to the teams, and the answers don't pretend otherwise.
+func TestNumbersChooseATeam(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("down", "down")
+		a.hides("1    Round them up")
+		a.press("2")
+		a.did()
+		a.shows("api#121", "api#117", "All 3", "WEB 1", "KIT 1")
+		a.hides("web-app#95", "design-kit#166")
+		a.press("9", "0")
+		a.shows("web-app#95", "design-kit#166")
+		a.tap("KIT 1")
+		a.hides("web-app#95")
+		a.shows("design-kit#166")
+	})
+}
+
+func TestStarting(t *testing.T) {
+	t.Parallel()
+	team := func(_ *world, o *tui.Options) { o.Settings.Teams[0].Finish = board.Auto }
+	for name, test := range map[string]struct {
+		prepare func(*world, *tui.Options)
+		keys    []string
+		want    []string
+	}{
+		"a teammate's":                {nil, []string{"down", "a"}, []string{"start api#121 hold"}},
+		"the other key works too":     {nil, []string{"down", "d"}, []string{"start api#121 hold"}},
+		"your own, by Enter":          {nil, []string{"j", "j", "j", "j", "enter"}, []string{"start web-app#88 hold"}},
+		"by itself to the end":        {nil, []string{"j", "j", "j", "j", "D"}, []string{"start web-app#88 auto"}},
+		"the team decides":            {team, []string{"j", "j", "j", "j", "enter"}, []string{"start web-app#88 auto"}},
+		"not twice":                   {nil, []string{"j", "j", "j", "a", "A", "d"}, nil},
+		"not while it waits":          {nil, []string{"a", "d"}, nil},
+		"no going ahead without hold": {nil, []string{"down", "g", "n", "y", "x", "t"}, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open(t, 120, 42, test.prepare, func(a *app) {
+				a.press(test.keys...)
+				a.did(test.want...)
+			})
+		})
+	}
+}
+
+func TestStopping(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("x")
+		a.shows("Stop Claude on design-kit#166?", "The conversation stays")
+		a.press("enter", "esc")
+		a.did()
+		a.press("x", "y")
+		a.did("stop design-kit#166")
+		a.shows("Claude is stopped on design-kit#166.")
+	})
+}
+
+func TestGoingToClaude(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, func(w *world, _ *tui.Options) {
+		w.step.Advice = "Open the Rex session \"acme\".\nIts tab is in front there."
+	}, func(a *app) {
+		a.press("enter")
+		a.did("show design-kit#166")
+		a.shows(`Open the Rex session "acme". Its tab is in front there.`)
+		a.pass(7 * time.Second)
+		a.hides("Open the Rex session")
+	})
+}
+
+func TestBrowsing(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("o")
+		a.did("browse https://github.com/acme/design-kit/pull/166")
+		if !strings.Contains(a.View().Content, "\x1b]8;;https://github.com/acme/design-kit/pull/166") {
+			t.Error("the details should have a link")
+		}
+	})
+}
+
+// A phone has no keyboard, so everything has to work with taps alone.
+func TestOnlyTaps(t *testing.T) {
+	t.Parallel()
+	open(t, 42, 40, nil, func(a *app) {
+		a.tap("Tooltips for touch")
+		a.shows("‹ Back", "Go ahead, merge")
+		a.tap("Not yet")
+		a.tap("Wait for me")
+		a.did(`decide design-kit#166 not-yet "Wait for me"`)
+		a.tap("‹ Back")
+		a.tap("Rate limit the export")
+		a.tap("Attack")
+		a.did("start api#121 hold")
+		a.pass(40 * time.Second)
+		a.tap("Go ahead, approve")
+		a.tap("Cancel")
+		a.did()
+		a.tap("Go ahead, approve")
+		a.tap("│               Approve")
+		a.did(`decide api#121 go ""`)
+		a.tap("‹ Back")
+		a.pass(7 * time.Second) // until the message is gone
+		a.tap("More")
+		a.tap("Find")
+		a.write("paint")
+		a.press("enter")
+		a.tap("Faster first paint")
+		a.tap("Browser")
+		a.did("browse https://github.com/acme/web-app/pull/88")
+	})
+}
+
+func TestScrollingByTaps(t *testing.T) {
+	t.Parallel()
+	open(t, 42, 24, nil, func(a *app) {
+		a.hides("DONE TODAY")
+		for range 5 {
+			if strings.Contains(a.text(), "▼ more") {
+				a.tap("▼ more")
+			}
+		}
+		a.shows("DONE TODAY", "▲ more")
+		a.press("down") // moving brings the selection back
+		a.shows("▌ api#121")
+		a.hides("DONE TODAY")
+	})
+}
+
+func TestScrollingWithAWheel(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 24, nil, func(a *app) {
+		wheel := func(x int, button tea.MouseButton) {
+			a.send(tea.MouseWheelMsg{X: x, Y: 10, Button: button})
+			a.pass(time.Millisecond)
+		}
+		for range 10 {
+			wheel(10, tea.MouseWheelDown)
+		}
+		a.shows("DONE TODAY", "Approved by Mina")
+		for range 10 {
+			wheel(100, tea.MouseWheelDown)
+		}
+		a.shows("DONE TODAY", "You opened it")
+		for range 20 {
+			wheel(10, tea.MouseWheelUp)
+			wheel(100, tea.MouseWheelUp)
+		}
+		a.shows("NEEDS YOU", "KIT-205 Tooltips")
+	})
+}
+
+func TestFinding(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("/")
+		a.write("aiko")
+		a.shows("api#117", "web-app#88", "Find: aiko")
+		a.hides("design-kit#166", "DONE TODAY")
+		a.press("enter", "down")
+		a.shows("2 found, esc shows all")
+		if got := a.selected(); got != "web-app#88" {
+			t.Errorf("%s is selected", got)
+		}
+		a.press("esc")
+		a.shows("design-kit#166", "DONE TODAY")
+		a.press("/")
+		a.write("zzz")
+		a.shows("Nothing found.")
+		a.press("esc")
+	})
+}
+
+// quick adds a pull request that goes to the top of the list.
+func quick(a *app) {
+	a.world.change = func(s *gather.State) {
+		top := s.Snapshots[0]
+		top.PR.Ref.Number, top.PR.Title = 170, "KIT-210 Brand new"
+		top.PR.Me, top.PR.Author = pull.Person{Login: "robin"}, pull.Person{Login: "aiko", Name: "Aiko"}
+		s.Snapshots = append([]gather.Snapshot{top}, s.Snapshots...)
+	}
+	a.world.asks = func(c *tui.Claude) {
+		ref := pull.Ref{Owner: "acme", Repo: "design-kit", Number: 170}
+		since := afternoon().Add(-time.Hour)
+		c.Holds = append(c.Holds, hold.Hold{ID: 9, Ref: ref, Kind: hold.Approve, Head: "abcdef1", Started: since})
+		c.Sessions = append(c.Sessions, session.Session{Ref: ref, Role: pull.Reviewer, Doing: board.Holding, Since: since})
+	}
+}
+
+// When the order changes, the selection stays where it was, so a key never hits something else.
+func TestSelectionStaysOnThePullRequest(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("down")
+		if got := a.selected(); got != "api#121" {
+			t.Fatalf("%s is selected", got)
+		}
+		quick(a)
+		a.pass(2 * time.Minute)
+		a.shows("design-kit#170")
+		if got := a.selected(); got != "api#121" {
+			t.Errorf("%s is selected now", got)
+		}
+		a.press("a")
+		a.did("start api#121 hold")
+	})
+}
+
+// A finger is slower than the list. Right after the order changed, a tap is for what was there before.
+func TestTapJustAfterTheOrderChanged(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		after time.Duration
+		want  string
+	}{"at once": {0, "design-kit#166"}, "later": {time.Second, "design-kit#170"}} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open(t, 120, 42, nil, func(a *app) {
+				a.press("down", "down", "down")
+				quick(a)
+				a.press("r")
+				a.pass(test.after)
+				a.click(10, 5)
+				if got := a.selected(); got != test.want {
+					t.Errorf("%s is selected:\n%s", got, a.text())
+				}
+			})
+		})
+	}
+}
+
+// It doesn't close by itself, or the next key would do something else.
+func TestDialogSaysWhenItsReasonIsGone(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("g")
+		a.shows("Merge design-kit#166")
+		a.world.asks = func(c *tui.Claude) { c.Holds = nil }
+		a.pass(5 * time.Second)
+		a.shows("Claude doesn't wait for this any more.")
+		a.hides("y  Merge")
+		a.press("y", "enter")
+		a.did()
+		a.press("esc")
+		a.hides("Claude doesn't wait for this any more.")
+	})
+}
+
+func TestRefreshing(t *testing.T) {
+	t.Parallel()
+	open(t, 42, 16, nil, func(a *app) {
+		a.world.refreshes()
+		a.pass(10 * time.Minute)
+		if got := a.world.refreshes(); got < 9 || got > 11 {
+			t.Errorf("refreshed %d times in 10 minutes", got)
+		}
+		a.send(tea.BlurMsg{})
+		a.pass(time.Minute) // one may be due already
+		a.world.refreshes()
+		a.pass(30 * time.Minute)
+		if got := a.world.refreshes(); got < 5 || got > 7 {
+			t.Errorf("refreshed %d times in half an hour without focus", got)
+		}
+		a.send(tea.FocusMsg{})
+		a.pass(time.Millisecond)
+		if got := a.world.refreshes(); got != 1 {
+			t.Errorf("refreshed %d times on coming back", got)
+		}
+		a.press("r")
+		if got := a.world.refreshes(); got != 1 {
+			t.Errorf("refreshed %d times on request", got)
+		}
+	})
+}
+
+func TestConfigurationChanges(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("3")
+		settings := silent(demo.Settings(time.UTC))
+		settings.Teams = settings.Teams[:2]
+		settings.Keys = config.DefaultKeys()
+		settings.Keys["browser"] = []string{"b"}
+		a.world.announce <- tui.Change{Settings: &settings}
+		a.pass(time.Millisecond)
+		a.shows("The configuration changed.", "web-app#95", "b  Browser")
+		a.hides("🔔", "KIT 1")
+		a.press("o", "b")
+		a.did("browse https://github.com/acme/design-kit/pull/166")
+
+		a.world.announce <- tui.Change{Mistake: errors.New("line 3: there's no setting \"teem\"")}
+		a.pass(time.Millisecond)
+		a.shows("The new configuration can't be used, so the old one stays. Line 3: there's no setting \"teem\".")
+	})
+}
+
+func TestQuitting(t *testing.T) {
+	t.Parallel()
+	for _, key := range []string{"q", "ctrl+c"} {
+		open(t, 120, 42, func(_ *world, o *tui.Options) { o.Resume = []string{"/bin/riposte"} }, func(a *app) {
+			if back := a.View().ProgramResume; back == nil || back.Args[0] != "/bin/riposte" {
+				t.Errorf("after a restart, %v would come back", back)
+			}
+			a.press(key)
+			if !a.quit || a.View().ProgramResume != nil {
+				t.Errorf("%s doesn't end it for good", key)
+			}
+		})
+	}
+}
+
+func TestHelpCanBeClicked(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("?")
+		a.tap("Quit")
+		if !a.quit {
+			t.Error("it's still open")
+		}
+	})
+}
+
+func TestWhenClaudeNeedsHelp(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, func(w *world, _ *tui.Options) {
+		w.asks = func(c *tui.Claude) {
+			c.Holds, c.Questions = nil, nil
+			c.Sessions[0].Doing, c.Sessions[0].Live = board.Asking, &session.Live{WaitingFor: "permission prompt"}
+		}
+	}, func(a *app) {
+		a.tap("Claude asks for permission")
+		a.press("enter")
+		a.did("show design-kit#166")
+	})
+}

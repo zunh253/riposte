@@ -1,179 +1,209 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 592" width="980" height="592" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
-<title id="t">Riposte dashboard (design mock)</title><desc id="d">Six open pull requests in three groups: needs you, with Claude and waiting. The selected one is approved, green and ready to merge.</desc>
-<rect x="0.5" y="0.5" width="978.7" height="591.0" rx="12" fill="#14161B" stroke="#4A515C"/>
-<circle cx="20.0" cy="16" r="5" fill="#4A515C"/>
-<circle cx="37.0" cy="16" r="5" fill="#4A515C"/>
-<circle cx="54.0" cy="16" r="5" fill="#4A515C"/>
-<text x="30.43" y="48.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">RIPOSTE</text>
-<text x="123.16" y="48.0" fill="#F5C04E" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">All 3</text>
-<text x="190.60" y="48.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">WEB 1</text>
-<text x="258.04" y="48.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">API 1</text>
-<text x="325.48" y="48.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">KIT 1</text>
-<text x="822.85" y="48.0" fill="#9BA3AF" textLength="126.45" lengthAdjust="spacingAndGlyphs">updated 8 s ago</text>
-<text x="22.00" y="66.0" fill="#4A515C" textLength="935.73" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────</text>
-<text x="561.52" y="84.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="30.43" y="102.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
-<text x="55.72" y="102.0" fill="#F5C04E" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">NEEDS YOU</text>
-<text x="148.45" y="102.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">3</text>
-<text x="561.52" y="102.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="102.0" fill="#E6E8EB" font-weight="700" textLength="286.62" lengthAdjust="spacingAndGlyphs">KIT-205 Tooltips for touch screens</text>
-<text x="561.52" y="120.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="120.0" fill="#56D4DD" textLength="42.15" lengthAdjust="spacingAndGlyphs">yours</text>
-<text x="628.96" y="120.0" fill="#9BA3AF" textLength="303.48" lengthAdjust="spacingAndGlyphs">· design-kit#166 · opened Mon 14 Dec</text>
-<text x="22.00" y="138.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
-<text x="47.29" y="138.0" fill="#E6E8EB" font-weight="700" textLength="118.02" lengthAdjust="spacingAndGlyphs">design-kit#166</text>
-<text x="182.17" y="138.0" fill="#E6E8EB" textLength="219.18" lengthAdjust="spacingAndGlyphs">Tooltips for touch screens</text>
-<text x="418.21" y="138.0" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
-<text x="460.36" y="138.0" fill="#5FD68B" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
-<text x="527.80" y="138.0" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">4/4</text>
-<text x="561.52" y="138.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="22.00" y="156.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
-<text x="47.29" y="156.0" fill="#F5C04E" textLength="118.02" lengthAdjust="spacingAndGlyphs">Ready to merge</text>
-<text x="510.94" y="156.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">2 min</text>
-<text x="561.52" y="156.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="156.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
-<text x="603.67" y="156.0" fill="#E6E8EB" textLength="134.88" lengthAdjust="spacingAndGlyphs">Approved by Mina</text>
-<text x="561.52" y="174.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="174.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
-<text x="603.67" y="174.0" fill="#E6E8EB" textLength="134.88" lengthAdjust="spacingAndGlyphs">12 checks passed</text>
-<text x="47.29" y="192.0" fill="#E6E8EB" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#95</text>
-<text x="148.45" y="192.0" fill="#E6E8EB" textLength="244.47" lengthAdjust="spacingAndGlyphs">Mark months held at the floor</text>
-<text x="401.35" y="192.0" fill="#FF8AD8" textLength="42.15" lengthAdjust="spacingAndGlyphs">Jonas</text>
-<text x="460.36" y="192.0" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">━━━</text>
-<text x="485.65" y="192.0" fill="#4A515C" textLength="25.29" lengthAdjust="spacingAndGlyphs">━━━</text>
-<text x="527.80" y="192.0" fill="#E6E8EB" textLength="25.29" lengthAdjust="spacingAndGlyphs">2/4</text>
-<text x="561.52" y="192.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="192.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
-<text x="603.67" y="192.0" fill="#E6E8EB" textLength="185.46" lengthAdjust="spacingAndGlyphs">4 of 4 points resolved</text>
-<text x="47.29" y="210.0" fill="#F5C04E" textLength="345.63" lengthAdjust="spacingAndGlyphs">Claude asks: round up, or leave them out?</text>
-<text x="502.51" y="210.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">12 min</text>
-<text x="561.52" y="210.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="561.52" y="228.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="228.0" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">HISTORY</text>
-<text x="47.29" y="246.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#121</text>
-<text x="123.16" y="246.0" fill="#E6E8EB" textLength="252.90" lengthAdjust="spacingAndGlyphs">Rate limit the export endpoint</text>
-<text x="409.78" y="246.0" fill="#FF8AD8" textLength="33.72" lengthAdjust="spacingAndGlyphs">Mina</text>
-<text x="460.36" y="246.0" fill="#4A515C" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
-<text x="536.23" y="246.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">–</text>
-<text x="561.52" y="246.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="246.0" fill="#9BA3AF" textLength="75.87" lengthAdjust="spacingAndGlyphs">Mon 15:10</text>
-<text x="671.11" y="246.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">👀</text>
-<text x="696.40" y="246.0" fill="#E6E8EB" textLength="193.89" lengthAdjust="spacingAndGlyphs">Mina reviewed, 4 points</text>
-<text x="47.29" y="264.0" fill="#F5C04E" textLength="219.18" lengthAdjust="spacingAndGlyphs">Mina asked for your review</text>
-<text x="451.93" y="264.0" fill="#FF7B72" textLength="101.16" lengthAdjust="spacingAndGlyphs">overdue, 9 h</text>
-<text x="561.52" y="264.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="612.10" y="264.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">15:36</text>
-<text x="671.11" y="264.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔧</text>
-<text x="696.40" y="264.0" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Claude fixed all 4</text>
-<text x="561.52" y="282.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="282.0" fill="#9BA3AF" textLength="75.87" lengthAdjust="spacingAndGlyphs">Tue 09:12</text>
-<text x="671.11" y="282.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">💬</text>
-<text x="696.40" y="282.0" fill="#E6E8EB" textLength="126.45" lengthAdjust="spacingAndGlyphs">Mina reopened 1</text>
-<text x="30.43" y="300.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
-<text x="55.72" y="300.0" fill="#8AB4FF" font-weight="700" textLength="92.73" lengthAdjust="spacingAndGlyphs">WITH CLAUDE</text>
-<text x="165.31" y="300.0" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
-<text x="561.52" y="300.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="612.10" y="300.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">09:20</text>
-<text x="671.11" y="300.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔧</text>
-<text x="696.40" y="300.0" fill="#E6E8EB" textLength="126.45" lengthAdjust="spacingAndGlyphs">Claude fixed it</text>
-<text x="561.52" y="318.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="612.10" y="318.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">14:50</text>
-<text x="671.11" y="318.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
-<text x="696.40" y="318.0" fill="#E6E8EB" textLength="109.59" lengthAdjust="spacingAndGlyphs">Mina approved</text>
-<text x="47.29" y="336.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#117</text>
-<text x="123.16" y="336.0" fill="#E6E8EB" textLength="236.04" lengthAdjust="spacingAndGlyphs">Forecast runs apply in order</text>
-<text x="409.78" y="336.0" fill="#FF8AD8" textLength="33.72" lengthAdjust="spacingAndGlyphs">Aiko</text>
-<text x="460.36" y="336.0" fill="#5FD68B" textLength="16.86" lengthAdjust="spacingAndGlyphs">━━</text>
-<text x="477.22" y="336.0" fill="#4A515C" textLength="33.72" lengthAdjust="spacingAndGlyphs">━━━━</text>
-<text x="527.80" y="336.0" fill="#E6E8EB" textLength="25.29" lengthAdjust="spacingAndGlyphs">1/3</text>
-<text x="561.52" y="336.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="47.29" y="354.0" fill="#8AB4FF" textLength="236.04" lengthAdjust="spacingAndGlyphs">Reviewing the fixes, round 2</text>
-<text x="510.94" y="354.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">3 min</text>
-<text x="561.52" y="354.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="354.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
-<text x="603.67" y="354.0" fill="#E6E8EB" font-weight="700" textLength="126.45" lengthAdjust="spacingAndGlyphs">Ready to squash</text>
-<text x="738.55" y="354.0" fill="#8AB4FF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">3f9c2ab</text>
-<text x="805.99" y="354.0" fill="#E6E8EB" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">into main.</text>
-<text x="561.52" y="372.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="603.67" y="372.0" fill="#9BA3AF" textLength="278.19" lengthAdjust="spacingAndGlyphs">Merging deploys to the test site.</text>
-<text x="30.43" y="390.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">⏳</text>
-<text x="55.72" y="390.0" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">WAITING</text>
-<text x="131.59" y="390.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">2</text>
-<text x="561.52" y="390.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="561.52" y="408.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="408.0" fill="#5FD68B" textLength="219.18" lengthAdjust="spacingAndGlyphs">╭────────────────────────╮</text>
-<text x="805.99" y="408.0" fill="#F5C04E" textLength="134.88" lengthAdjust="spacingAndGlyphs">╭──────────────╮</text>
-<text x="47.29" y="426.0" fill="#E6E8EB" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#88</text>
-<text x="148.45" y="426.0" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Faster first paint</text>
-<text x="418.21" y="426.0" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
-<text x="460.36" y="426.0" fill="#5FD68B" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
-<text x="527.80" y="426.0" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">3/3</text>
-<text x="561.52" y="426.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="426.0" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="612.10" y="426.0" fill="#5FD68B" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">g</text>
-<text x="637.39" y="426.0" fill="#5FD68B" font-weight="700" textLength="126.45" lengthAdjust="spacingAndGlyphs">Go ahead, merge</text>
-<text x="789.13" y="426.0" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="805.99" y="426.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="831.28" y="426.0" fill="#F5C04E" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
-<text x="856.57" y="426.0" fill="#F5C04E" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Not yet</text>
-<text x="932.44" y="426.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="47.29" y="444.0" fill="#9BA3AF" textLength="252.90" lengthAdjust="spacingAndGlyphs">Waiting for a review from Aiko</text>
-<text x="527.80" y="444.0" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">1 d</text>
-<text x="561.52" y="444.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="444.0" fill="#5FD68B" textLength="219.18" lengthAdjust="spacingAndGlyphs">╰────────────────────────╯</text>
-<text x="805.99" y="444.0" fill="#F5C04E" textLength="134.88" lengthAdjust="spacingAndGlyphs">╰──────────────╯</text>
-<text x="561.52" y="462.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="462.0" fill="#9BA3AF" textLength="118.02" lengthAdjust="spacingAndGlyphs">╭────────────╮</text>
-<text x="704.83" y="462.0" fill="#9BA3AF" textLength="126.45" lengthAdjust="spacingAndGlyphs">╭─────────────╮</text>
-<text x="839.71" y="462.0" fill="#9BA3AF" textLength="101.16" lengthAdjust="spacingAndGlyphs">╭──────────╮</text>
-<text x="47.29" y="480.0" fill="#E6E8EB" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#85</text>
-<text x="148.45" y="480.0" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Keyboard shortcuts</text>
-<text x="418.21" y="480.0" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
-<text x="460.36" y="480.0" fill="#4A515C" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
-<text x="536.23" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">–</text>
-<text x="561.52" y="480.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="595.24" y="480.0" fill="#9BA3AF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">t</text>
-<text x="620.53" y="480.0" fill="#9BA3AF" font-weight="700" textLength="50.58" lengthAdjust="spacingAndGlyphs">Claude</text>
-<text x="687.97" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="704.83" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="730.12" y="480.0" fill="#9BA3AF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">o</text>
-<text x="755.41" y="480.0" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Browser</text>
-<text x="822.85" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="839.71" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="856.57" y="480.0" fill="#9BA3AF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">x</text>
-<text x="881.86" y="480.0" fill="#9BA3AF" font-weight="700" textLength="33.72" lengthAdjust="spacingAndGlyphs">Stop</text>
-<text x="932.44" y="480.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="47.29" y="498.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">Draft</text>
-<text x="527.80" y="498.0" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">2 d</text>
-<text x="561.52" y="498.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="578.38" y="498.0" fill="#9BA3AF" textLength="118.02" lengthAdjust="spacingAndGlyphs">╰────────────╯</text>
-<text x="704.83" y="498.0" fill="#9BA3AF" textLength="126.45" lengthAdjust="spacingAndGlyphs">╰─────────────╯</text>
-<text x="839.71" y="498.0" fill="#9BA3AF" textLength="101.16" lengthAdjust="spacingAndGlyphs">╰──────────╯</text>
-<text x="561.52" y="516.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="30.43" y="534.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🎉</text>
-<text x="55.72" y="534.0" fill="#5FD68B" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">DONE TODAY</text>
-<text x="165.31" y="534.0" fill="#E6E8EB" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#109</text>
-<text x="241.18" y="534.0" fill="#E6E8EB" textLength="202.32" lengthAdjust="spacingAndGlyphs">Cache the exchange rates</text>
-<text x="451.93" y="534.0" fill="#5FD68B" textLength="101.16" lengthAdjust="spacingAndGlyphs">merged 11:20</text>
-<text x="561.52" y="534.0" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="22.00" y="552.0" fill="#4A515C" textLength="935.73" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────</text>
-<text x="30.43" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">a</text>
-<text x="47.29" y="570.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">attack</text>
-<text x="123.16" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">d</text>
-<text x="140.02" y="570.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">defend</text>
-<text x="215.89" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">g</text>
-<text x="232.75" y="570.0" fill="#9BA3AF" textLength="67.44" lengthAdjust="spacingAndGlyphs">go ahead</text>
-<text x="325.48" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">t</text>
-<text x="342.34" y="570.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">Claude</text>
-<text x="418.21" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">o</text>
-<text x="435.07" y="570.0" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">browser</text>
-<text x="519.37" y="570.0" fill="#E6E8EB" font-weight="700" textLength="25.29" lengthAdjust="spacingAndGlyphs">1-9</text>
-<text x="553.09" y="570.0" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">team</text>
-<text x="612.10" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">/</text>
-<text x="628.96" y="570.0" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">find</text>
-<text x="687.97" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">w</text>
-<text x="704.83" y="570.0" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">week</text>
-<text x="763.84" y="570.0" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">?</text>
-<text x="780.70" y="570.0" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">help</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1023 730" width="1023" height="730" role="img" aria-labelledby="t" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<title id="t">The dashboard, with three groups of pull requests and the details of the selected one</title>
+<rect x="0.5" y="0.5" width="1021.7" height="729.0" rx="12" fill="#14161B" stroke="#4A515C"/>
+<circle cx="20" cy="16" r="5" fill="#4A515C"/>
+<circle cx="37" cy="16" r="5" fill="#4A515C"/>
+<circle cx="54" cy="16" r="5" fill="#4A515C"/>
+<text x="22.43" y="45.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">RIPOSTE</text>
+<rect x="98.30" y="32.0" width="59.01" height="18" rx="3" fill="#E6E8EB"/>
+<text x="106.73" y="45.5" fill="#14161B" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">All 3</text>
+<text x="165.74" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">WEB 1</text>
+<text x="224.75" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">API 1</text>
+<text x="283.76" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">KIT 1</text>
+<text x="916.01" y="45.5" fill="#9BA3AF" textLength="84.30" lengthAdjust="spacingAndGlyphs">up to date</text>
+<text x="14.00" y="63.5" fill="#4A515C" textLength="994.74" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────</text>
+<text x="587.24" y="81.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="22.43" y="99.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
+<text x="47.72" y="99.5" fill="#F5C04E" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">NEEDS YOU</text>
+<text x="140.45" y="99.5" fill="#F5C04E" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="587.24" y="99.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="99.5" fill="#E6E8EB" font-weight="700" textLength="286.62" lengthAdjust="spacingAndGlyphs">KIT-205 Tooltips for touch screens</text>
+<text x="587.24" y="117.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="117.5" fill="#56D4DD" textLength="42.15" lengthAdjust="spacingAndGlyphs">yours</text>
+<text x="654.68" y="117.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="671.54" y="117.5" fill="#9BA3AF" textLength="118.02" lengthAdjust="spacingAndGlyphs">design-kit#166</text>
+<text x="797.99" y="117.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="814.85" y="117.5" fill="#9BA3AF" textLength="84.30" lengthAdjust="spacingAndGlyphs">opened Mon</text>
+<text x="907.58" y="117.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">·</text>
+<text x="924.44" y="117.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">round 1</text>
+<text x="14.00" y="135.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
+<text x="39.29" y="135.5" fill="#E6E8EB" font-weight="700" textLength="118.02" lengthAdjust="spacingAndGlyphs">design-kit#166</text>
+<text x="174.17" y="135.5" fill="#E6E8EB" font-weight="700" textLength="219.18" lengthAdjust="spacingAndGlyphs">Tooltips for touch screens</text>
+<text x="435.50" y="135.5" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
+<text x="477.65" y="135.5" fill="#5FD68B" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
+<text x="545.09" y="135.5" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">4/4</text>
+<text x="587.24" y="135.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="14.00" y="153.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
+<text x="39.29" y="153.5" fill="#F5C04E" textLength="118.02" lengthAdjust="spacingAndGlyphs">Ready to merge</text>
+<text x="536.66" y="153.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">2 min</text>
+<text x="587.24" y="153.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="153.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
+<text x="629.39" y="153.5" fill="#E6E8EB" textLength="134.88" lengthAdjust="spacingAndGlyphs">Approved by Mina</text>
+<text x="587.24" y="171.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="171.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
+<text x="629.39" y="171.5" fill="#E6E8EB" textLength="134.88" lengthAdjust="spacingAndGlyphs">12 checks passed</text>
+<text x="39.29" y="189.5" fill="#E6E8EB" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#121</text>
+<text x="115.16" y="189.5" fill="#E6E8EB" textLength="252.90" lengthAdjust="spacingAndGlyphs">Rate limit the export endpoint</text>
+<text x="427.07" y="189.5" fill="#FF8AD8" textLength="33.72" lengthAdjust="spacingAndGlyphs">Mina</text>
+<text x="477.65" y="189.5" fill="#4A515C" textLength="50.58" lengthAdjust="spacingAndGlyphs">──────</text>
+<text x="553.52" y="189.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">–</text>
+<text x="587.24" y="189.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="189.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
+<text x="629.39" y="189.5" fill="#E6E8EB" textLength="185.46" lengthAdjust="spacingAndGlyphs">4 of 4 points resolved</text>
+<text x="39.29" y="207.5" fill="#F5C04E" textLength="185.46" lengthAdjust="spacingAndGlyphs">Mina asks for a review</text>
+<text x="477.65" y="207.5" fill="#FF7B72" textLength="101.16" lengthAdjust="spacingAndGlyphs">overdue, 3 d</text>
+<text x="587.24" y="207.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="587.24" y="225.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="225.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
+<text x="629.39" y="225.5" fill="#F5C04E" font-weight="700" textLength="269.76" lengthAdjust="spacingAndGlyphs">Ready to merge 3f9c2ab into main</text>
+<text x="39.29" y="243.5" fill="#E6E8EB" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#95</text>
+<text x="140.45" y="243.5" fill="#E6E8EB" textLength="244.47" lengthAdjust="spacingAndGlyphs">Mark months held at the floor</text>
+<text x="418.64" y="243.5" fill="#FF8AD8" textLength="42.15" lengthAdjust="spacingAndGlyphs">Jonas</text>
+<text x="477.65" y="243.5" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">━━━</text>
+<text x="502.94" y="243.5" fill="#4A515C" textLength="25.29" lengthAdjust="spacingAndGlyphs">───</text>
+<text x="545.09" y="243.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">2/4</text>
+<text x="587.24" y="243.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="629.39" y="243.5" fill="#E6E8EB" textLength="320.34" lengthAdjust="spacingAndGlyphs">Squash, with the title as the message.</text>
+<text x="39.29" y="261.5" fill="#F5C04E" textLength="472.08" lengthAdjust="spacingAndGlyphs">Claude asks: Months below 1 day: should the export round</text>
+<text x="587.24" y="261.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="629.39" y="261.5" fill="#E6E8EB" textLength="278.19" lengthAdjust="spacingAndGlyphs">Merging deploys to the test site.</text>
+<text x="39.29" y="279.5" fill="#F5C04E" textLength="227.61" lengthAdjust="spacingAndGlyphs">them up, or leave them out?</text>
+<text x="528.23" y="279.5" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">12 min</text>
+<text x="587.24" y="279.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="587.24" y="297.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="297.5" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">HISTORY</text>
+<text x="22.43" y="315.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
+<text x="47.72" y="315.5" fill="#8AB4FF" font-weight="700" textLength="92.73" lengthAdjust="spacingAndGlyphs">WITH CLAUDE</text>
+<text x="157.31" y="315.5" fill="#8AB4FF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="587.24" y="315.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="315.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">today</text>
+<text x="663.11" y="315.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">15:00</text>
+<text x="722.12" y="315.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
+<text x="747.41" y="315.5" fill="#E6E8EB" textLength="202.32" lengthAdjust="spacingAndGlyphs">Claude is ready to merge</text>
+<text x="587.24" y="333.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="747.41" y="333.5" fill="#E6E8EB" textLength="59.01" lengthAdjust="spacingAndGlyphs">3f9c2ab</text>
+<text x="39.29" y="351.5" fill="#E6E8EB" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#117</text>
+<text x="115.16" y="351.5" fill="#E6E8EB" textLength="236.04" lengthAdjust="spacingAndGlyphs">Forecast runs apply in order</text>
+<text x="427.07" y="351.5" fill="#FF8AD8" textLength="33.72" lengthAdjust="spacingAndGlyphs">Aiko</text>
+<text x="477.65" y="351.5" fill="#5FD68B" textLength="16.86" lengthAdjust="spacingAndGlyphs">━━</text>
+<text x="494.51" y="351.5" fill="#4A515C" textLength="33.72" lengthAdjust="spacingAndGlyphs">────</text>
+<text x="545.09" y="351.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">1/3</text>
+<text x="587.24" y="351.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="351.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">14:57</text>
+<text x="722.12" y="351.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">✅</text>
+<text x="747.41" y="351.5" fill="#E6E8EB" textLength="109.59" lengthAdjust="spacingAndGlyphs">Mina approved</text>
+<text x="39.29" y="369.5" fill="#8AB4FF" textLength="236.04" lengthAdjust="spacingAndGlyphs">Reviewing the fixes, round 2</text>
+<text x="536.66" y="369.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">3 min</text>
+<text x="587.24" y="369.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="369.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">09:02</text>
+<text x="722.12" y="369.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔧</text>
+<text x="747.41" y="369.5" fill="#E6E8EB" textLength="160.17" lengthAdjust="spacingAndGlyphs">You pushed 1 commit</text>
+<text x="587.24" y="387.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="387.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">09:02</text>
+<text x="722.12" y="387.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">💬</text>
+<text x="747.41" y="387.5" fill="#E6E8EB" textLength="109.59" lengthAdjust="spacingAndGlyphs">You commented</text>
+<text x="22.43" y="405.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">⏳</text>
+<text x="47.72" y="405.5" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">WAITING</text>
+<text x="123.59" y="405.5" fill="#9BA3AF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="587.24" y="405.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="405.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">07:02</text>
+<text x="722.12" y="405.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">💬</text>
+<text x="747.41" y="405.5" fill="#E6E8EB" textLength="118.02" lengthAdjust="spacingAndGlyphs">Mina commented</text>
+<text x="587.24" y="423.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="423.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">Tue</text>
+<text x="663.11" y="423.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">13:02</text>
+<text x="722.12" y="423.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
+<text x="747.41" y="423.5" fill="#E6E8EB" textLength="227.61" lengthAdjust="spacingAndGlyphs">You asked Mina for a review</text>
+<text x="39.29" y="441.5" fill="#E6E8EB" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#88</text>
+<text x="140.45" y="441.5" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Faster first paint</text>
+<text x="435.50" y="441.5" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
+<text x="477.65" y="441.5" fill="#5FD68B" textLength="50.58" lengthAdjust="spacingAndGlyphs">━━━━━━</text>
+<text x="545.09" y="441.5" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">3/3</text>
+<text x="587.24" y="441.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="441.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">13:02</text>
+<text x="722.12" y="441.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔧</text>
+<text x="747.41" y="441.5" fill="#E6E8EB" textLength="160.17" lengthAdjust="spacingAndGlyphs">You pushed 1 commit</text>
+<text x="39.29" y="459.5" fill="#9BA3AF" textLength="252.90" lengthAdjust="spacingAndGlyphs">Waiting for Aiko to look again</text>
+<text x="519.80" y="459.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">1 d 5 h</text>
+<text x="587.24" y="459.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="459.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">13:02</text>
+<text x="722.12" y="459.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">💬</text>
+<text x="747.41" y="459.5" fill="#E6E8EB" textLength="177.03" lengthAdjust="spacingAndGlyphs">You commented 4 times</text>
+<text x="587.24" y="477.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="477.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">10:02</text>
+<text x="722.12" y="477.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">❌</text>
+<text x="747.41" y="477.5" fill="#E6E8EB" textLength="210.75" lengthAdjust="spacingAndGlyphs">Mina requested changes, 4</text>
+<text x="39.29" y="495.5" fill="#E6E8EB" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#85</text>
+<text x="140.45" y="495.5" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Keyboard shortcuts</text>
+<text x="435.50" y="495.5" fill="#56D4DD" textLength="25.29" lengthAdjust="spacingAndGlyphs">you</text>
+<text x="477.65" y="495.5" fill="#4A515C" textLength="50.58" lengthAdjust="spacingAndGlyphs">──────</text>
+<text x="553.52" y="495.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">–</text>
+<text x="587.24" y="495.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="747.41" y="495.5" fill="#E6E8EB" textLength="50.58" lengthAdjust="spacingAndGlyphs">points</text>
+<text x="39.29" y="513.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">Draft</text>
+<text x="553.52" y="513.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">2 d</text>
+<text x="587.24" y="513.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="513.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">Mon</text>
+<text x="663.11" y="513.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">16:02</text>
+<text x="722.12" y="513.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
+<text x="747.41" y="513.5" fill="#E6E8EB" textLength="227.61" lengthAdjust="spacingAndGlyphs">You asked Mina for a review</text>
+<text x="587.24" y="531.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="531.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">15:02</text>
+<text x="722.12" y="531.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🌱</text>
+<text x="747.41" y="531.5" fill="#E6E8EB" textLength="109.59" lengthAdjust="spacingAndGlyphs">You opened it</text>
+<text x="22.43" y="549.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🎉</text>
+<text x="47.72" y="549.5" fill="#5FD68B" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">DONE TODAY</text>
+<text x="148.88" y="549.5" fill="#5FD68B" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="587.24" y="549.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="587.24" y="567.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="39.29" y="585.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#109</text>
+<text x="115.16" y="585.5" fill="#9BA3AF" textLength="202.32" lengthAdjust="spacingAndGlyphs">Cache the exchange rates</text>
+<text x="477.65" y="585.5" fill="#9BA3AF" textLength="101.16" lengthAdjust="spacingAndGlyphs">merged 14:22</text>
+<text x="587.24" y="585.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="585.5" fill="#5FD68B" textLength="202.32" lengthAdjust="spacingAndGlyphs">╭──────────────────────╮</text>
+<text x="814.85" y="585.5" fill="#4A515C" textLength="134.88" lengthAdjust="spacingAndGlyphs">╭──────────────╮</text>
+<text x="587.24" y="603.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="603.5" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="629.39" y="603.5" fill="#5FD68B" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">g</text>
+<text x="654.68" y="603.5" fill="#5FD68B" font-weight="700" textLength="126.45" lengthAdjust="spacingAndGlyphs">Go ahead, merge</text>
+<text x="797.99" y="603.5" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="814.85" y="603.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="840.14" y="603.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="865.43" y="603.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Not yet</text>
+<text x="941.30" y="603.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="587.24" y="621.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="621.5" fill="#5FD68B" textLength="202.32" lengthAdjust="spacingAndGlyphs">╰──────────────────────╯</text>
+<text x="814.85" y="621.5" fill="#4A515C" textLength="134.88" lengthAdjust="spacingAndGlyphs">╰──────────────╯</text>
+<text x="587.24" y="639.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="639.5" fill="#8AB4FF" textLength="126.45" lengthAdjust="spacingAndGlyphs">╭─────────────╮</text>
+<text x="738.98" y="639.5" fill="#4A515C" textLength="134.88" lengthAdjust="spacingAndGlyphs">╭──────────────╮</text>
+<text x="882.29" y="639.5" fill="#FF7B72" textLength="109.59" lengthAdjust="spacingAndGlyphs">╭───────────╮</text>
+<text x="587.24" y="657.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="657.5" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="629.39" y="657.5" fill="#8AB4FF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">t</text>
+<text x="654.68" y="657.5" fill="#8AB4FF" font-weight="700" textLength="50.58" lengthAdjust="spacingAndGlyphs">Claude</text>
+<text x="722.12" y="657.5" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="738.98" y="657.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="764.27" y="657.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="789.56" y="657.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Browser</text>
+<text x="865.43" y="657.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="882.29" y="657.5" fill="#FF7B72" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="907.58" y="657.5" fill="#FF7B72" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">x</text>
+<text x="932.87" y="657.5" fill="#FF7B72" font-weight="700" textLength="33.72" lengthAdjust="spacingAndGlyphs">Stop</text>
+<text x="983.45" y="657.5" fill="#FF7B72" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="587.24" y="675.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="604.10" y="675.5" fill="#8AB4FF" textLength="126.45" lengthAdjust="spacingAndGlyphs">╰─────────────╯</text>
+<text x="738.98" y="675.5" fill="#4A515C" textLength="134.88" lengthAdjust="spacingAndGlyphs">╰──────────────╯</text>
+<text x="882.29" y="675.5" fill="#FF7B72" textLength="109.59" lengthAdjust="spacingAndGlyphs">╰───────────╯</text>
+<text x="14.00" y="693.5" fill="#4A515C" textLength="994.74" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────</text>
+<text x="22.43" y="711.5" fill="#E6E8EB" font-weight="700" textLength="25.29" lengthAdjust="spacingAndGlyphs">1-9</text>
+<text x="56.15" y="711.5" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">Team</text>
+<text x="115.16" y="711.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">/</text>
+<text x="132.02" y="711.5" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">Find</text>
+<text x="191.03" y="711.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="207.89" y="711.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">Refresh</text>
+<text x="292.19" y="711.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">q</text>
+<text x="309.05" y="711.5" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">Quit</text>
+<text x="368.06" y="711.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="384.92" y="711.5" fill="#9BA3AF" textLength="67.44" lengthAdjust="spacingAndGlyphs">All keys</text>
 </svg>

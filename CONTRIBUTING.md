@@ -18,7 +18,9 @@ Without mise: install Go and the tools listed in [`mise.toml`](mise.toml), and r
 | Command | Does |
 |---|---|
 | `mise run check` | Everything CI checks |
+| `mise run dev` | The dashboard with made-up pull requests |
 | `mise run test` | Only the tests |
+| `mise run pictures` | Draws the screens for the tests and the docs again, after you changed how something looks |
 | `mise run fmt` | Formats the code and fixes what can be fixed |
 | `mise run audit` | Known vulnerabilities, secrets, unsafe workflows |
 | `mise run outdated` | Shows updates for modules and tools |

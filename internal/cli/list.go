@@ -11,6 +11,7 @@ import (
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/gather"
+	"github.com/zunh253/riposte/internal/tui"
 )
 
 // freshEnough is how old a list may be that's printed without asking GitHub again.
@@ -45,8 +46,8 @@ func (c listCommand) Run(ctx context.Context, world World) (err error) {
 		failure = fmt.Errorf("this list is from %s: %w", state.At.In(world.Zone).Format(clock), failure)
 	}
 	// Not knowing what Claude does is no reason to show nothing.
-	work, unknown := world.work(ctx, memory, settings)
-	list := settings.Rules().Arrange(state.Items(), work, world.Now())
+	claude, unknown := world.claude(ctx, memory, settings, tui.Claude{})
+	list := settings.Rules().Arrange(state.Items(), claude.Work(), world.Now())
 	if c.Team != "" {
 		list = list.Of(strings.ToUpper(c.Team))
 	}
@@ -71,15 +72,7 @@ func (c listCommand) gather(ctx context.Context, world World, memory Memory, set
 	if err != nil {
 		return known, err
 	}
-	return gather.Gatherer{Source: github, Memory: memory, Owners: settings.Owners, Zone: world.Zone, Now: world.Now}.Refresh(ctx, known)
-}
-
-// work finds out what Claude is doing. With an error, it returns what it could find out.
-func (w World) work(ctx context.Context, memory Memory, settings config.Config) (map[string]board.Work, error) {
-	sessions, err1 := w.Desk(memory, settings).All(ctx)
-	holds, err2 := memory.OpenHolds(ctx, w.Now())
-	questions, err3 := memory.OpenQuestions(ctx)
-	return gather.Work(sessions, holds, questions), errors.Join(err1, err2, err3)
+	return world.gatherer(github, memory, settings).Refresh(ctx, known)
 }
 
 // listText has one sentence per pull request and no decoration, so that a screen reader can read it out.

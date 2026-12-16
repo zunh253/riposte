@@ -56,6 +56,32 @@ The go-ahead and stopping SHALL ask for confirmation. The main button's key SHAL
 - **WHEN** a new pull request appears on top just as you press a key
 - **THEN** the key acts on the pull request that was selected
 
+#### Scenario: Buttons move under your finger
+- **WHEN** something on the screen changes by itself less than half a second before you tap
+- **THEN** the tap is for what was there before
+
+#### Scenario: Double tap
+- **WHEN** you tap "go ahead" twice in a row at the same place
+- **THEN** you're asked for confirmation, and nothing is confirmed
+
+### Requirement: Nothing you didn't mean
+Keys SHALL act only on what's on the screen. A dialog SHALL stay until you close it, also when there's nothing left to decide, and then say so. A key that can't do anything for the selected pull request SHALL say why.
+
+#### Scenario: Writing while things change
+- **WHEN** the hold ends while you write what Claude should wait for
+- **THEN** the rest of your sentence stays text, nothing is sent, and the dialog says that Claude doesn't wait any more
+
+#### Scenario: Nothing selected
+- **WHEN** you press a key while the chosen team has no pull requests
+- **THEN** nothing happens to the pull requests of other teams
+
+### Requirement: Finishing what was asked
+Whatever you asked for SHALL be finished even if you quit the dashboard meanwhile.
+
+#### Scenario: Quitting right after starting
+- **WHEN** you start a session and quit at once
+- **THEN** the dashboard closes when the session has started
+
 ### Requirement: Meaning without colour
 Every status SHALL be clear from words alone, with colours and emojis switched off. The dashboard SHALL respect the request for no colour and fit both light and dark terminals.
 

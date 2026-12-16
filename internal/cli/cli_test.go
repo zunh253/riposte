@@ -264,7 +264,7 @@ func TestExitCodes(t *testing.T) {
 		says string
 	}{
 		"help":               {[]string{"--help"}, nil, cli.ExitFine, "state"},
-		"nothing":            {nil, nil, cli.ExitFine, "Usage: riposte"},
+		"nothing":            {nil, nil, cli.ExitUsage, "`riposte list` prints the same list"},
 		"version":            {[]string{"--version"}, nil, cli.ExitFine, "riposte v1.2.3"},
 		"help of one":        {[]string{"watch", "--help"}, nil, cli.ExitFine, "--max-hours"},
 		"unknown command":    {[]string{"merge"}, nil, cli.ExitUsage, "riposte --help"},

@@ -33,6 +33,7 @@ type Config struct {
 
 	Alerts Alerts
 	Look   Look
+	Keys   Keys
 }
 
 // Repo is a repository that sessions can work in.

@@ -1,0 +1,42 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
+─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+                                                                     │
+ 🔔 NEEDS YOU  2                                                     │ KIT-205 Tooltips for touch screens
+                                                                     │ yours · design-kit#166 · opened Mon · round 1
+▌  design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
+▌  Ready to merge                                              2 min │ ✅ Approved by Mina
+                                                                     │ ✅ 12 checks passed
+   api#121  Rate limit the export endpoint        Mina  ──────   –   │ ✅ 4 of 4 points resolved
+   Mina asks for a review                               overdue, 3 d │
+                                                                     │ 🤖 Ready to merge 3f9c2ab into main
+ 🤖 WITH CLAUDE  1                                                   │    Squash, with the title as the message.
+                                                                     │    Merging deploys to the test site.
+   api#117  Forecast runs apply in order          Aiko  ━━────  1/3  │
+   Reviewing the fixes, round 2                                3 min │ HISTORY
+                                                                     │ today  15:00  🤖 Claude is ready to merge
+ ⏳ WAITING  1                                                       │                  3f9c2ab
+                                                                     │        14:57  ✅ Mina approved
+   web-app#88  Faster first paint                  you  ━━━━━━  3/3  │        09:02  🔧 You pushed 1 commit
+   Waiting for Aiko to look again                            1 d 5 h │        09:02  💬 You commented
+                                                                     │        07:02  💬 Mina commented
+                                                                     │ Tue    13:02  🔔 You asked Mina for a review
+                                                                     │        13:02  🔧 You pushed 1 commit
+                                                                     │        13:02  💬 You commented 4 times
+                                                                     │        10:02  ❌ Mina requested changes, 4
+                                                                     │                  points
+                                                                     │ Mon    16:02  🔔 You asked Mina for a review
+                                                                     │        15:02  🌱 You opened it
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │ ╭──────────────────────╮ ╭──────────────╮
+                                                                     │ │  g  Go ahead, merge  │ │  n  Not yet  │
+                                                                     │ ╰──────────────────────╯ ╰──────────────╯
+                                                                     │ ╭─────────────╮ ╭──────────────╮ ╭───────────╮
+                                                                     │ │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
+                                                                     │ ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
+ 🔎 Find: for                                                                                                     Done

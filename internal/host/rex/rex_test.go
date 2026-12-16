@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"github.com/zunh253/riposte/internal/host"
 	"github.com/zunh253/riposte/internal/host/rex"
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/session"
@@ -41,8 +42,9 @@ func TestSessions(t *testing.T) {
 
 // screen plays Rex with a session "web" that has Riposte's tab, and a session "api" with a tab of Claude.
 type screen struct {
-	ran  []string
-	fail map[string]error
+	ran     []string
+	fail    map[string]error
+	clients string
 }
 
 const (
@@ -60,6 +62,8 @@ func (s *screen) run(_ context.Context, name string, args ...string) ([]byte, er
 		}
 	}
 	switch {
+	case command == "rex client ls --json":
+		return []byte(s.clients), nil
 	case strings.HasPrefix(command, "rex session ls"):
 		return []byte(list), nil
 	case strings.HasPrefix(command, "rex session inspect block:far"):
@@ -139,6 +143,32 @@ func TestClose(t *testing.T) {
 		s := &screen{fail: map[string]error{command: test.err}}
 		err := rex.Rex{Run: s.run}.Close(t.Context(), session.Session{Tab: "block:far"})
 		if (err != nil) != test.fails || len(s.ran) != 1 || s.ran[0] != command {
+			t.Errorf("%s: %v after %v", name, err, s.ran)
+		}
+	}
+}
+
+func TestBrowse(t *testing.T) {
+	t.Parallel()
+	const page = "https://github.com/acme/api/pull/121"
+	refused := map[string]error{"rex --client": errors.New("no")}
+	for name, test := range map[string]struct {
+		here      string
+		fail      map[string]error
+		clients   string
+		want      string
+		elsewhere bool
+	}{
+		"on the device in use":      {"block:here", nil, "", "rex --client client:phone do client.url.open url=" + page, false},
+		"a phone that doesn't let":  {"block:here", refused, `{"clients":[{"client_id":"client:phone","principal":{"transport":"tcp"}}]}`, "", true},
+		"this computer doesn't let": {"block:here", refused, `{"clients":[{"client_id":"client:phone","principal":{"transport":"unix"}}]}`, "", false},
+		"a device that just left":   {"block:here", refused, `{"clients":[]}`, "", false},
+		"nobody's looking":          {"block:unknown", nil, "", "", false},
+		"no Rex":                    {"block:here", map[string]error{"rex session inspect": errors.New("no")}, "", "", false},
+	} {
+		s := &screen{fail: test.fail, clients: test.clients}
+		err := rex.Rex{Run: s.run, Here: test.here}.Browse(t.Context(), page)
+		if (err == nil) != (test.want != "") || (test.want != "" && s.ran[len(s.ran)-1] != test.want) || errors.Is(err, host.ErrElsewhere) != test.elsewhere {
 			t.Errorf("%s: %v after %v", name, err, s.ran)
 		}
 	}

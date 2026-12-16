@@ -125,7 +125,7 @@ func (q *Queries) HoldsOf(ctx context.Context, arg HoldsOfParams) ([]Hold, error
 }
 
 const openHolds = `-- name: OpenHolds :many
-SELECT id, owner, repo, number, kind, head, text, started, renewed, decision, note, decided, outcome, ended FROM holds WHERE outcome = '' AND renewed >= ? ORDER BY started
+SELECT id, owner, repo, number, kind, head, text, started, renewed, decision, note, decided, outcome, ended FROM holds WHERE outcome = '' AND decision = '' AND renewed >= ? ORDER BY started
 `
 
 func (q *Queries) OpenHolds(ctx context.Context, renewed int64) ([]Hold, error) {

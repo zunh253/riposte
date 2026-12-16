@@ -12,7 +12,25 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Being built.** The engine that follows a pull request works (`riposte state`, `watch`, `history`), as do the setup (`riposte setup`, `doctor`) the two skills (`riposte skills install`) and their sessions (`riposte start`, `sessions`, `go`, `stop`). The dashboard comes next, so the pictures still show the plan. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Nearly there.** The dashboard, the two skills and the setup work. Alerts and the weekly report come next, and there's no release to download yet. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+
+## Try it
+
+You need [mise](https://mise.jdx.dev), and nothing else for a look around with made-up pull requests:
+
+```sh
+git clone https://github.com/zunh253/riposte && cd riposte
+mise trust && mise install
+mise run dev
+```
+
+For the real thing, you also need the [GitHub CLI](https://cli.github.com), signed in, and [Claude Code](https://claude.com/claude-code):
+
+```sh
+mise run install         # puts riposte into ~/.local/bin
+riposte                  # proposes a configuration the first time, then opens the dashboard
+riposte skills install   # adds /attack and /defend to Claude Code
+```
 
 ## Why
 

@@ -1,0 +1,40 @@
+ RIPOSTE                       up to date
+  All 3    WEB 1    API 1    KIT 1
+──────────────────────────────────────────
+
+ 🔔 NEEDS YOU  2
+
+▌ design-kit#166  you        ━━━━━━  4/4
+▌ Tooltips for touch screens
+▌ Ready to merge                    2 min
+
+  api#121  Mina              ──────   –
+  Rate limit the export endpoint
+  Mina asks for a review     overdue, 3 d
+
+ 🤖 WITH CLAUDE  1
+
+  api#117  Aiko              ━━────  1/3
+  Forecast runs apply in order
+  Reviewing the fixes, round 2      3 min
+
+ ⏳ WAITING  1
+
+  web-app#88  you            ━━━━━━  3/3
+  Faster first paint
+  Waiting for Aiko to look again  1 d 5 h
+
+
+
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────────────────
+ 🔎 Find: for                       Done

@@ -212,7 +212,7 @@ func (w World) withSession(ctx context.Context, t target, do func(session.Desk, 
 		return err
 	}
 	if !found {
-		return fmt.Errorf("Claude isn't working on %s", ref) //nolint:staticcheck // a name
+		return fmt.Errorf("Claude isn't working on %s", ref)
 	}
 	return do(desk, s)
 }

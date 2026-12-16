@@ -74,6 +74,7 @@ func TestParseEverything(t *testing.T) {
 			Off: map[week.Date]bool{{Year: 2026, Month: time.December, Day: 24}: true},
 		},
 		RespondWithin: 4 * time.Hour,
+		Keys:          config.DefaultKeys(),
 		Alerts:        config.Alerts{Sound: true, Quiet: week.Span{From: clock(18, 0), To: clock(8, 0)}},
 		Look:          config.Look{Emoji: true},
 	}

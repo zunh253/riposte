@@ -20,6 +20,7 @@ import (
 	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
+	"github.com/zunh253/riposte/internal/tui"
 )
 
 // How the program ends. The skills rely on these numbers.
@@ -58,6 +59,9 @@ type Memory interface {
 	gather.Memory
 	Questions
 	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
+	Decide(ctx context.Context, id int64, decision hold.Decision, note string, now time.Time) error
+	// Version changes when another process changes something.
+	Version(ctx context.Context) (int64, error)
 	Close() error
 }
 
@@ -90,13 +94,22 @@ type World struct {
 	Desk func(memory session.Memory, settings config.Config) session.Desk
 	// Hand gives this terminal to another program until that ends.
 	Hand func(ctx context.Context, command []string) error
+	// Terminal says that In and Out are a terminal, and not a file or another program.
+	Terminal bool
+	// Dashboard shows the dashboard until you quit it.
+	Dashboard func(ctx context.Context, backend tui.Backend, options tui.Options) error
+	// Browse opens a page on the device that you're using.
+	Browse func(ctx context.Context, page string) error
+	// Self is the command that starts this program again.
+	Self []string
 
 	// answers reads In line by line. There's only one, because a reader takes more than it returns.
 	answers *bufio.Reader
 }
 
 type commands struct {
-	List listCommand `cmd:"" help:"Show which pull requests need you."`
+	Dashboard dashboardCommand `cmd:"" default:"withargs" help:"Show the dashboard. This is also what riposte does without a command."`
+	List      listCommand      `cmd:"" help:"Show which pull requests need you."`
 
 	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
@@ -135,9 +148,6 @@ func Run(ctx context.Context, args []string, world World) int {
 	)
 	if err != nil {
 		return world.fail(err, ExitFailed)
-	}
-	if len(args) == 0 {
-		args = []string{"--help"}
 	}
 	command, err := parser.Parse(args)
 	if ended {

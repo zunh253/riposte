@@ -72,6 +72,35 @@ func TestNothingSeenIsNotTheSameAsNeverLooked(t *testing.T) {
 	}
 }
 
+func TestVersionShowsChangesByOthers(t *testing.T) {
+	t.Parallel()
+	path := filepath.Join(t.TempDir(), "riposte.db")
+	mine, other := open(t, path), open(t, path)
+	version := func() int64 {
+		t.Helper()
+		got, err := mine.Version(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	save := func(s *store.Store, seen string) {
+		t.Helper()
+		if err := s.SaveSeen(t.Context(), ref, pull.Author, pull.Seen{seen: true}, noon); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := version()
+	save(mine, "a")
+	if version() != before {
+		t.Error("my own change isn't news to me")
+	}
+	save(other, "b")
+	if version() == before {
+		t.Error("the other's change went unnoticed")
+	}
+}
+
 func TestForget(t *testing.T) {
 	t.Parallel()
 	s := open(t, filepath.Join(t.TempDir(), "riposte.db"))

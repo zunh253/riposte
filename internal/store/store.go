@@ -119,6 +119,16 @@ func seconds(moment time.Time) int64 {
 	return moment.Unix()
 }
 
+// Version is a number that changes when another process changes the database.
+func (s *Store) Version(ctx context.Context) (int64, error) {
+	var version int64
+	// The answer belongs to a connection. There's only one, see Open.
+	if err := s.db.QueryRowContext(ctx, "PRAGMA data_version").Scan(&version); err != nil {
+		return 0, fmt.Errorf("look for changes in the database: %w", err)
+	}
+	return version, nil
+}
+
 // Close closes the database.
 func (s *Store) Close() error {
 	if err := s.db.Close(); err != nil {

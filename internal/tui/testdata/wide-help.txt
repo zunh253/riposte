@@ -1,0 +1,42 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
+─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+                                                                     │
+ 🔔 NEEDS YOU  3                                                     │ KIT-205 Tooltips for touch screens
+                                                                     │ yours · design-kit#166 · opened Mon · round 1
+▌  design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
+▌  Ready to merge     ╭──────────────────────────────────────────────────────────────────────────╮
+                      │                                                                          │
+   api#121  Rate limit│  Keys                                                                    │
+   Mina asks for a rev│                                                                          │
+                      │  ↑ k       Up                                                            │nto main
+   web-app#95  Mark mo│  ↓ j       Down                                                          │s the message.
+   Claude asks: Months│  ⏎         The main button, never "go ahead"                             │est site.
+   them up, or leave t│  g         Go ahead: merge or approve                                    │
+                      │  n         Not yet, send it back                                         │
+ 🤖 WITH CLAUDE  1    │  a d       Start Claude: attack or defend                                │ready to merge
+                      │  A D       The same, and Claude finishes by itself                       │
+   api#117  Forecast r│  t         Go to Claude                                                  │ved
+   Reviewing the fixes│  o         Open in the browser                                           │ 1 commit
+                      │  x         Stop Claude                                                   │ted
+ ⏳ WAITING  2        │  /         Find                                                          │nted
+                      │  r         Refresh                                                       │Mina for a review
+   web-app#88  Faster │  ?         All keys                                                      │ 1 commit
+   Waiting for Aiko to│  q         Quit                                                          │ted 4 times
+                      │  1-9, 0    One team, all teams                                           │sted changes, 4
+   web-app#85  Keyboar│  pgup pgdn Scroll the details                                            │
+   Draft              │  esc       Back                                                          │Mina for a review
+                      │                                                                          │ it
+ 🎉 DONE TODAY  1     │  Everything can also be clicked or tapped. The keys can be changed in    │
+                      │  the configuration, under [keys].                                        │
+   api#109  Cache the │                                                                          │
+                      │  ╭─────────────╮                                                         │
+                      │  │  esc  Back  │                                                         │
+                      │  ╰─────────────╯                                                         │
+                      │                                                                          │─────────────╮
+                      ╰──────────────────────────────────────────────────────────────────────────╯ n  Not yet  │
+                                                                     │ ╰──────────────────────╯ ╰──────────────╯
+                                                                     │ ╭─────────────╮ ╭──────────────╮ ╭───────────╮
+                                                                     │ │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
+                                                                     │ ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
+ 1-9 Team   / Find   r Refresh   q Quit   ? All keys

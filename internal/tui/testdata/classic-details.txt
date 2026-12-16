@@ -1,0 +1,24 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
+────────────────────────────────────────────────────────────────────────────────
+
+ ‹ Back
+
+ WEB-311 Mark months held at the floor
+ Jonas · web-app#95 · opened Tue · round 1
+
+ 🙋 Claude asks  12 min
+
+ Months below 1 day: should the export round them up, or leave them out?
+ The issue only says "show every month", and Mina and Jonas read that
+ differently.
+
+  1    Round them up (recommended)
+  2    Leave them out
+  r    Reply in your own words
+  l    Let Claude decide
+
+    ▼ more
+
+ [ ⏎  Answer ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
+────────────────────────────────────────────────────────────────────────────────
+ / Find   q Quit   ? All keys
