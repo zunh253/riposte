@@ -14,6 +14,7 @@ import (
 type Questions interface {
 	question.Answers
 	Ask(ctx context.Context, q question.Question) (int64, error)
+	OpenQuestions(ctx context.Context) ([]question.Question, error)
 	QuestionsOf(ctx context.Context, ref pull.Ref) ([]question.Question, error)
 	EndQuestion(ctx context.Context, id int64, outcome question.Outcome, answer string, now time.Time) error
 	EndQuestionsOf(ctx context.Context, ref pull.Ref, now time.Time) error

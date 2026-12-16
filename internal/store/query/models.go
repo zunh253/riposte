@@ -37,6 +37,11 @@ type Question struct {
 	Told    int64
 }
 
+type Refreshed struct {
+	ID int64
+	At int64
+}
+
 type Seen struct {
 	Owner  string
 	Repo   string
@@ -57,4 +62,16 @@ type Session struct {
 	Started int64
 	Touched int64
 	Ended   int64
+	Doing   string
+	Since   int64
+}
+
+type Snapshot struct {
+	Owner   string
+	Repo    string
+	Number  int64
+	Form    int64
+	Mark    string
+	Read    int64
+	Content string
 }

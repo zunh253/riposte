@@ -28,6 +28,11 @@ type Team struct {
 // Teams are your teams, in the order in which you want to see them.
 type Teams []Team
 
+// Has reports whether there's a team with this key.
+func (t Teams) Has(key string) bool {
+	return slices.ContainsFunc(t, func(team Team) bool { return strings.EqualFold(team.Key, key) })
+}
+
 // Of finds the team of a pull request by the issue key in its title, or else by its repository.
 func (t Teams) Of(title string, repository pull.Repository) (Team, bool) {
 	if key := IssueKey(title); key != "" {

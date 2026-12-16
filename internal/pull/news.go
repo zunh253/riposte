@@ -144,18 +144,44 @@ func (p PR) authorSignals(now time.Time) []Signal {
 		add("conflict:"+head, "The branch conflicts with %s", p.Base)
 	}
 
-	agreed := len(p.Approvals()) > 0 && len(p.Objections()) == 0 && len(p.OpenThreads()) == 0
-	settled := agreed && !p.Draft && len(required(failed)) == 0 && p.Mergeable != Conflicting
-	switch {
-	case !settled:
-	case p.Status == StatusBehind:
+	switch p.Readiness(now) {
+	case OnlyBehind:
 		add("behind:"+head, "Approved, and only behind %s", p.Base)
-	case len(p.Blockers()) == 0:
+	case Ready:
 		add("ready:"+head, "Ready to merge")
-	case p.Status == StatusBlocked && len(running) == 0 && sincePush > blockedGrace:
+	case StillBlocked:
 		add("blocked:"+head, "Approved and green, but GitHub still blocks the merge")
+	case NotReady:
 	}
 	return out
+}
+
+// Readiness says how close a pull request is to its merge.
+type Readiness int
+
+// NotReady means that people or checks still have something to do. In the other cases everybody agreed.
+const (
+	NotReady Readiness = iota
+	Ready
+	OnlyBehind
+	StillBlocked
+)
+
+// Readiness looks at what's left between the approval and the merge.
+func (p PR) Readiness(now time.Time) Readiness {
+	agreed := len(p.Approvals()) > 0 && len(p.Objections()) == 0 && len(p.OpenThreads()) == 0
+	if !agreed || p.State != Open || p.Draft || len(p.RequiredFailures()) > 0 || p.Mergeable == Conflicting {
+		return NotReady
+	}
+	switch {
+	case p.Status == StatusBehind:
+		return OnlyBehind
+	case len(p.Blockers()) == 0:
+		return Ready
+	case p.Status == StatusBlocked && len(p.ChecksWith(Running)) == 0 && now.Sub(p.PushedAt) > blockedGrace:
+		return StillBlocked
+	}
+	return NotReady
 }
 
 func commentKey(id int64) string     { return fmt.Sprintf("inline:%d", id) }

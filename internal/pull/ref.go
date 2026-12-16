@@ -43,6 +43,12 @@ func (r Ref) Same(other Ref) bool {
 	return r.Number == other.Number && r.Repository().Same(other.Repository())
 }
 
+// Key is the same for everything that's Same. Use it for maps.
+func (r Ref) Key() string { return strings.ToLower(r.String()) }
+
+// Short leaves out the owner: web-app#95.
+func (r Ref) Short() string { return fmt.Sprintf("%s#%d", r.Repo, r.Number) }
+
 func (r Ref) String() string { return fmt.Sprintf("%s/%s#%d", r.Owner, r.Repo, r.Number) }
 
 // URL is the pull request's page on GitHub.

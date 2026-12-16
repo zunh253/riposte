@@ -20,6 +20,8 @@ type Memory interface {
 	// ClaimSession adds a link, and returns false when there's one already.
 	ClaimSession(ctx context.Context, link Link) (int64, bool, error)
 	UpdateSession(ctx context.Context, link Link) error
+	// NoteSession remembers what a session is doing, and since when.
+	NoteSession(ctx context.Context, link Link) error
 	EndSession(ctx context.Context, id int64, now time.Time) error
 	// OpenHolds returns what waits for your go-ahead.
 	OpenHolds(ctx context.Context, now time.Time) ([]hold.Hold, error)
@@ -95,6 +97,11 @@ func (d Desk) All(ctx context.Context) ([]Session, error) {
 		holding := slices.ContainsFunc(holds, func(h hold.Hold) bool { return h.Ref.Same(link.Ref) && h.Kind == hold.KindFor(link.Role) })
 		s := join(link, running, holding, d.Now())
 		if s.Alive() {
+			if s.Doing != link.Doing {
+				if err := d.Memory.NoteSession(ctx, s.Link); err != nil {
+					return nil, err
+				}
+			}
 			out = append(out, s)
 			continue
 		}
@@ -157,7 +164,8 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 	if err := d.Memory.UpdateSession(ctx, link); err != nil {
 		return Session{}, err
 	}
-	return Session{Link: link, Doing: Starting}, nil
+	link.Doing, link.Since = board.Starting, link.Started
+	return Session{Link: link}, nil
 }
 
 // prompt is what you would type. It contains nothing from the pull request apart from its checked address.

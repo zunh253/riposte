@@ -10,6 +10,9 @@ INSERT INTO sessions (owner, repo, number, role, claude, tab, started, touched) 
 -- name: UpdateSession :exec
 UPDATE sessions SET claude = ?, tab = ?, touched = ? WHERE id = ?;
 
+-- name: NoteSession :exec
+UPDATE sessions SET doing = ?, since = ? WHERE id = ?;
+
 -- name: EndSession :exec
 UPDATE sessions SET ended = ? WHERE id = ? AND ended = 0;
 

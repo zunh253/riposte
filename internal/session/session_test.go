@@ -54,6 +54,10 @@ func (m *memory) UpdateSession(_ context.Context, link session.Link) error {
 	return nil
 }
 
+func (m *memory) NoteSession(ctx context.Context, link session.Link) error {
+	return m.UpdateSession(ctx, link)
+}
+
 func (m *memory) EndSession(_ context.Context, id int64, _ time.Time) error {
 	m.links = slices.DeleteFunc(m.links, func(l session.Link) bool { return l.ID == id })
 	return nil
@@ -118,26 +122,26 @@ func TestWhatASessionIsDoing(t *testing.T) {
 		started, touched time.Time
 		running          []session.Live
 		holds            []hold.Hold
-		want             session.Doing
+		want             board.Doing
 		asks             string
 	}{
-		"just opened":             {id, ago(5 * time.Second), time.Time{}, nil, nil, session.Starting, ""},
-		"up, nothing done yet":    {id, ago(5 * time.Second), time.Time{}, live(session.Idle), nil, session.Starting, ""},
-		"never came up":           {id, ago(2 * time.Minute), time.Time{}, nil, nil, session.Ended, ""},
-		"did nothing":             {id, ago(2 * time.Minute), time.Time{}, live(session.Idle), nil, session.Halted, ""},
-		"known by its start only": {id[:8], ago(time.Minute), time.Time{}, live(session.Busy), nil, session.Working, ""},
-		"working":                 {id, ago(time.Hour), ago(time.Minute), live(session.Busy), nil, session.Working, ""},
-		"watching":                {id, ago(time.Hour), ago(30 * time.Second), live(session.Idle), nil, session.Watching, ""},
-		"stopped halfway":         {id, ago(time.Hour), ago(2 * time.Minute), live(session.Idle), nil, session.Halted, ""},
-		"permission":              {id, ago(time.Hour), ago(time.Minute), waiting("permission prompt"), nil, session.Asking, "Claude asks for permission"},
-		"question":                {id, ago(time.Hour), ago(time.Minute), waiting("input needed"), nil, session.Asking, "Claude has a question"},
-		"something new":           {id, ago(time.Hour), ago(time.Minute), waiting("a nap"), nil, session.Asking, "Claude is waiting for you"},
-		"ready":                   {id, ago(time.Hour), ago(time.Second), live(session.Idle), ready, session.Holding, ""},
-		"somebody else's hold":    {id, ago(time.Hour), ago(time.Second), live(session.Idle), []hold.Hold{{Ref: ref, Kind: hold.Merge}}, session.Watching, ""},
-		"closed":                  {id, ago(time.Hour), ago(time.Second), nil, nil, session.Ended, ""},
-		"closed while ready":      {id, ago(time.Hour), ago(time.Second), nil, ready, session.Ended, ""},
-		"ended in the background": {id, ago(time.Hour), ago(time.Second), live(session.Over), nil, session.Ended, ""},
-		"another conversation":    {id, ago(time.Hour), ago(time.Second), []session.Live{{ID: "another", Status: session.Busy}}, nil, session.Ended, ""},
+		"just opened":             {id, ago(5 * time.Second), time.Time{}, nil, nil, board.Starting, ""},
+		"up, nothing done yet":    {id, ago(5 * time.Second), time.Time{}, live(session.Idle), nil, board.Starting, ""},
+		"never came up":           {id, ago(2 * time.Minute), time.Time{}, nil, nil, board.Ended, ""},
+		"did nothing":             {id, ago(2 * time.Minute), time.Time{}, live(session.Idle), nil, board.Halted, ""},
+		"known by its start only": {id[:8], ago(time.Minute), time.Time{}, live(session.Busy), nil, board.Working, ""},
+		"working":                 {id, ago(time.Hour), ago(time.Minute), live(session.Busy), nil, board.Working, ""},
+		"watching":                {id, ago(time.Hour), ago(30 * time.Second), live(session.Idle), nil, board.Watching, ""},
+		"stopped halfway":         {id, ago(time.Hour), ago(2 * time.Minute), live(session.Idle), nil, board.Halted, ""},
+		"permission":              {id, ago(time.Hour), ago(time.Minute), waiting("permission prompt"), nil, board.Asking, "Claude asks for permission"},
+		"question":                {id, ago(time.Hour), ago(time.Minute), waiting("input needed"), nil, board.Asking, "Claude has a question"},
+		"something new":           {id, ago(time.Hour), ago(time.Minute), waiting("a nap"), nil, board.Asking, "Claude is waiting for you"},
+		"ready":                   {id, ago(time.Hour), ago(time.Second), live(session.Idle), ready, board.Holding, ""},
+		"somebody else's hold":    {id, ago(time.Hour), ago(time.Second), live(session.Idle), []hold.Hold{{Ref: ref, Kind: hold.Merge}}, board.Watching, ""},
+		"closed":                  {id, ago(time.Hour), ago(time.Second), nil, nil, board.Ended, ""},
+		"closed while ready":      {id, ago(time.Hour), ago(time.Second), nil, ready, board.Ended, ""},
+		"ended in the background": {id, ago(time.Hour), ago(time.Second), live(session.Over), nil, board.Ended, ""},
+		"another conversation":    {id, ago(time.Hour), ago(time.Second), []session.Live{{ID: "another", Status: session.Busy}}, nil, board.Ended, ""},
 	} {
 		r := newRoom()
 		r.running, r.memory.holds = test.running, test.holds
@@ -147,15 +151,41 @@ func TestWhatASessionIsDoing(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 			continue
 		}
-		got, asks := session.Ended, ""
+		got, asks := board.Ended, ""
 		if len(all) == 1 {
 			got, asks = all[0].Doing, all[0].Asks()
 		}
 		if got != test.want || asks != test.asks {
 			t.Errorf("%s: got %s %q, want %s %q", name, got, asks, test.want, test.asks)
 		}
-		if tidy := len(r.memory.links) == 0; tidy != (test.want == session.Ended) {
+		if tidy := len(r.memory.links) == 0; tidy != (test.want == board.Ended) {
 			t.Errorf("%s: only ended sessions should be forgotten", name)
+		}
+	}
+}
+
+func TestRemembersSinceWhen(t *testing.T) {
+	t.Parallel()
+	r := newRoom()
+	r.memory.links = []session.Link{{ID: 1, Ref: ref, Role: pull.Reviewer, Claude: id, Started: noon.Add(-time.Hour), Touched: noon}}
+	since := func(at time.Duration, status session.Status) time.Time {
+		t.Helper()
+		r.desk.Now = func() time.Time { return noon.Add(at) }
+		r.memory.links[0].Touched = noon.Add(at)
+		r.running = []session.Live{{ID: id, Status: status}}
+		all, err := r.desk.All(t.Context())
+		if err != nil || len(all) != 1 {
+			t.Fatalf("got %v, %v", all, err)
+		}
+		return all[0].Since
+	}
+	for _, step := range []struct {
+		at     time.Duration
+		status session.Status
+		want   time.Duration
+	}{{0, session.Busy, 0}, {time.Minute, session.Busy, 0}, {2 * time.Minute, session.Idle, 2 * time.Minute}, {3 * time.Minute, session.Idle, 2 * time.Minute}} {
+		if got := since(step.at, step.status); !got.Equal(noon.Add(step.want)) {
+			t.Errorf("after %s: since %s", step.at, got)
 		}
 	}
 }
@@ -175,7 +205,7 @@ func TestStart(t *testing.T) {
 	} {
 		r := newRoom()
 		got, err := r.desk.Start(t.Context(), test.pr, test.finish)
-		if err != nil || got.Doing != session.Starting || got.Tab != "block:1" {
+		if err != nil || got.Doing != board.Starting || got.Tab != "block:1" {
 			t.Errorf("%s: got %+v, %v", name, got, err)
 		}
 		want := []session.Wish{{Place: "web", Title: "#95 web-app", Folder: "/code/web-app", ID: id, Prompt: test.prompt}}

@@ -46,8 +46,23 @@ func (q *Queries) EndSessionsOf(ctx context.Context, arg EndSessionsOfParams) er
 	return err
 }
 
+const noteSession = `-- name: NoteSession :exec
+UPDATE sessions SET doing = ?, since = ? WHERE id = ?
+`
+
+type NoteSessionParams struct {
+	Doing string
+	Since int64
+	ID    int64
+}
+
+func (q *Queries) NoteSession(ctx context.Context, arg NoteSessionParams) error {
+	_, err := q.db.ExecContext(ctx, noteSession, arg.Doing, arg.Since, arg.ID)
+	return err
+}
+
 const openSession = `-- name: OpenSession :one
-SELECT id, owner, repo, number, role, claude, tab, started, touched, ended FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND role = ? AND ended = 0
+SELECT id, owner, repo, number, role, claude, tab, started, touched, ended, doing, since FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND role = ? AND ended = 0
 `
 
 type OpenSessionParams struct {
@@ -76,12 +91,14 @@ func (q *Queries) OpenSession(ctx context.Context, arg OpenSessionParams) (Sessi
 		&i.Started,
 		&i.Touched,
 		&i.Ended,
+		&i.Doing,
+		&i.Since,
 	)
 	return i, err
 }
 
 const openSessions = `-- name: OpenSessions :many
-SELECT id, owner, repo, number, role, claude, tab, started, touched, ended FROM sessions WHERE ended = 0 ORDER BY started, id
+SELECT id, owner, repo, number, role, claude, tab, started, touched, ended, doing, since FROM sessions WHERE ended = 0 ORDER BY started, id
 `
 
 func (q *Queries) OpenSessions(ctx context.Context) ([]Session, error) {
@@ -104,6 +121,8 @@ func (q *Queries) OpenSessions(ctx context.Context) ([]Session, error) {
 			&i.Started,
 			&i.Touched,
 			&i.Ended,
+			&i.Doing,
+			&i.Since,
 		); err != nil {
 			return nil, err
 		}

@@ -3,6 +3,7 @@ package pull
 
 import (
 	"errors"
+	"strings"
 	"time"
 )
 
@@ -125,6 +126,20 @@ func (p Person) String() string {
 	return p.Name + " (" + p.Login + ")"
 }
 
+// Short is the first name, or the login when there's no name.
+func (p Person) Short() string {
+	if first, _, _ := strings.Cut(p.Name, " "); first != "" {
+		return first
+	}
+	return p.Login
+}
+
+// Request says when somebody was asked for a review.
+type Request struct {
+	Of Person
+	At time.Time
+}
+
 // PR is everything Riposte knows about a pull request at one moment.
 type PR struct {
 	Ref   Ref
@@ -135,6 +150,7 @@ type PR struct {
 	// Me is the person whose login was used to read it.
 	Me     Person
 	Author Person
+	Opened time.Time
 
 	Head          string
 	HeadBranch    string
@@ -155,6 +171,8 @@ type PR struct {
 	MergedBy Person
 
 	Requested []Person
+	// Requests are the latest requests for a review, answered ones included.
+	Requests []Request
 	// Opinions are the latest approval or change request of each reviewer.
 	Opinions []Review
 	Reviews  []Review
@@ -205,6 +223,12 @@ type Check struct {
 	URL      string
 	Result   CheckResult
 	Required bool
+}
+
+// MergeabilityKnown reports whether GitHub has worked out if the branch can be merged. For anything that isn't open it
+// doesn't matter.
+func (p PR) MergeabilityKnown() bool {
+	return p.State != Open || (p.Mergeable != MergeableUnknown && p.Status != StatusUnknown)
 }
 
 // MyRole is your side of this pull request.

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/store/query"
@@ -79,6 +80,14 @@ func (s *Store) UpdateSession(ctx context.Context, link session.Link) error {
 	return nil
 }
 
+// NoteSession remembers what a session is doing, and since when.
+func (s *Store) NoteSession(ctx context.Context, link session.Link) error {
+	if err := s.queries.NoteSession(ctx, query.NoteSessionParams{Doing: string(link.Doing), Since: seconds(link.Since), ID: link.ID}); err != nil {
+		return fmt.Errorf("remember what the session of %s is doing: %w", link.Ref, err)
+	}
+	return nil
+}
+
 // EndSession ends one link.
 func (s *Store) EndSession(ctx context.Context, id int64, now time.Time) error {
 	if err := s.queries.EndSession(ctx, query.EndSessionParams{Ended: seconds(now), ID: id}); err != nil {
@@ -115,5 +124,6 @@ func toLink(row query.Session) session.Link {
 	return session.Link{
 		ID: row.ID, Ref: pull.Ref{Owner: row.Owner, Repo: row.Repo, Number: int(row.Number)}, Role: pull.Role(row.Role),
 		Claude: row.Claude, Tab: row.Tab, Started: moment(row.Started), Touched: moment(row.Touched),
+		Doing: board.Doing(row.Doing), Since: moment(row.Since),
 	}
 }

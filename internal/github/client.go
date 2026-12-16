@@ -32,6 +32,9 @@ const (
 // errBlocked is what a program that a firewall doesn't know yet runs into: the connection just hangs.
 var errBlocked = errors.New("can't connect to api.github.com. Are you online? If you use a firewall such as Little Snitch, allow riposte to connect there")
 
+// errSpent is rare, because Riposte itself uses less than a tenth of what GitHub allows.
+var errSpent = errors.New("your tools have used up what GitHub allows per hour. It starts again within the hour")
+
 // Client asks GitHub's GraphQL interface.
 type Client struct {
 	http  *http.Client
@@ -111,10 +114,14 @@ func read(status int, content []byte, answer any) error {
 		return fmt.Errorf("read GitHub's answer: %w", unreadable)
 	}
 	if len(envelope.Errors) > 0 {
-		if first := envelope.Errors[0]; first.Type != "NOT_FOUND" {
+		switch first := envelope.Errors[0]; first.Type {
+		case "NOT_FOUND":
+			return pull.ErrNotFound
+		case "RATE_LIMITED":
+			return errSpent
+		default:
 			return fmt.Errorf("GitHub answered: %s", clean.Line(first.Message))
 		}
-		return pull.ErrNotFound
 	}
 	if err := json.Unmarshal(envelope.Data, answer); err != nil {
 		return fmt.Errorf("read GitHub's answer: %w", err)

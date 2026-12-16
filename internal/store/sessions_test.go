@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/store"
@@ -55,6 +56,9 @@ func TestSessions(t *testing.T) {
 	if _, ours, err := s.ClaimSession(ctx, again); ours || err != nil {
 		t.Errorf("claimed a second session: %v, %v", ours, err)
 	}
+	link.Doing, link.Since = board.Working, noon.Add(time.Second)
+	must(s.NoteSession(ctx, link))
+	expect(link)
 	link.Touched = noon.Add(time.Minute)
 	must(s.LinkSession(ctx, session.Link{Ref: ref, Role: pull.Author, Claude: full, Started: link.Touched, Touched: link.Touched}))
 	link.Claude = full
