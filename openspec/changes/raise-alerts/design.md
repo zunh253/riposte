@@ -12,6 +12,8 @@ Rex turns status reports from any program into tab marks, notifications, a Dock 
 
 ## Decisions
 
+**Three reasons.** Checks, comments and pushes happen all day, and Claude or the next look at the list deals with them. They aren't worth an interruption, and every one of them would make the three that matter easier to miss.
+
 **Where the terminal can do it, let it.** In Rex, Riposte only reports its status. A click on the notification then opens the right tab, your Rex settings count, and nothing comes twice. Rex plans to send these reports to phones too, which would then work by itself.
 
 **Elsewhere, use the system's own tools** for notifications and sounds, with the terminal bell as a last resort.

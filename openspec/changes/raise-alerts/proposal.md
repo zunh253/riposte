@@ -2,12 +2,12 @@
 
 ## Why
 
-You shouldn't have to look at the dashboard to learn that something needs you. But a tool that calls for attention too often gets muted.
+You shouldn't have to look at the dashboard to learn that something needs you. But a tool that calls for attention too often gets muted, so there are three reasons for an alert and no more.
 
 ## What Changes
 
-- A mark on the tab, a notification and a sound when a pull request needs you.
-- Every pull request in your list counts, with or without a Claude session.
+- A mark on the tab, a notification and a sound when a new pull request appears, when a person is needed, and when one is merged.
+- Everything else is silent: failed checks, comments and pushes only change the list.
 - Each reason is announced once, and quiet hours are respected.
 
 ## Capabilities

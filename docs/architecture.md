@@ -184,7 +184,7 @@ A typo is an error that names the line and the closest valid setting. The dashbo
 
 ## Rex, in depth
 
-- **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per PR that needs you, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
+- **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per alert, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
 - **Going to a tab in another session** uses Rex's `session.select`, which needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
 - **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it.
 - **After a restart** of Rex, the dashboard comes back by itself through the [resume protocol](https://www.superlogical.com/rex/docs/build/program-resume).
