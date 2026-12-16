@@ -56,11 +56,15 @@ For the author, the system SHALL treat as news: comments and reviews by others, 
 - **THEN** that is news
 
 ### Requirement: News for a reviewer
-For a reviewer, the system SHALL treat as news: new commits, the author's comments and reviews, replies in the reviewer's own threads, the reviewer's threads being resolved by someone else, and a request for their review. Conversations between others SHALL NOT be news.
+For a reviewer, the system SHALL treat as news: new commits, the author's comments and reviews, replies in the reviewer's own threads, the reviewer's threads being resolved by someone else, the reviewer's approval being dismissed, and a request for their review. Conversations between others SHALL NOT be news.
 
 #### Scenario: Author resolves a thread
 - **WHEN** the author resolves a thread that you opened
 - **THEN** the news names the person and the file
+
+#### Scenario: Approval reset
+- **WHEN** your approval is dismissed
+- **THEN** the news says that your review no longer counts
 
 #### Scenario: Others talking
 - **WHEN** Mina comments in a thread that you didn't open, on a pull request by Jonas

@@ -18,6 +18,8 @@ Both skills exist and work. They need new commands, generic examples and a hold 
 
 **Switch only after a side-by-side run.** Both versions look at the same real pull requests, as author and as reviewer, and the answers are compared. The comparison stays on the computer, because it contains real names.
 
+**The end is the merge, for both skills.** An approval can be reset by a push, a rule or a person, and then the pull request needs the reviewer again. A skill that stopped at its approval would never notice. The reviewer's skill still doesn't merge: the branch and the moment belong to the author.
+
 ## Risks / Trade-offs
 
 - [A session started before the switch calls a script that's gone] → The installer lists such sessions and waits for your OK.
