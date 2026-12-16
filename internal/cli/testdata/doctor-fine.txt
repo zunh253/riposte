@@ -1,6 +1,7 @@
 ✅ GitHub         signed in as aiko
 ✅ GitHub CLI     gh 1.2
 ✅ Claude Code    claude 1.2
+✅ Skills         /attack and /defend are up to date
 💡 Terminal       Rex is installed, but this isn't it
                   Open Riposte in Rex to get sessions as tabs.
 ✅ Configuration  0 teams, 0 repositories

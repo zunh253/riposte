@@ -148,6 +148,7 @@ func (w World) show(ctx context.Context, memory Memory, pr pull.PR, role pull.Ro
 	if err := w.print(stateText(pr.Look(role, seen, all, now), w.Zone)); err != nil {
 		return err
 	}
+	w.remindOfSkills()
 	return memory.SaveSeen(ctx, pr.Ref, role, pull.SeenFrom(pr.Signals(role, now, true)), now)
 }
 

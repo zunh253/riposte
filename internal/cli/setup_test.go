@@ -12,6 +12,7 @@ import (
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/skills"
 )
 
 func (w *world) settings(t *testing.T) string {
@@ -117,6 +118,7 @@ func TestDoctor(t *testing.T) {
 		Viewer: func(context.Context) (pull.Person, error) { return aiko, nil },
 		Run:    func(_ context.Context, name string, _ ...string) ([]byte, error) { return []byte(name + " 1.2"), nil },
 		Config: func() (config.Config, error) { return config.Config{}, nil },
+		Skills: func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack", State: skills.Current}}, nil },
 	}
 	code, out := w.run(t, "doctor")
 	golden(t, "doctor-fine", out)

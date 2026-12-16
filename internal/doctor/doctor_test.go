@@ -14,6 +14,7 @@ import (
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/skills"
 )
 
 var api = pull.Repository{Owner: "acme", Name: "api"}
@@ -36,6 +37,7 @@ func healthy(t *testing.T) doctor.Parts {
 		Origin:  func(context.Context, string) (pull.Repository, error) { return api, nil },
 		Private: []string{folder, filepath.Join(folder, "missing")},
 		InRex:   true,
+		Skills:  func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack", State: skills.Edited}}, nil },
 	}
 }
 
@@ -54,6 +56,7 @@ func TestEverythingWorks(t *testing.T) {
 		{Part: "GitHub", Text: "signed in as aiko"},
 		{Part: "GitHub CLI", Text: "gh 1.2"},
 		{Part: "Claude Code", Text: "claude 1.2"},
+		{Part: "Skills", Text: "/attack and /defend are up to date"},
 		{Part: "Terminal", Text: "Rex, so sessions open as tabs"},
 		{Part: "Configuration", Text: "1 team, 1 repository"},
 		{Part: "Privacy", Text: "only you can read Riposte's files"},
@@ -77,9 +80,20 @@ func TestWhatCanBeWrong(t *testing.T) {
 		"offline": {func(_ *testing.T, p *doctor.Parts) {
 			p.Viewer = func(context.Context) (pull.Person, error) { return pull.Person{}, errors.New("can't connect") }
 		}, doctor.Problem, "can't connect", "without GitHub"},
-		"no gh":      {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh") }, doctor.Problem, "gh isn't installed", "cli.github.com"},
-		"old gh":     {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh event") }, doctor.Hint, "can't listen for events", "Update it"},
-		"no claude":  {func(_ *testing.T, p *doctor.Parts) { p.Run = without("claude") }, doctor.Problem, "claude isn't installed", "claude.com"},
+		"no gh":     {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh") }, doctor.Problem, "gh isn't installed", "cli.github.com"},
+		"old gh":    {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh event") }, doctor.Hint, "can't listen for events", "Update it"},
+		"no claude": {func(_ *testing.T, p *doctor.Parts) { p.Run = without("claude") }, doctor.Problem, "claude isn't installed", "claude.com"},
+		"no skills": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack"}, {Name: "defend"}}, nil }
+		}, doctor.Problem, "/attack and /defend missing", "skills install"},
+		"old skills": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) {
+				return []skills.Skill{{Name: "defend", State: skills.Outdated, Stale: true}}, nil
+			}
+		}, doctor.Hint, "/defend from another version", "skills install"},
+		"unreadable skills": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) { return nil, errors.New("no access") }
+		}, doctor.Problem, "no access", "skills install"},
 		"not in Rex": {func(_ *testing.T, p *doctor.Parts) { p.InRex = false }, doctor.Hint, "this isn't it", "Open Riposte in Rex"},
 		"no Rex":     {func(_ *testing.T, p *doctor.Parts) { p.InRex, p.Run = false, without("rex") }, doctor.Hint, "in the background", "With Rex"},
 		"no configuration": {func(_ *testing.T, p *doctor.Parts) {

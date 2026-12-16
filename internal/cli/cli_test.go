@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
@@ -18,6 +19,7 @@ import (
 	"github.com/zunh253/riposte/internal/git"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/setup"
+	"github.com/zunh253/riposte/internal/skills"
 	"github.com/zunh253/riposte/internal/store"
 )
 
@@ -85,6 +87,9 @@ func newWorld(t *testing.T) *world {
 		Events: w, Checkout: w,
 		In:    strings.NewReader(""),
 		Place: config.Place{Home: home, Env: func(string) string { return "" }},
+		Skills: skills.Skills{
+			Content: fstest.MapFS{}, Folder: filepath.Join(home, "skills"), Backups: filepath.Join(home, "old"), Version: "v1.2.3",
+		},
 		Local: setup.Sources{
 			Folders: func(context.Context) []git.Folder {
 				return []git.Folder{{Path: filepath.Join(home, "code", "web-app"), Repository: pull.Repository{Owner: "acme", Name: "web-app"}}}

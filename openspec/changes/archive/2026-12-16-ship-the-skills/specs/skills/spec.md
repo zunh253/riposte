@@ -44,7 +44,7 @@ After the merge, both skills SHALL report who merged it and when, the number of 
 - **THEN** nothing is written and the command says so
 
 ### Requirement: Respecting edits
-When an installed skill differs from what Riposte wrote, the system SHALL show the difference and ask before replacing it, and SHALL keep a copy of the old one.
+When an installed skill differs from what Riposte wrote, the system SHALL show the difference and ask before replacing it, and SHALL keep a copy of the old one where Claude Code doesn't pick it up.
 
 #### Scenario: Edited by hand
 - **WHEN** you changed `/defend` and run `skills install`
@@ -55,18 +55,22 @@ When an installed skill differs from what Riposte wrote, the system SHALL show t
 - **THEN** it changes nothing and fails with an explanation
 
 ### Requirement: Noticing a mismatch
-When a skill calls a command and its version doesn't match the program, the system SHALL still answer, and SHALL name the command that updates the skills.
+When the installed skills come from another version and their text has changed since, the commands that a skill calls SHALL still answer, and SHALL name the command that updates the skills.
 
 #### Scenario: Old skill, new program
 - **WHEN** a session with an older skill calls `state`
 - **THEN** the answer is complete and ends with the hint
 
-### Requirement: Safe switching
-Before it replaces a version of the skills that works without Riposte, the system SHALL list the sessions that still use it and ask.
+#### Scenario: New program, same skills
+- **WHEN** the program is newer but its skills are the same
+- **THEN** there's no hint
 
-#### Scenario: Session still waiting
-- **WHEN** a session is waiting through the old script
-- **THEN** the installer names its pull request and asks before going on
+### Requirement: Replacing other skills of the same name
+A skill with the same name that didn't come from Riposte SHALL be treated like an edited one. The system SHALL leave every other file in a skill's folder alone.
+
+#### Scenario: A session is still using an older skill
+- **WHEN** a session waits through a script in the folder of the skill that gets replaced
+- **THEN** the script is still there and the session goes on
 
 ### Requirement: Part of the setup
 `setup` SHALL offer to install the skills, and `doctor` SHALL check that the installed skills match the program.

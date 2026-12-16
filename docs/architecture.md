@@ -32,6 +32,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/follow` | Waiting for news on one PR | Flow |
 | `internal/setup` | Proposes a configuration from what it finds | Flow |
 | `internal/doctor` | Checks that all the parts work together | Flow |
+| `internal/skills` | Installs the two skills and notices outdated ones | Edge |
 | `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
@@ -42,6 +43,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/alert` | Notifications and sounds | Edge |
 | `internal/git` | The repository and branch you're in, and your clones | Edge |
 | `internal/program` | Starts other programs, without a shell. Nothing else may. | Edge |
+| `internal/disk` | Writes files in one step | Edge |
 | `internal/clean` | Makes other people's text safe to show | Edge |
 | `internal/tui` | Screens | Face |
 | `internal/cli` | Commands | Face |
@@ -106,7 +108,7 @@ A session is linked to its PR by the skill's own commands: `riposte state` and `
 
 `watch` listens to GitHub events with `gh event listen` and also takes a full look every five minutes, because events don't cover top-level comments and resolved threads. It waits until a burst of comments has settled: one minute for an author, two and a half for a reviewer. If events aren't available, it checks every 90 seconds instead.
 
-These rules and numbers come from the Python script that the skills use today, where they've proven themselves.
+These rules and numbers come from the Python script that the skills used before Riposte, where they had proven themselves.
 
 ### Calling you in
 

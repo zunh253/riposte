@@ -14,6 +14,7 @@ import (
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/skills"
 )
 
 // Level says how bad a finding is.
@@ -44,11 +45,12 @@ type Parts struct {
 	// Private are files and folders that nobody else should be able to read. They don't have to exist.
 	Private []string
 	InRex   bool
+	Skills  func() ([]skills.Skill, error)
 }
 
 // Check runs all the checks at the same time and returns the results in a fixed order.
 func Check(ctx context.Context, parts Parts) []Finding {
-	checks := []func(context.Context) []Finding{parts.github, parts.gh, parts.claude, parts.terminal, parts.config, parts.private}
+	checks := []func(context.Context) []Finding{parts.github, parts.gh, parts.claude, parts.skills, parts.terminal, parts.config, parts.private}
 	results := make([][]Finding, len(checks))
 	var group sync.WaitGroup
 	for i, check := range checks {
@@ -94,6 +96,30 @@ func (p Parts) claude(ctx context.Context) []Finding {
 		return one(Problem, part, err.Error(), "It does the reviews and fixes: https://claude.com/claude-code")
 	}
 	return one(Good, part, version, "")
+}
+
+func (p Parts) skills(context.Context) []Finding {
+	const part, fix = "Skills", "Run `riposte skills install`."
+	all, err := p.Skills()
+	if err != nil {
+		return one(Problem, part, err.Error(), fix)
+	}
+	var missing, old []string
+	for _, skill := range all {
+		switch {
+		case skill.State == skills.Missing:
+			missing = append(missing, "/"+skill.Name)
+		case skill.Stale:
+			old = append(old, "/"+skill.Name)
+		}
+	}
+	switch {
+	case len(missing) > 0:
+		return one(Problem, part, strings.Join(missing, " and ")+" missing", fix)
+	case len(old) > 0:
+		return one(Hint, part, strings.Join(old, " and ")+" from another version", fix)
+	}
+	return one(Good, part, "/attack and /defend are up to date", "")
 }
 
 func (p Parts) terminal(ctx context.Context) []Finding {

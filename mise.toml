@@ -39,8 +39,8 @@ description = "Build the program into bin/"
 run = "go build -trimpath -o bin/riposte ./cmd/riposte"
 
 [tasks.install]
-description = "Install the program for your user"
-run = "go install -trimpath ./cmd/riposte"
+description = "Install the program into ~/.local/bin"
+run = "go build -trimpath -o ~/.local/bin/riposte ./cmd/riposte"
 
 [tasks.test]
 description = "Run the tests with the race detector"

@@ -20,7 +20,9 @@ import (
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/setup"
+	"github.com/zunh253/riposte/internal/skills"
 	"github.com/zunh253/riposte/internal/store"
+	content "github.com/zunh253/riposte/skills"
 )
 
 func main() {
@@ -38,6 +40,9 @@ func main() {
 // world connects the commands to the real GitHub, database and programs.
 func world(place config.Place) cli.World {
 	checkout := git.Checkout{Run: program.Run}
+	claudeSkills := skills.Skills{
+		Content: content.Content, Folder: place.ClaudeSkills(), Backups: filepath.Join(place.Data(), "old-skills"), Version: buildVersion(),
+	}
 	return cli.World{
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
 		Version: buildVersion(),
@@ -55,6 +60,7 @@ func world(place config.Place) cli.World {
 			Folders:  func(ctx context.Context) []git.Folder { return checkout.Folders(ctx, ".", place.Home) },
 			Sessions: rex.Rex{Run: program.Run}.Sessions,
 		},
+		Skills: claudeSkills,
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()
@@ -68,6 +74,7 @@ func world(place config.Place) cli.World {
 			Origin:  checkout.Origin,
 			Private: []string{place.Path(), place.Data()},
 			InRex:   os.Getenv("REX_BLOCK") != "",
+			Skills:  claudeSkills.Status,
 		},
 	}
 }
