@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/zunh253/riposte/internal/board"
@@ -67,8 +68,10 @@ type Desk struct {
 	Tabs, Background Host
 	InRex            bool
 	Config           config.Config
-	Now              func() time.Time
-	NewID            func() string
+	// Skill returns the text of an installed skill, or nothing if it isn't installed.
+	Skill func(name string) (string, error)
+	Now   func() time.Time
+	NewID func() string
 }
 
 var (
@@ -136,6 +139,10 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 		return Session{}, fmt.Errorf("%s isn't open any more", pr.Ref)
 	}
 
+	if err := d.fits(Skill(pr.MyRole()), finish); err != nil {
+		return Session{}, err
+	}
+
 	// Looking first ends the link of a session that died, which would be in the way.
 	if _, err := d.All(ctx); err != nil {
 		return Session{}, err
@@ -166,6 +173,22 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 	}
 	link.Doing, link.Since = board.Starting, link.Started
 	return Session{Link: link}, nil
+}
+
+// fits says why the installed skill can't do what you chose. A skill that doesn't know about holding would ignore the
+// word and merge by itself.
+func (d Desk) fits(skill string, finish board.Finish) error {
+	const fix = "run `riposte skills install`"
+	text, err := d.Skill(skill)
+	switch {
+	case err != nil:
+		return err
+	case text == "":
+		return fmt.Errorf("/%s isn't installed for Claude Code: %s", skill, fix)
+	case finish != board.Auto && !strings.Contains(text, "riposte hold"):
+		return fmt.Errorf("the installed /%s can't wait for your go-ahead: %s", skill, fix)
+	}
+	return nil
 }
 
 // prompt is what you would type. It contains nothing from the pull request apart from its checked address.
