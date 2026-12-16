@@ -134,7 +134,7 @@ func self() []string {
 	if err != nil {
 		return nil // then it doesn't come back by itself
 	}
-	return []string{path}
+	return []string{program.Lasting(path)}
 }
 
 func buildVersion() string {

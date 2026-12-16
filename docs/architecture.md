@@ -337,12 +337,14 @@ Benchmarks cover the first two. They run in CI and fail on a clear regression.
 | `dev` | Runs the dashboard on made-up data |
 | `pictures` | Draws the screens for the tests and the docs again |
 | `audit` | Known vulnerabilities, secrets, workflow security |
+| `release`, `release-try` | Releases what's on `main`, or builds the same without releasing it |
 | `generate` | Go code for the SQL queries |
 | `outdated`, `update` | Shows or installs updates for modules and tools |
 
 - **Updates:** Renovate opens one grouped pull request a week, for releases at least three days old. Security fixes come at once.
 - **CI** runs `check` on every push and `audit` every morning too. Actions are pinned to commits and get read-only tokens.
-- **Releases** are built by GoReleaser for macOS and Linux, with checksums, a signature and a list of contents (SBOM).
+- **Releases:** `mise run release 0.4.0` checks that `main` is ready and pushes a signed tag. GoReleaser then builds for macOS and Linux on Intel and ARM, with checksums and a list of contents (SBOM) for each archive. GitHub signs the result and keeps it from being changed (["immutable releases"](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)). Unlike the usual signatures, that needs no key to look after and tells nobody about a private repository. A build contains nothing of the machine it was made on, so the same tag always gives the same files.
+- **Updates on your computer:** mise and Homebrew keep each version in a folder of its own and delete the old one. Whatever remembers where Riposte is, such as the shortcut in Rex, therefore gets a path that always leads to the newest version.
 
 ## Prove first
 

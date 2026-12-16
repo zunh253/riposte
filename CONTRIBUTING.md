@@ -25,13 +25,14 @@ Without mise: install Go and the tools listed in [`mise.toml`](mise.toml), and r
 | `mise run audit` | Known vulnerabilities, secrets, unsafe workflows |
 | `mise run outdated` | Shows updates for modules and tools |
 | `mise run update` | Installs them and checks that everything still works |
+| `mise run release-try` | Builds what a release would contain into `dist/` |
 
 ## From idea to release
 
 1. **An issue** says what's missing and for whom.
 2. **An OpenSpec change** in `openspec/changes/` says exactly how it should behave. Start one with `/openspec-propose`. Small fixes that don't change behaviour don't need one.
 3. **A pull request** has the code and its tests. Big changes take several, and the last one archives the change.
-4. **A milestone** is a release.
+4. **A milestone** is a release. `mise run release 0.4.0` makes one from `main`, with the titles of the pull requests as its notes.
 
 ## Rules that matter
 

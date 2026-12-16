@@ -1,0 +1,55 @@
+name: Release
+
+# Every step is in mise.toml or .goreleaser.yaml. Start one with `mise run release`.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [.goreleaser.yaml, .github/workflows/release.yml, go.mod, mise.toml, mise.lock]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  try:
+    name: Try
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+      - run: mise run release-try
+      - run: dist/riposte_linux_amd64_v1/riposte --version
+
+  release:
+    name: Release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # creates the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only what's on main gets released
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      # Without a cache, so that nothing from another run can get into a release.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache: false
+      - run: mise run release-publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

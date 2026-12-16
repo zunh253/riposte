@@ -1,6 +1,6 @@
 # Riposte
 
-A personal terminal dashboard for pull requests, in Go. It shows which ones need you and starts the `/attack` and `/defend` Claude Code skills. The specs are finished and the code is being written, milestone by milestone.
+A personal terminal dashboard for pull requests, in Go. It shows which ones need you and starts the `/attack` and `/defend` Claude Code skills. Everything in the specs is built.
 
 ## Where things are
 
@@ -27,6 +27,7 @@ Each fact has one home. Link to it instead of repeating it.
 - **Never write to GitHub** from Riposte's code. No mutations, no exceptions.
 - **Never put outside text into a command** or on the screen without cleaning it.
 - **Never write private names into this repository:** no employer, customer, colleague, private repository or issue key, not in code, tests, recorded data, commits or issues. Use `acme/web-app`, `acme/api`, `acme/design-kit`, the teams WEB, API and KIT, and the people Mina, Jonas and Aiko.
+- **Merge with** `gh pr merge --squash --author-email "$(git config user.email)"`. Without it, GitHub puts the account's main address into the commit, and that may be one from work.
 - Rules packages (`pull`, `board`, `week`) import only the standard library and each other, and take the time as an argument.
 - Comments explain why. No comments about what changed.
 - New dependencies need a reason. The list is in `docs/architecture.md`.

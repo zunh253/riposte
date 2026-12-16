@@ -84,6 +84,21 @@ run = [
   "zizmor --offline .github",
 ]
 
+[tasks.release-try]
+description = "Build everything that a release has into dist/, without releasing it"
+tools = { goreleaser = "2.20.6", syft = "1.57.2" }
+run = ["goreleaser check", "goreleaser release --clean --snapshot"]
+
+[tasks.release-publish]
+description = "What GitHub does with a new tag"
+hide = true
+tools = { goreleaser = "2.20.6", syft = "1.57.2" } # the same as above, so that a trial says something
+run = "goreleaser release --clean"
+
+[tasks.release]
+description = "Release what's on main: mise run release 0.4.0"
+run = "scripts/release.sh"
+
 [tasks.outdated]
 description = "Show available updates for modules and tools"
 run = [
