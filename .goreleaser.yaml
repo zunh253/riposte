@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# What a release consists of. `mise run release-try` builds one without publishing it.
+version: 2
+
+builds:
+  - main: ./cmd/riposte
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux]
+    goarch: [amd64, arm64]
+    # Nothing of the machine that builds it ends up inside, so anyone can build exactly the same files again.
+    # The version comes from the Git tag, which Go writes into the program by itself.
+    flags: [-trimpath]
+    ldflags: [-s -w]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - files:
+      - src: README.md
+        info: { mtime: "{{ .CommitDate }}", mode: 0o644, owner: root, group: root }
+    builds_info: { mtime: "{{ .CommitDate }}", mode: 0o755, owner: root, group: root }
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+changelog:
+  use: git
+  sort: asc
+  format: "{{ .Message }}"
+
+# GoReleaser uploads everything into a draft and publishes it at the end. From then on GitHub keeps anyone from changing
+# it, and signs that. See docs/security.md.
+release:
+  prerelease: auto
+  footer: |
+    ---
+    **Install** with `mise use -g github:zunh253/riposte@{{ .Version }}`, and **check** that a file is the original one with `gh release verify-asset {{ .Tag }} <file> -R zunh253/riposte`.

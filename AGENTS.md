@@ -1,6 +1,6 @@
 # Riposte
 
-A personal terminal dashboard for pull requests, in Go. It shows which ones need you and starts the `/attack` and `/defend` Claude Code skills. The specs are finished and the code is being written, milestone by milestone.
+A personal terminal dashboard for pull requests, in Go. It shows which ones need you and starts the `/attack` and `/defend` Claude Code skills. Everything in the specs is built.
 
 ## Where things are
 

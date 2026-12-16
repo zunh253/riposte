@@ -12,26 +12,36 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Nearly there.** Everything works: the dashboard, the alerts, the week and its report, the two skills and the setup. What's missing is a release to download. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Nearly there.** Everything works: the dashboard, the alerts, the week and its report, the two skills and the setup. Now it has to prove itself in daily use. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
 
 ## Try it
 
-You need [mise](https://mise.jdx.dev), and nothing else for a look around with made-up pull requests:
+For macOS and Linux, with [mise](https://mise.jdx.dev):
 
 ```sh
-git clone https://github.com/zunh253/riposte && cd riposte
-mise trust && mise install
-mise run dev
+mise use -g github:zunh253/riposte
+riposte --demo           # a look around with made-up pull requests, it needs nothing else
 ```
 
 For the real thing, you also need the [GitHub CLI](https://cli.github.com), signed in, and [Claude Code](https://claude.com/claude-code):
 
 ```sh
-mise run install         # puts riposte into ~/.local/bin
 riposte                  # proposes a configuration the first time, then opens the dashboard
 riposte skills install   # adds /attack and /defend to Claude Code
 riposte alert            # shows how an alert looks and sounds
 ```
+
+**Update** with `mise upgrade github:zunh253/riposte`. If that brings newer skills, `riposte doctor` says so.
+
+<details>
+<summary>Without mise, or from source</summary>
+
+- Take the archive for your system from the [releases](https://github.com/zunh253/riposte/releases) and put `riposte` into a folder of your `PATH`. On a Mac, download it with `gh release download -R zunh253/riposte`, because macOS blocks programs that a browser has downloaded and Apple hasn't checked.
+- `gh release verify-asset <tag> <file> -R zunh253/riposte` checks that a file is the original one.
+- From source: clone the repository, then `mise trust && mise install && mise run install` puts it into `~/.local/bin`.
+- As long as the repository is private, mise needs your GitHub login to see it: `mise settings set github.credential_command 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'`.
+
+</details>
 
 ## Why
 

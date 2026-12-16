@@ -28,7 +28,7 @@ You, your machine, `gh`, `claude`, `rex`, and GitHub's answers about *facts* (wh
 | **A leaked token** | A token in a log, a crash report or a process list | Riposte never stores, logs or passes on tokens. Started sessions get their environment from your shell. |
 | **Another user on the machine** | Reading the database | Folders are `0700`, files `0600` |
 | **A poisoned dependency** | A hijacked release | Few dependencies, checksums, three days of waiting, `govulncheck` every day, tools pinned with checksums |
-| **A poisoned build** | A changed GitHub Action | Actions pinned to commits, read-only tokens, `zizmor`, signed releases |
+| **A poisoned build** | A changed GitHub Action | Actions pinned to commits, read-only tokens, `zizmor`. Releases are built without a cache, only from `main`, signed by GitHub, and can't be changed afterwards. |
 
 ## What Riposte sends out
 
