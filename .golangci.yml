@@ -85,6 +85,20 @@ linters:
               desc: flows define the interface they need, main connects it
             - pkg: github.com/zunh253/riposte/internal/tui
               desc: screens use flows, not the other way round
+        programs-start-in-one-place:
+          files:
+            - "!**/internal/program/**"
+            - "!$test"
+          deny:
+            - pkg: os/exec
+              desc: start programs through internal/program, which never uses a shell
+        requests-leave-in-one-place:
+          files:
+            - "!**/internal/github/**"
+            - "!$test"
+          deny:
+            - pkg: net/http
+              desc: talk to GitHub through internal/github, which only lets reading requests out
     exhaustive:
       default-signifies-exhaustive: false
     forbidigo:
@@ -107,7 +121,11 @@ linters:
       - path: ^cmd/
         linters: [forbidigo, wrapcheck]
       - path: _test\.go$
-        linters: [gochecknoglobals, wrapcheck]
+        linters: [gochecknoglobals, gosec, wrapcheck]
+      # Inside a synctest bubble, time.Now is the fake clock.
+      - path: _test\.go$
+        linters: [forbidigo]
+        text: time.Now
 
 formatters:
   enable:

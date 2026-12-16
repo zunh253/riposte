@@ -1,0 +1,11 @@
+{"data": {
+  "viewer": {"login": "aiko", "name": "Aiko"},
+  "repository": {"pullRequest": {
+    "title": "WEB-311 Mark months", "createdAt": "2026-12-14T10:00:00Z", "author": {"__typename": "User", "login": "jonas", "name": "Jonas"},
+    "reviewThreads": {"nodes": []},
+    "timelineItems": {"pageInfo": {"hasNextPage": true, "endCursor": "page2"}, "nodes": [
+      {"__typename": "PullRequestCommit", "commit": {"abbreviatedOid": "a748f2b", "committedDate": "2026-12-14T09:00:00Z", "messageHeadline": "Round\tup", "parents": {"totalCount": 1}, "author": {"name": "Jonas", "user": {"__typename": "User", "login": "jonas", "name": "Jonas"}}}},
+      {"__typename": "ReviewRequestedEvent", "createdAt": "2026-12-14T10:01:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}, "requestedReviewer": {"__typename": "Team", "slug": "web"}},
+      {"__typename": "PullRequestReview", "databaseId": 11, "state": "DISMISSED", "body": "", "submittedAt": "2026-12-14T11:00:00Z", "author": {"__typename": "User", "login": "mina", "name": "Mina"}, "comments": {"nodes": [{"replyTo": null}, {"replyTo": {"databaseId": 1}}]}},
+      {"__typename": "PullRequestReview", "databaseId": 12, "state": "PENDING", "body": "", "submittedAt": null, "author": {"__typename": "User", "login": "aiko", "name": "Aiko"}, "comments": {"nodes": []}},
+      {"__typename": "SomethingNew"}]}}}}}

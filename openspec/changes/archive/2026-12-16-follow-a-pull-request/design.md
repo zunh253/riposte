@@ -2,7 +2,7 @@
 
 ## Context
 
-The rules and timings come from a script that has followed real pull requests. Packages, the two-step refresh and the database are described in [the tech spec](../../../docs/architecture.md).
+The rules and timings come from a script that has followed real pull requests. Packages, the two-step refresh and the database are described in [the tech spec](../../../../docs/architecture.md).
 
 ## Goals / Non-Goals
 

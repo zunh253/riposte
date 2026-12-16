@@ -1,0 +1,148 @@
+// Package cli holds the commands. People and the Claude Code skills use them.
+package cli
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"time"
+
+	"github.com/alecthomas/kong"
+
+	"github.com/zunh253/riposte/internal/follow"
+	"github.com/zunh253/riposte/internal/pull"
+)
+
+// How the program ends. The skills rely on these numbers.
+const (
+	ExitFine        = 0
+	ExitFailed      = 1
+	ExitUsage       = 2
+	ExitSignedOut   = 3
+	ExitInterrupted = 130
+)
+
+// GitHub is what the commands read from GitHub.
+type GitHub interface {
+	follow.Source
+	Timeline(ctx context.Context, ref pull.Ref) (pull.Timeline, error)
+	ForBranch(ctx context.Context, repository pull.Repository, branch string) (pull.Ref, error)
+}
+
+// Events is how the commands hear about changes.
+type Events interface {
+	follow.Events
+	Stop(ctx context.Context, ref pull.Ref) error
+}
+
+// Memory is what the commands remember between two runs.
+type Memory interface {
+	Seen(ctx context.Context, ref pull.Ref, role pull.Role) (pull.Seen, bool, error)
+	SaveSeen(ctx context.Context, ref pull.Ref, role pull.Role, seen pull.Seen, now time.Time) error
+	Forget(ctx context.Context, ref pull.Ref) error
+	Close() error
+}
+
+// Checkout is the Git folder that a command runs in.
+type Checkout interface {
+	Current(ctx context.Context) (pull.Repository, string, error)
+}
+
+// World is everything outside the program that commands need. What takes time or can fail is made on first use.
+type World struct {
+	Out, Err io.Writer
+	Version  string
+	Now      func() time.Time
+	Zone     *time.Location
+	GitHub   func() (GitHub, error)
+	Memory   func(ctx context.Context) (Memory, error)
+	Events   Events
+	Checkout Checkout
+}
+
+type commands struct {
+	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
+	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
+	History historyCommand `cmd:"" help:"Show who did what, and when."`
+	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
+
+	Version kong.VersionFlag `help:"Show the version."`
+}
+
+// Run executes one command and returns the number to exit with.
+func Run(ctx context.Context, args []string, world World) int {
+	var grammar commands
+	ended := false
+	parser, err := kong.New(&grammar,
+		kong.Name("riposte"),
+		kong.Description("Know which pull requests need you, and let Claude do the rounds."),
+		kong.Writers(world.Out, world.Err),
+		kong.Vars{"version": "riposte " + world.Version},
+		kong.ConfigureHelp(kong.HelpOptions{Compact: true}),
+		kong.BindTo(ctx, (*context.Context)(nil)),
+		kong.Bind(world),
+		// --help and --version want to end the program right here. Ending is up to main.
+		kong.Exit(func(int) { ended = true }),
+	)
+	if err != nil {
+		return world.fail(err, ExitFailed)
+	}
+	if len(args) == 0 {
+		args = []string{"--help"}
+	}
+	command, err := parser.Parse(args)
+	if ended {
+		return ExitFine
+	}
+	if err != nil {
+		return world.fail(fmt.Errorf("%w\nRun `riposte --help` to see the commands", err), ExitUsage)
+	}
+	err = command.Run()
+	switch {
+	case err == nil:
+		return ExitFine
+	case errors.Is(err, context.Canceled):
+		return ExitInterrupted
+	case errors.Is(err, pull.ErrSignedOut):
+		return world.fail(err, ExitSignedOut)
+	}
+	if _, ok := errors.AsType[*usageError](err); ok {
+		return world.fail(err, ExitUsage)
+	}
+	return world.fail(err, ExitFailed)
+}
+
+func (w World) fail(err error, code int) int {
+	_, _ = fmt.Fprintln(w.Err, err)
+	return code
+}
+
+// usageError says that the command was called the wrong way.
+type usageError struct{ error }
+
+func (e *usageError) Unwrap() error { return e.error }
+
+// target is the pull request that a command is about.
+type target struct {
+	PR string `arg:"" optional:"" name:"pr" help:"A GitHub link or owner/repo#123. Left out, it's the pull request of the current branch."`
+}
+
+func (t target) find(ctx context.Context, world World, github GitHub) (pull.Ref, error) {
+	if t.PR != "" {
+		ref, err := pull.ParseRef(t.PR)
+		if err != nil {
+			return pull.Ref{}, &usageError{err}
+		}
+		return ref, nil
+	}
+	repository, branch, err := world.Checkout.Current(ctx)
+	if err != nil {
+		return pull.Ref{}, err
+	}
+	return github.ForBranch(ctx, repository, branch)
+}
+
+type side struct {
+	Role pull.Role `required:"" enum:"author,reviewer" help:"Your side: author or reviewer."`
+}

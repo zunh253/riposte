@@ -1,0 +1,38 @@
+// Package git finds out which repository and branch you're in.
+package git
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/zunh253/riposte/internal/program"
+	"github.com/zunh253/riposte/internal/pull"
+)
+
+// Checkout is the folder that the program runs in.
+type Checkout struct {
+	Run program.Runner
+}
+
+// Current returns the repository behind origin and the branch that's checked out.
+func (c Checkout) Current(ctx context.Context) (pull.Repository, string, error) {
+	remote, err := c.Run(ctx, "git", "remote", "get-url", "origin")
+	if err != nil {
+		return pull.Repository{}, "", fmt.Errorf("find the pull request of this folder: %w", err)
+	}
+	repository, err := pull.ParseRemote(string(remote))
+	if err != nil {
+		return pull.Repository{}, "", err
+	}
+	branch, err := c.Run(ctx, "git", "branch", "--show-current")
+	if err != nil {
+		return pull.Repository{}, "", fmt.Errorf("find the current branch: %w", err)
+	}
+	name := strings.TrimSpace(string(branch))
+	if name == "" {
+		return pull.Repository{}, "", errors.New("no branch is checked out here: pass the pull request")
+	}
+	return repository, name, nil
+}

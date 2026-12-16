@@ -1,0 +1,32 @@
+{"data": {
+  "viewer": {"login": "aiko", "name": "Aiko"},
+  "repository": {
+    "defaultBranchRef": {"name": "main"}, "squashMergeAllowed": true, "mergeCommitAllowed": false, "rebaseMergeAllowed": true,
+    "pullRequest": {
+      "number": 95, "title": "WEB-311 Mark \u001b[2Jmonths\nheld at the floor", "state": "OPEN", "isDraft": true, "createdAt": "2026-12-14T10:00:00Z",
+      "author": {"__typename": "User", "login": "jonas", "name": "Jonas‮"},
+      "baseRefName": "main", "headRefName": "web-311;$(id)", "headRefOid": "3f9c2ab000000000000000000000000000000000",
+      "mergeable": "MERGEABLE", "mergeStateStatus": "SOMETHING_NEW", "reviewDecision": null, "mergedAt": null, "mergedBy": null,
+      "reviewRequests": {"nodes": [
+        {"requestedReviewer": {"__typename": "User", "login": "aiko", "name": "Aiko"}}, {"requestedReviewer": {"__typename": "Team", "slug": "web"}}, {"requestedReviewer": null}]},
+      "latestOpinionatedReviews": {"nodes": [
+        {"databaseId": 11, "state": "APPROVED", "submittedAt": "2026-12-14T11:00:00Z", "author": {"__typename": "Bot", "login": "helper"}, "commit": null},
+        {"databaseId": 12, "state": "CHANGES_REQUESTED", "submittedAt": "2026-12-14T11:05:00Z", "author": null, "commit": {"oid": "3f9c2ab000000000000000000000000000000000"}}]},
+      "reviews": {"nodes": [
+        {"databaseId": 13, "state": "PENDING", "body": "", "submittedAt": null, "url": "https://github.com/acme/web-app/pull/95#r13", "author": {"__typename": "User", "login": "aiko", "name": "Aiko"}}]},
+      "comments": {"nodes": [
+        {"databaseId": 14, "body": "First\r\n​second", "createdAt": "2026-12-14T11:10:00Z", "url": "javascript:alert(1)", "author": {"__typename": "User", "login": "mina", "name": ""}}]},
+      "reviewThreads": {"totalCount": 130, "nodes": [
+        {"id": "PRRT_1", "isResolved": true, "isOutdated": true, "path": "src/months.ts", "line": null, "originalLine": 12, "resolvedBy": {"login": "jonas", "name": "Jonas"},
+         "comments": {"nodes": [{"databaseId": 15, "body": "Round up?", "createdAt": "2026-12-14T11:00:00Z", "url": "https://github.com/acme/web-app/pull/95#r15", "author": {"__typename": "User", "login": "aiko", "name": "Aiko"}}]}},
+        {"id": "PRRT_2", "isResolved": false, "isOutdated": false, "path": "src/gone.ts", "line": 3, "originalLine": 3, "resolvedBy": null, "comments": {"nodes": []}}]},
+      "history": {"nodes": [
+        {"commit": {"committedDate": "2026-12-14T09:00:00Z", "parents": {"totalCount": 1}}}, {"commit": {"committedDate": "2026-12-14T12:00:00Z", "parents": {"totalCount": 2}}}]},
+      "commits": {"nodes": [{"commit": {"committedDate": "2026-12-14T12:00:00Z", "author": {"name": "Jonas at home", "user": null}, "statusCheckRollup": {"contexts": {"nodes": [
+        {"__typename": "CheckRun", "name": "Build", "status": "COMPLETED", "conclusion": "SUCCESS", "detailsUrl": "https://ci.acme.example/1", "isRequired": true},
+        {"__typename": "CheckRun", "name": "Tests", "status": "IN_PROGRESS", "conclusion": null, "detailsUrl": "https://ci.acme.example/2", "isRequired": true},
+        {"__typename": "CheckRun", "name": "Lint", "status": "COMPLETED", "conclusion": "TIMED_OUT", "detailsUrl": "https://ci.acme.example/3", "isRequired": false},
+        {"__typename": "StatusContext", "context": "deploy", "state": "EXPECTED", "targetUrl": null, "isRequired": false},
+        {"__typename": "StatusContext", "context": "coverage", "state": "SUCCESS", "targetUrl": "https://ci.acme.example/4", "isRequired": false},
+        {"__typename": "StatusContext", "context": "legacy", "state": "ERROR", "targetUrl": "https://ci.acme.example/5", "isRequired": false}]}}}}]}
+    }}}}

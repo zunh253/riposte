@@ -38,6 +38,8 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
 | `internal/alert` | Notifications and sounds | Edge |
+| `internal/git` | The repository and branch you're in | Edge |
+| `internal/program` | Starts other programs, without a shell. Nothing else may. | Edge |
 | `internal/clean` | Makes other people's text safe to show | Edge |
 | `internal/tui` | Screens | Face |
 | `internal/cli` | Commands | Face |
@@ -65,7 +67,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte ask <pr> --role … --option …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
 
-Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`.
+Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`, `130` interrupted.
 
 ## How it works
 
@@ -196,7 +198,7 @@ Other terminals use the same interface with a plain implementation: background s
 | # | Choice | Why | What we give up |
 |---|---|---|---|
 | 1 | **Go with Bubble Tea** | Everything arrives as a message: a key, a tap, an event. Clicks are built in. One binary. | Rust's stricter checks. Tests and linters cover for them. |
-| 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. A test proves that only queries leave the program. | Merging needs a live Claude session. |
+| 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. The last step before a request leaves lets only queries through, and a test proves it. | Merging needs a live Claude session. |
 | 3 | **No background service** | Nothing to install, update, or debug at 2 am | Alerts stop when the dashboard is closed |
 | 4 | **Call `gh`, `rex` and `claude`** instead of their APIs | They handle login, versions and protocols. Riposte never touches a token itself, apart from what `go-gh` reads from `gh`. | A process per call, a few milliseconds each |
 | 5 | **Skills inside the binary** | Skill and commands always match | Editing a skill means a new build. `--from <folder>` helps while developing. |
@@ -210,8 +212,8 @@ Each one has to earn its place. These are all the direct ones planned:
 | Module | For |
 |---|---|
 | `charm.land/bubbletea/v2`, `lipgloss/v2`, `bubbles/v2` | The dashboard |
-| `github.com/charmbracelet/x/ansi` | Measuring and cleaning terminal text |
-| `github.com/cli/go-gh/v2` | GitHub with your `gh` login |
+| `github.com/charmbracelet/x/ansi` | Measuring terminal text |
+| `github.com/cli/go-gh/v2` | Finds your `gh` login, also in the system's keychain |
 | `modernc.org/sqlite` | SQLite without a C compiler |
 | `github.com/alecthomas/kong` | Commands and flags |
 | `github.com/pelletier/go-toml/v2` | The config file, with precise errors |
@@ -266,6 +268,7 @@ Benchmarks cover the first two. They run in CI and fail on a clear regression.
 | `test`, `lint`, `fmt`, `spec` | One part of it |
 | `dev` | Runs the dashboard on made-up data |
 | `audit` | Known vulnerabilities, secrets, workflow security |
+| `generate` | Go code for the SQL queries |
 | `outdated`, `update` | Shows or installs updates for modules and tools |
 
 - **Updates:** Renovate opens one grouped pull request a week, for releases at least three days old. Security fixes come at once.
@@ -282,6 +285,7 @@ Facts this design leans on. The first group was tested on a Mac with Rex 1.0.1 a
 | Rex shows status records from any program, one per PR | ✅ Works |
 | Arguments with quotes, `$` and backticks reach a new tab unchanged | ✅ Works |
 | The two-step refresh costs 2 points plus 1 per change | ✅ Measured |
+| The rules give the same answers as the Python script | ✅ Same on 35 real PRs and on 840 made-up situations |
 | `gh event listen` works for this account | ✅ Works, but it's a preview. The fallback covers its absence. |
 | Taps on the phone arrive as clicks | ❓ Needs a phone |
 | Terminal links open on the phone itself | ❓ Needs a phone |

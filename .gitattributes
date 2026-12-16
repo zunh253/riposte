@@ -3,3 +3,4 @@ mise.lock linguist-generated
 .mise/** linguist-generated
 .agents/skills/openspec*/** linguist-vendored
 *.golden text eol=lf -diff
+internal/store/query/** linguist-generated

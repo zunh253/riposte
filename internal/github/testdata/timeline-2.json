@@ -1,0 +1,17 @@
+{"data": {
+  "viewer": {"login": "aiko", "name": "Aiko"},
+  "repository": {"pullRequest": {
+    "title": "WEB-311 Mark months", "createdAt": "2026-12-14T10:00:00Z", "author": {"__typename": "User", "login": "jonas", "name": "Jonas"},
+    "reviewThreads": {"nodes": [{"comments": {"nodes": [
+      {"createdAt": "2026-12-14T11:00:00Z", "author": {"__typename": "User", "login": "mina", "name": "Mina"}}, {"createdAt": "2026-12-14T11:20:00Z", "author": {"__typename": "User", "login": "jonas", "name": "Jonas"}}]}}]},
+    "timelineItems": {"pageInfo": {"hasNextPage": false, "endCursor": null}, "nodes": [
+      {"__typename": "PullRequestCommit", "commit": {"abbreviatedOid": "0c11d2e", "committedDate": "2026-12-14T11:30:00Z", "messageHeadline": "Merge main", "parents": {"totalCount": 2}, "author": {"name": "Jonas at home", "user": null}}},
+      {"__typename": "ReviewDismissedEvent", "createdAt": "2026-12-14T11:31:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}, "previousReviewState": "APPROVED", "review": {"databaseId": 11, "author": {"__typename": "User", "login": "mina", "name": "Mina"}}},
+      {"__typename": "ReviewDismissedEvent", "createdAt": "2026-12-14T11:32:00Z", "actor": null, "previousReviewState": "APPROVED", "review": null},
+      {"__typename": "IssueComment", "createdAt": "2026-12-14T11:40:00Z", "author": {"__typename": "Bot", "login": "coverage"}},
+      {"__typename": "HeadRefForcePushedEvent", "createdAt": "2026-12-14T11:41:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}},
+      {"__typename": "ConvertToDraftEvent", "createdAt": "2026-12-14T11:42:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}},
+      {"__typename": "ReadyForReviewEvent", "createdAt": "2026-12-14T11:43:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}},
+      {"__typename": "ClosedEvent", "createdAt": "2026-12-14T11:44:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}},
+      {"__typename": "ReopenedEvent", "createdAt": "2026-12-14T11:45:00Z", "actor": {"__typename": "User", "login": "jonas", "name": "Jonas"}},
+      {"__typename": "MergedEvent", "createdAt": "2026-12-14T11:46:00Z", "actor": null, "mergeRefName": "main"}]}}}}}
