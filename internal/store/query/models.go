@@ -4,6 +4,23 @@
 
 package query
 
+type Hold struct {
+	ID       int64
+	Owner    string
+	Repo     string
+	Number   int64
+	Kind     string
+	Head     string
+	Text     string
+	Started  int64
+	Renewed  int64
+	Decision string
+	Note     string
+	Decided  int64
+	Outcome  string
+	Ended    int64
+}
+
 type Seen struct {
 	Owner  string
 	Repo   string

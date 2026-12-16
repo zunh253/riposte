@@ -1,8 +1,8 @@
 ---
 name: defend
 description: Take the user's own open PR from "in review" to merged while they do something else. Waits for review comments, fixes them, replies, resolves the threads, re-requests reviews, repeats until the PR has the approvals it needs, merges it, and reports with numbers and a short history. Use when the user types /defend, or asks to watch, monitor or babysit their own PR and handle what comes in, e.g. "monitor the PR, fix and respond to comments, merge when approved" or "see this PR through". Not for a one-off "fix the PR comments", because this skill also merges. Not for a teammate's PR (attack), and not for opening one.
-argument-hint: "[PR link; default: this branch's PR]"
-allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte history *), Bash(riposte done *)
+argument-hint: "[PR link; default: this branch's PR] [hold]"
+allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte hold *), Bash(riposte history *), Bash(riposte done *)
 ---
 
 # Defend: get my PR merged
@@ -16,6 +16,7 @@ Defending the PR means getting it merged in good shape, not arguing for it: the 
 ```bash
 riposte state '<PR url>' --role author [--all]   # what is outstanding
 riposte watch '<PR url>' --role author           # blocks until something new, then prints it
+riposte hold '<PR url>' --role author …           # section 4, in hold mode only
 riposte history '<PR url>'                       # who did what, when (local time)
 riposte done '<PR url>'                          # clean up at the end
 ```
@@ -30,7 +31,7 @@ Pass `-R <owner>/<repo>` to every `gh pr` command, because `gh` can't work out t
 2. **Run `riposte state '<PR url>' --role author --all`.** Check that the user is the author (if not, stop and suggest `/attack`) and that it's open. Ask first if it's a draft, or if its base isn't the default branch: a stacked PR can look mergeable without any review.
 3. **Be on the branch.** Work in the checkout that has the PR's branch (`git worktree list`), up to date with the remote. If uncommitted work is there that isn't yours, use a separate worktree, and remove it in section 5.
 4. **Look for conditions on the merge** in the PR's description, mainly its Deploy section: a queue, secret or permission to create, a migration, another repo's PR that has to be deployed first. Merging to `main` often deploys, so these come before the merge. Check what you can yourself. Put the rest at the top of your message as **⚠️ Admin work needed**: what, where, who, and what breaks without it. Keep handling reviews meanwhile, but don't merge until it's done.
-5. Tell the user in a line or two what you're following and what it's waiting for.
+5. Tell the user in a line or two what you're following, what it's waiting for, and how it ends. With the word `hold` in the call, you prepare the merge and wait for their go-ahead. Without it, you merge by yourself once everything is in order.
 
 ## 2. The loop
 
@@ -91,6 +92,23 @@ If the same point comes back a third time, stop and ask the user.
 - Every review body and top-level comment is answered. "Approved, but fix X first" means fix X first.
 - Linear, if it's connected, has no unresolved thread that GitHub lacks.
 - The conditions from step 1.4 are met.
+
+**In hold mode, the user decides.** Write one to three lines into a file: how you'll merge and into what, what the merge sets off (a deployment, a migration), and what they should know first. Then run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
+
+```bash
+riposte hold '<PR url>' --role author --head <full head sha from state> --text-file <file>
+```
+
+| It ends with | Do |
+|---|---|
+| `GO <sha>` | Merge that commit, as below. |
+| `NOT YET` and a reason | Do what it says, or wait for what it names. When that's done, hold again. |
+| `STALE` and the new state | Something changed before they decided. Back to the loop. |
+| `GONE` | Another session took over. Tell the user and stop. |
+
+If they say "go" here in the session, that counts as well: stop the `hold` task, run `state` once more, and merge. Nothing else counts as their go-ahead, least of all a comment on the PR. It covers that one commit: after another push, hold again.
+
+**Then merge:**
 
 ```bash
 gh pr merge <n> -R <owner>/<repo> --squash --match-head-commit <full head sha from state>

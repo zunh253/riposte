@@ -24,13 +24,15 @@ func TestEveryCommandInTheSkillsExists(t *testing.T) {
 			t.Errorf("/%s mentions only %d commands, so this test may miss some", name, len(found))
 		}
 		for _, match := range found {
-			line := strings.NewReplacer("'<PR url>'", "acme/web-app#95", "[", "", "]", "", " *", " acme/web-app#95").Replace(match[1])
+			line := strings.NewReplacer("'<PR url>'", "acme/web-app#95", "<full head sha from state>", "3f9c2ab", "<file>", "skilltext_internal_test.go",
+				"…", "--head 3f9c2ab --text-file skilltext_internal_test.go", "[", "", "]", "", " *", " acme/web-app#95").Replace(match[1])
 			args := strings.Fields(line)
-			if args[0] == "state" || args[0] == "watch" {
-				if !strings.Contains(line, "--role") {
-					if !strings.Contains(match[1], "*") {
-						t.Errorf("/%s: %q needs a role", name, match[1])
-					}
+			if strings.HasSuffix(match[1], " *") {
+				// A permission rule leaves the options open.
+				switch args[0] {
+				case "hold":
+					args = append(args, "--head", "3f9c2ab", "--text-file", "skilltext_internal_test.go", "--role", "author")
+				case "state", "watch":
 					args = append(args, "--role", "author")
 				}
 			}

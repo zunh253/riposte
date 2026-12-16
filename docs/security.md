@@ -41,6 +41,7 @@ No analytics, no crash reports, no update checks.
 ## What stays risky
 
 - **Claude sessions can do what you can do.** Riposte starts them with your usual permission mode and never a looser one. Auto mode lets Claude merge without asking you, which is why hold is the default.
+- **Hold is an agreement with Claude, not a lock.** Claude has your GitHub login, so nothing but its instructions keeps it from merging early. No command gives the go-ahead, so Claude can't do that by accident either. If you need a lock, use GitHub's branch rules.
 - **Anyone with your unlocked phone** paired to Rex can give the go-ahead. Rex's pairing and your phone's lock protect that, not Riposte.
 - **The weekly report contains work data.** It's a file on your disk. Think before you paste it anywhere.
 

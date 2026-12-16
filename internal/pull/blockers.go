@@ -58,3 +58,12 @@ func join[T any](items []T, text func(T) string) string {
 	}
 	return strings.Join(parts, ", ")
 }
+
+// RequiredFailures names the failed checks without which nothing can be merged.
+func (p PR) RequiredFailures() []string {
+	var names []string
+	for _, check := range required(p.ChecksWith(Failed)) {
+		names = append(names, check.Name)
+	}
+	return names
+}

@@ -133,13 +133,13 @@ func threads(p *page, look pull.Look) {
 	}
 }
 
-func historyText(timeline pull.Timeline, zone *time.Location, now time.Time) string {
+func historyText(timeline pull.Timeline, lines []pull.Line, zone *time.Location, now time.Time) string {
 	p := &page{zone: zone}
 	p.line("%s", timeline.Title)
 	p.line("%s", timeline.Ref.URL())
 	p.line("You are %s. Times are local (%s).", timeline.Me.Login, now.In(zone).Format("MST"))
 	p.line("")
-	for _, line := range timeline.Lines() {
+	for _, line := range lines {
 		p.line("%s  %s %s", p.at(line.At), line.Who, line.Text)
 	}
 	return p.String()

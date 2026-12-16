@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/zunh253/riposte/internal/follow"
+	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
 )
 
@@ -88,11 +90,13 @@ type historyCommand struct {
 }
 
 // Run shows the history.
-func (c historyCommand) Run(ctx context.Context, world World) error {
-	github, err := world.GitHub()
+func (c historyCommand) Run(ctx context.Context, world World) (err error) {
+	github, memory, err := world.open(ctx)
 	if err != nil {
 		return err
 	}
+	defer func() { err = errors.Join(err, memory.Close()) }()
+
 	ref, err := c.find(ctx, world, github)
 	if err != nil {
 		return err
@@ -101,7 +105,13 @@ func (c historyCommand) Run(ctx context.Context, world World) error {
 	if err != nil {
 		return err
 	}
-	return world.print(historyText(timeline, world.Zone, world.Now()))
+	holds, err := memory.HoldsOf(ctx, ref)
+	if err != nil {
+		return err
+	}
+	lines := append(timeline.Lines(), hold.Lines(holds, timeline.Me)...)
+	slices.SortStableFunc(lines, func(a, b pull.Line) int { return a.At.Compare(b.At) })
+	return world.print(historyText(timeline, lines, world.Zone, world.Now()))
 }
 
 type doneCommand struct {

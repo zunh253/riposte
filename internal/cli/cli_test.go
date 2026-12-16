@@ -283,9 +283,6 @@ func TestProblemsBeforeTheFirstQuestion(t *testing.T) {
 		if code, _ := w.run(t, args...); code != cli.ExitSignedOut {
 			t.Errorf("%s without a login ended with %d", command, code)
 		}
-		if command == "history" {
-			continue // needs no memory
-		}
 		w = newWorld(t)
 		w.deps.Memory = func(context.Context) (cli.Memory, error) { return nil, errors.New("disk full") }
 		if code, out := w.run(t, args...); code != cli.ExitFailed || !strings.Contains(out, "disk full") {

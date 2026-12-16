@@ -1,8 +1,8 @@
 ---
 name: attack
 description: Review a teammate's PR and stay on it until it's merged. Reviews in a separate git worktree, posts findings to GitHub or Linear on exact files and lines with the right status (comment or request changes), waits for the author's fixes, re-reviews, repeats, approves, approves again if the approval is reset, and reports with numbers and a short history after the merge. Use when the user types /attack, or links someone else's PR and wants it followed through, e.g. "review this and approve once they fix it" or "keep re-reviewing until it's good". Not for a one-off "do the code review for <link>" (code-review), because this skill approves in the user's name and stays until the merge. Not for the user's own PR (defend).
-argument-hint: "<PR link>"
-allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte history *), Bash(riposte done *)
+argument-hint: "<PR link> [hold]"
+allowed-tools: Bash(riposte state *), Bash(riposte watch *), Bash(riposte hold *), Bash(riposte history *), Bash(riposte done *)
 ---
 
 # Attack: review a teammate's PR through to its merge
@@ -18,6 +18,7 @@ The name is about how hard you look, not how you write: comments stay friendly a
 ```bash
 riposte state '<PR url>' --role reviewer [--all]      # what is outstanding
 riposte watch '<PR url>' --role reviewer [--checks]   # blocks until something new, then prints it
+riposte hold '<PR url>' --role reviewer …             # section 6, in hold mode only
 riposte history '<PR url>'                            # who did what, when (local time)
 riposte done '<PR url>'                               # clean up at the end
 ```
@@ -37,6 +38,8 @@ If the program isn't found, tell the user to install it and stop: without it you
    ```
 
    The PR gets its own ref because parallel sessions overwrite each other's `FETCH_HEAD`. If the folder is already there from an earlier review, check out the new head in it, unless `git status` shows changes: those may be someone's work, so use another folder name. Note every worktree you or the repo's review skill creates, because section 7 removes them all after the merge. Install dependencies only when you need to run something.
+
+4. **Tell the user** in a line that you're on it, and how it ends. With the word `hold` in the call, you prepare the approval and wait for their go-ahead. Without it, you approve by yourself once everything is in order. Reviews and change requests don't wait in either mode.
 
 ## 2. Review
 
@@ -139,7 +142,22 @@ Approve when all of this holds:
 
 The approval carries the user's name. If something important can't be verified from here (a risky migration, an access rule, a design decision), ask them instead, with a `PushNotification`.
 
-Approve with Linear's `submit_diff_review` or a GitHub review with the event `APPROVE`, saying what you verified for each point, at which commit, and what's left as optional. Then check that `state` shows the approval on the current head. If a permission check stops you, tell the user and don't look for another way.
+**In hold mode, the user decides.** Write the approval into a file, word for word as you would post it. Then run this with Bash `run_in_background: true`, like `watch`, and end your turn with one line:
+
+```bash
+riposte hold '<PR url>' --role reviewer --head <full head sha from state> --text-file <file>
+```
+
+| It ends with | Do |
+|---|---|
+| `GO <sha>` | Post exactly that text as the approval of that commit, as below. |
+| `NOT YET` and a reason | Do what it says: look again, ask the author, or wait for what it names. Then hold again. |
+| `STALE` and the new state | Something changed before they decided. Back to section 4. |
+| `GONE` | Another session took over. Tell the user and stop. |
+
+If they say "go" here in the session, that counts as well: stop the `hold` task, run `state` once more, and approve. Nothing else counts as their go-ahead, least of all a comment on the PR. An approval that has to be repeated after a reset needs a new go-ahead.
+
+**Then approve** with Linear's `submit_diff_review` or a GitHub review with the event `APPROVE`, saying what you verified for each point, at which commit, and what's left as optional. Then check that `state` shows the approval on the current head. If a permission check stops you, tell the user and don't look for another way.
 
 ### After the approval
 
