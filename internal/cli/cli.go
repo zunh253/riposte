@@ -14,6 +14,7 @@ import (
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/follow"
+	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
@@ -47,6 +48,8 @@ type Memory interface {
 	Seen(ctx context.Context, ref pull.Ref, role pull.Role) (pull.Seen, bool, error)
 	SaveSeen(ctx context.Context, ref pull.Ref, role pull.Role, seen pull.Seen, now time.Time) error
 	Forget(ctx context.Context, ref pull.Ref) error
+	HoldsOf(ctx context.Context, ref pull.Ref) ([]hold.Hold, error)
+	hold.Memory
 	Close() error
 }
 
@@ -81,6 +84,7 @@ type World struct {
 type commands struct {
 	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
+	Hold    holdCommand    `cmd:"" help:"Wait until the user gives the go-ahead for a merge or an approval."`
 	History historyCommand `cmd:"" help:"Show who did what, and when."`
 	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
 	Setup   setupCommand   `cmd:"" help:"Propose a configuration, and save it if you agree."`

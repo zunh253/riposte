@@ -67,7 +67,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte state <pr> --role …` | Skills | What's outstanding, and marks it as seen |
 | `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
 | `riposte history <pr>` | Skills | Who did what, when |
-| `riposte hold <pr> --role … --head …` | Skills | Waits for your go-ahead |
+| `riposte hold <pr> --role … --head … --text-file …` | Skills | Waits for your go-ahead |
 | `riposte ask <pr> --role … --option …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
 
@@ -133,6 +133,8 @@ sequenceDiagram
 
 If the PR changed, `hold` answers `STALE` and Claude looks again. If you sent it back, it answers `NOT YET` with your note. The commit is checked twice: by `hold`, and by GitHub during the merge itself.
 
+While it waits for you, `hold` also watches for news like `watch` does, and ends when there's some: you'd be deciding about something else by then.
+
 A hold belongs to a running process that renews it every 30 seconds. If the session dies, the hold disappears and the dashboard offers to start again.
 
 ### Several processes, one database
@@ -146,7 +148,7 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 | `snapshot` | The last known state of each PR | Until it closes |
 | `seen` | What each role has already been told | Until `done` |
 | `session` | Which Claude session belongs to which PR | 1 year |
-| `hold` | Open and decided holds | 1 year |
+| `holds` | Open and decided holds | 1 year |
 | `event` | Facts for the history and the week: who, what, when | 1 year |
 | `question` | What Claude asked, and what you answered | 1 year |
 | `alerted` | What you've been told about | Until it's no longer true |
