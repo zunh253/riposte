@@ -67,3 +67,10 @@ Before it replaces a version of the skills that works without Riposte, the syste
 #### Scenario: Session still waiting
 - **WHEN** a session is waiting through the old script
 - **THEN** the installer names its pull request and asks before going on
+
+### Requirement: Part of the setup
+`setup` SHALL offer to install the skills, and `doctor` SHALL check that the installed skills match the program.
+
+#### Scenario: Outdated skills
+- **WHEN** the installed skills don't match the program
+- **THEN** `doctor` names the command that updates them

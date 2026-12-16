@@ -14,7 +14,10 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/zunh253/riposte/internal/cli"
+	"github.com/zunh253/riposte/internal/config"
+	"github.com/zunh253/riposte/internal/git"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/store"
 )
 
@@ -35,6 +38,7 @@ type world struct {
 	pr       pull.PR
 	err      error
 	branch   string
+	recent   []pull.Summary
 	stopErr  error
 	stopped  []pull.Ref
 	out, bad bytes.Buffer
@@ -59,6 +63,8 @@ func (w *world) Current(context.Context) (pull.Repository, string, error) {
 	return pull.Repository{Owner: "acme", Name: "web-app"}, "web-311", nil
 }
 
+func (w *world) Recent(context.Context, time.Time) ([]pull.Summary, error) { return w.recent, w.err }
+
 func (w *world) Listen(context.Context, pull.Ref, time.Duration) error { return nil }
 
 func (w *world) Stop(_ context.Context, r pull.Ref) error {
@@ -68,7 +74,8 @@ func (w *world) Stop(_ context.Context, r pull.Ref) error {
 
 func newWorld(t *testing.T) *world {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "riposte.db")
+	home := t.TempDir()
+	path := filepath.Join(home, "riposte.db")
 	w := &world{pr: example()}
 	w.deps = cli.World{
 		Out: &w.out, Err: &w.bad, Version: "v1.2.3",
@@ -76,6 +83,14 @@ func newWorld(t *testing.T) *world {
 		GitHub: func() (cli.GitHub, error) { return w, nil },
 		Memory: func(ctx context.Context) (cli.Memory, error) { return store.Open(ctx, path) },
 		Events: w, Checkout: w,
+		In:    strings.NewReader(""),
+		Place: config.Place{Home: home, Env: func(string) string { return "" }},
+		Local: setup.Sources{
+			Folders: func(context.Context) []git.Folder {
+				return []git.Folder{{Path: filepath.Join(home, "code", "web-app"), Repository: pull.Repository{Owner: "acme", Name: "web-app"}}}
+			},
+			Sessions: func(context.Context) ([]string, error) { return nil, errors.New("no Rex") },
+		},
 	}
 	return w
 }

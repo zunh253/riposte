@@ -15,6 +15,9 @@ import (
 // Runner starts a program, waits for it and returns what it printed. Tests replace it.
 type Runner func(ctx context.Context, name string, args ...string) ([]byte, error)
 
+// ErrNotInstalled says that there is no such program.
+var ErrNotInstalled = errors.New("isn't installed, or not in your PATH")
+
 // Error says that a program ran and failed.
 type Error struct {
 	Name    string
@@ -45,7 +48,7 @@ func Run(ctx context.Context, name string, args ...string) ([]byte, error) {
 	case ctx.Err() != nil:
 		return nil, fmt.Errorf("run %s: %w", name, context.Cause(ctx))
 	case errors.Is(err, exec.ErrNotFound):
-		return nil, fmt.Errorf("%s isn't installed, or not in your PATH", name)
+		return nil, fmt.Errorf("%s %w", name, ErrNotInstalled)
 	case errors.As(err, &exit):
 		return nil, &Error{Name: name, Code: exit.ExitCode(), Message: shorten(clean.Line(problems.String()))}
 	}

@@ -1,0 +1,54 @@
+# Riposte's settings. Everything apart from owners is optional.
+
+# Whose repositories to look at.
+owners = ["acme", "aiko"]
+
+[me]
+work_days = ["mon", "tue", "wed", "thu", "fri"]
+work_hours = "09:00-17:00"
+respond_within = "8h"   # in working hours. Later it's overdue.
+days_off = []           # such as "2026-12-24"
+
+# Teams go by the issue key in the title, and by repository when there's none.
+# finish = "hold" asks you before a merge or an approval, "auto" doesn't.
+[[team]]
+key = "WEB"
+repos = ["acme/web-app", "acme/web-tools"]
+finish = "hold"
+
+[[team]]
+key = "API"
+repos = ["acme/api"]
+finish = "hold"
+
+# Where Claude works on each repository.
+[[repo]]
+name = "acme/web-app"
+folder = "~/code/web-app"
+rex_session = "Web-App"
+
+[[repo]]
+name = "acme/api"
+folder = "~/code/backend \"new\""
+rex_session = "backend \"new\""
+
+[[repo]]
+name = "aiko/dotfiles"
+folder = "/srv/dotfiles"
+
+# No folder found for these. Fill it in and remove the # to start sessions there.
+# [[repo]]
+# name = "acme/docs"
+# folder = "~/"
+# [[repo]]
+# name = "acme/web-tools"
+# folder = "~/"
+
+[alerts]
+notify = true
+sound = true
+# quiet = "18:00-08:30"
+
+[look]
+emoji = true
+motion = true

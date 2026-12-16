@@ -282,3 +282,38 @@ func TestOnlyQueriesLeave(t *testing.T) {
 type transport func(*http.Request) (*http.Response, error)
 
 func (t transport) RoundTrip(request *http.Request) (*http.Response, error) { return t(request) }
+
+func TestRecent(t *testing.T) {
+	t.Parallel()
+	entry := func(owner, name, permission, archived, title string) string {
+		return `{"number":7,"title":"` + title + `","repository":{"name":"` + name + `","owner":{"login":"` + owner + `"},"viewerPermission":"` + permission + `","isArchived":` + archived + `}}`
+	}
+	github := &answers{t: t, bodies: []string{`{"data":{"mine":{"nodes":[` +
+		entry("acme", "web-app", "ADMIN", "false", `WEB-1\u001b[2J: Go`) + "," + entry("somebody", "library", "READ", "false", "A fix") + `]},"others":{"nodes":[` +
+		entry("acme", "api", "WRITE", "false", "API-1") + "," + entry("acme", "old", "ADMIN", "true", "Old") + `]}}}`}}
+	got, err := github.client().Recent(t.Context(), time.Date(2026, 9, 15, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []pull.Summary{{Ref: pull.Ref{Owner: "acme", Repo: "web-app", Number: 7}, Title: "WEB-1: Go"}, {Ref: pull.Ref{Owner: "acme", Repo: "api", Number: 7}, Title: "API-1"}}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Error(diff)
+	}
+	if asked := github.requests[0]["others"]; asked != "is:pr reviewed-by:@me -author:@me created:>=2026-09-15 sort:updated-desc" {
+		t.Errorf("asked %s", asked)
+	}
+	if _, err := (&answers{t: t, status: 401, bodies: []string{"{}"}}).client().Recent(t.Context(), time.Time{}); !errors.Is(err, pull.ErrSignedOut) {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestViewer(t *testing.T) {
+	t.Parallel()
+	got, err := (&answers{t: t, bodies: []string{`{"data":{"viewer":{"login":"aiko","name":"Aiko"}}}`}}).client().Viewer(t.Context())
+	if err != nil || got != (pull.Person{Login: "aiko", Name: "Aiko"}) {
+		t.Errorf("got %v, %v", got, err)
+	}
+	if _, err := (&answers{t: t, status: 401, bodies: []string{"{}"}}).client().Viewer(t.Context()); !errors.Is(err, pull.ErrSignedOut) {
+		t.Errorf("got %v", err)
+	}
+}

@@ -16,15 +16,20 @@ type Checkout struct {
 	Run program.Runner
 }
 
+// Origin returns the repository that a folder was cloned from.
+func (c Checkout) Origin(ctx context.Context, folder string) (pull.Repository, error) {
+	remote, err := c.Run(ctx, "git", "-C", folder, "remote", "get-url", "origin")
+	if err != nil {
+		return pull.Repository{}, err
+	}
+	return pull.ParseRemote(string(remote))
+}
+
 // Current returns the repository behind origin and the branch that's checked out.
 func (c Checkout) Current(ctx context.Context) (pull.Repository, string, error) {
-	remote, err := c.Run(ctx, "git", "remote", "get-url", "origin")
+	repository, err := c.Origin(ctx, ".")
 	if err != nil {
 		return pull.Repository{}, "", fmt.Errorf("find the pull request of this folder: %w", err)
-	}
-	repository, err := pull.ParseRemote(string(remote))
-	if err != nil {
-		return pull.Repository{}, "", err
 	}
 	branch, err := c.Run(ctx, "git", "branch", "--show-current")
 	if err != nil {

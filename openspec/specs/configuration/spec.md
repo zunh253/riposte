@@ -1,10 +1,10 @@
-# Spec Delta
+# configuration Specification
 
 ## Purpose
 
 Hold everything that differs between people in one file: teams, repositories, working hours and preferences.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Teams
 The system SHALL assign a pull request to the team whose issue key starts its title. Without a known key, it SHALL use the team that lists the repository. A pull request that matches neither SHALL be shown without a team.
@@ -27,13 +27,6 @@ When the file has an unknown setting or an invalid value, the system SHALL refus
 #### Scenario: Typo
 - **WHEN** the file contains `respond_witin`
 - **THEN** the message names the line and suggests `respond_within`
-
-### Requirement: Changes while running
-The dashboard SHALL apply changes to the file without a restart. If the new file is invalid, it SHALL keep the previous settings and show the mistake.
-
-#### Scenario: Broken edit
-- **WHEN** the file is saved with a mistake while the dashboard is open
-- **THEN** the dashboard keeps working with the old settings and shows the line with the mistake
 
 ### Requirement: Sensible without settings
 Every setting except whose repositories to look at SHALL have a default.
