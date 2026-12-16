@@ -1,0 +1,10 @@
+Needs you (2)
+api#121, API-9 Rate limit the export, by Mina: Mina asks for a review, 3 d, overdue.
+design-kit#166, KIT-205 Tooltips for touch screens, yours: Ready to merge, 1 h.
+
+Waiting (2)
+web-app#88, WEB-300 Faster first paint, yours: Waiting for a review from Mina, 1 d 2 h.
+web-app#95, WEB-311 Mark months held at the floor, by jonas: Waiting for jonas, 20 h.
+
+Done today (1)
+api#109, API-7 Cache the exchange rates: merged at 12:00, after 1 round and 2 d.

@@ -36,6 +36,8 @@ func pullRequestQuery() string {
       reviewThreads(last: 100) { totalCount nodes {
         id isResolved isOutdated path line originalLine resolvedBy { login name }
         comments(first: 50) { nodes { databaseId body createdAt url author ACTOR } } } }
+      requests: timelineItems(last: 30, itemTypes: [REVIEW_REQUESTED_EVENT]) { nodes { ... on ReviewRequestedEvent {
+        createdAt requestedReviewer { __typename ... on User { login name } ... on Team { slug } ... on Bot { login } } } } }
       history: commits(last: 100) { nodes { commit { committedDate parents { totalCount } } } }
       commits(last: 1) { nodes { commit { committedDate author { name user { __typename login name } }
         statusCheckRollup { contexts(first: 100) { nodes {
@@ -179,6 +181,10 @@ type pullRequest struct {
 	Requested   nodes[struct {
 		Reviewer *actor `json:"requestedReviewer"`
 	}] `json:"reviewRequests"`
+	Requests nodes[struct {
+		At time.Time `json:"createdAt"`
+		Of *actor    `json:"requestedReviewer"`
+	}] `json:"requests"`
 	Opinions nodes[review]  `json:"latestOpinionatedReviews"`
 	Reviews  nodes[review]  `json:"reviews"`
 	Comments nodes[comment] `json:"comments"`
@@ -221,17 +227,9 @@ type pullRequestAnswer struct {
 // PullRequest reads everything about one pull request. It waits a little if GitHub is still working out mergeability.
 func (c *Client) PullRequest(ctx context.Context, ref pull.Ref) (pull.PR, error) {
 	for try := 1; ; try++ {
-		var answer pullRequestAnswer
-		if err := c.queryPR(ctx, ref, pullRequestQuery(), nil, &answer); err != nil {
-			return pull.PR{}, err
-		}
-		if answer.Repository == nil || answer.Repository.PullRequest == nil {
-			return pull.PR{}, fmt.Errorf("read %s: %w", ref, pull.ErrNotFound)
-		}
-		pr := answer.clean(ref)
-		known := pr.Mergeable != pull.MergeableUnknown && pr.Status != pull.StatusUnknown
-		if pr.State != pull.Open || known || try == mergeableTries {
-			return pr, nil
+		pr, err := c.PullRequestNow(ctx, ref)
+		if err != nil || pr.MergeabilityKnown() || try == mergeableTries {
+			return pr, err
 		}
 		select {
 		case <-ctx.Done():
@@ -241,11 +239,23 @@ func (c *Client) PullRequest(ctx context.Context, ref pull.Ref) (pull.PR, error)
 	}
 }
 
+// PullRequestNow reads everything about one pull request and doesn't wait for anything.
+func (c *Client) PullRequestNow(ctx context.Context, ref pull.Ref) (pull.PR, error) {
+	var answer pullRequestAnswer
+	if err := c.queryPR(ctx, ref, pullRequestQuery(), nil, &answer); err != nil {
+		return pull.PR{}, err
+	}
+	if answer.Repository == nil || answer.Repository.PullRequest == nil {
+		return pull.PR{}, fmt.Errorf("read %s: %w", ref, pull.ErrNotFound)
+	}
+	return answer.clean(ref), nil
+}
+
 func (a pullRequestAnswer) clean(ref pull.Ref) pull.PR {
 	raw := a.Repository.PullRequest
 	pr := pull.PR{
 		Ref: ref, Title: clean.Line(raw.Title), State: state(raw.State), Draft: raw.Draft,
-		Me: a.Viewer.person(), Author: raw.Author.person(),
+		Me: a.Viewer.person(), Author: raw.Author.person(), Opened: raw.CreatedAt,
 		Head: clean.Line(raw.Head), HeadBranch: clean.Line(raw.HeadBranch), Base: clean.Line(raw.Base), PushedAt: raw.CreatedAt,
 		Mergeable: mergeable(raw.Mergeable), Status: mergeStatus(raw.MergeStatus), Decision: decision(raw.Decision),
 		MergedAt: value(raw.MergedAt),
@@ -269,6 +279,11 @@ func (a pullRequestAnswer) clean(ref pull.Ref) pull.PR {
 	for _, request := range raw.Requested.Nodes {
 		if request.Reviewer != nil {
 			pr.Requested = append(pr.Requested, request.Reviewer.person())
+		}
+	}
+	for _, request := range raw.Requests.Nodes {
+		if request.Of != nil {
+			pr.Requests = append(pr.Requests, pull.Request{Of: request.Of.person(), At: request.At})
 		}
 	}
 	for _, t := range raw.Threads.Nodes {

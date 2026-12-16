@@ -6,14 +6,14 @@
 
 ## 2. Rules
 
-- [ ] 2.1 Decide what needs you, with a case for every reason
-- [ ] 2.2 Write the sentence and the age for every reason
-- [ ] 2.3 Order, filter by team, find overdue ones and what was finished today
+- [x] 2.1 Decide what needs you, with a case for every reason
+- [x] 2.2 Write the sentence and the age for every reason
+- [x] 2.3 Order, filter by team, find overdue ones and what was finished today
 
 ## 3. Data
 
-- [ ] 3.1 Refresh in two steps, with the budget and slowing down
-- [ ] 3.2 Keep the last known state and open with it
+- [x] 3.1 Refresh in two steps, with the budget and slowing down
+- [x] 3.2 Keep the last known state and open with it
 
 ## 4. Screens
 
@@ -29,5 +29,5 @@
 
 ## 5. Command
 
-- [ ] 5.1 `list`, as sentences and as JSON
+- [x] 5.1 `list`, as sentences and as JSON
 - [ ] 5.2 The Rex shortcut that lists what needs you in its command palette, offered by `setup`

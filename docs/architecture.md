@@ -29,6 +29,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/pull` | A PR, what blocks it, what's news, its rounds and progress | Rules |
 | `internal/board` | What needs you, the order, the one sentence | Rules |
 | `internal/week` | Working hours, the numbers and their trends | Rules |
+| `internal/gather` | Keeps the whole list fresh | Flow |
 | `internal/follow` | Waiting for news on one PR | Flow |
 | `internal/setup` | Proposes a configuration from what it finds | Flow |
 | `internal/doctor` | Checks that all the parts work together | Flow |
@@ -60,7 +61,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | Command | For | Does |
 |---|---|---|
 | `riposte` | You | Opens the dashboard |
-| `riposte list [--json]` | You, scripts | The same list as plain sentences |
+| `riposte list [--json] [--team WEB] [--known]` | You, scripts | The same list as plain sentences |
 | `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
 | `riposte sessions` | You | What Claude is doing on which PR |
 | `riposte go <pr>` / `stop <pr>` | You, scripts | Takes you to its session / ends it after a yes |
@@ -82,10 +83,14 @@ Output for the skills is plain text, because Claude reads it. Exit codes: `0` fi
 
 Asking GitHub for everything about every PR in one query costs 60 points (measured), and all your tools share 5,000 an hour. So it happens in two steps:
 
-1. **Overview:** one query for all PRs, without comments. 2 points.
-2. **Details:** only for PRs whose overview changed. About 1 point each.
+1. **Overview:** one query for all PRs, without comments. 3 points.
+2. **Details:** only for PRs whose overview changed. 1 point each.
 
-The overview runs every minute while the dashboard has focus and every five minutes when it doesn't, plus right away on `r`, on focus, and when a session finishes something. Details are refreshed every five minutes regardless, because not every change shows in the overview. Below 500 remaining points, refreshing slows down and the header says so.
+The overview runs every minute while the dashboard has focus and every five minutes when it doesn't, plus right away on `r`, on focus, and when a session finishes something. Resolved threads and conflicts don't show in the overview, so each refresh also reads up to four PRs again that were last read five minutes ago or more. That limits a regular hour to 420 points, however long the list is. Below 500 remaining points, refreshing slows down and the header says so.
+
+GitHub works out late whether a branch can be merged. The list doesn't wait for that: it keeps the last answer for the same commit and asks again with the next refresh.
+
+The last list is stored without any text that people wrote, so the dashboard and `riposte list --known` have something to show at once.
 
 ### Knowing what Claude is doing
 
@@ -152,7 +157,7 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 
 | Table | Holds | Kept |
 |---|---|---|
-| `snapshot` | The last known state of each PR | Until it closes |
+| `snapshots`, `refreshed` | The last known state of each PR, and when the list was last complete | Until it leaves the list |
 | `seen` | What each role has already been told | Until `done` |
 | `sessions` | Which Claude session belongs to which PR | 1 year |
 | `holds` | Open and decided holds | 1 year |

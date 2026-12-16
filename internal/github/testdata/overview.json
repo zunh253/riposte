@@ -1,0 +1,39 @@
+{
+  "data": {
+    "rateLimit": {"remaining": 4321, "resetAt": "2026-12-14T13:00:00Z"},
+    "mine": {"nodes": [
+      {
+        "number": 166, "updatedAt": "2026-12-14T11:58:00Z", "state": "OPEN", "isDraft": false, "headRefOid": "3f9c2ab", "reviewDecision": "APPROVED",
+        "repository": {"name": "design-kit", "owner": {"login": "acme"}},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]}
+      }
+    ]},
+    "asked": {"nodes": [
+      {
+        "number": 95, "updatedAt": "2026-12-14T11:00:00Z", "state": "OPEN", "isDraft": false, "headRefOid": "7777777", "reviewDecision": null,
+        "repository": {"name": "web-app", "owner": {"login": "acme"}},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": null}}]}
+      }
+    ]},
+    "reviewed": {"nodes": [
+      {
+        "number": 95, "updatedAt": "2026-12-14T11:00:00Z", "state": "OPEN", "isDraft": false, "headRefOid": "7777777", "reviewDecision": null,
+        "repository": {"name": "web-app", "owner": {"login": "acme"}},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": null}}]}
+      },
+      {
+        "number": 1, "updatedAt": "2026-12-14T11:00:00Z", "state": "OPEN", "isDraft": false, "headRefOid": "1", "reviewDecision": null,
+        "repository": {"name": "../evil", "owner": {"login": "acme"}},
+        "commits": {"nodes": []}
+      }
+    ]},
+    "myMerged": {"nodes": []},
+    "theirMerged": {"nodes": [
+      {
+        "number": 109, "updatedAt": "2026-12-14T09:20:00Z", "state": "MERGED", "isDraft": false, "headRefOid": "2", "reviewDecision": "APPROVED",
+        "repository": {"name": "api", "owner": {"login": "acme"}},
+        "commits": {"nodes": []}
+      }
+    ]}
+  }
+}

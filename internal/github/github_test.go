@@ -71,11 +71,11 @@ func TestPullRequest(t *testing.T) {
 	const head = "3f9c2ab000000000000000000000000000000000"
 	aiko, jonas := pull.Person{Login: "aiko", Name: "Aiko"}, pull.Person{Login: "jonas", Name: "Jonas"}
 	want := pull.PR{
-		Ref: ref, Title: "WEB-311 Mark months held at the floor", State: pull.Open, Draft: true, Me: aiko, Author: jonas,
+		Ref: ref, Title: "WEB-311 Mark months held at the floor", State: pull.Open, Draft: true, Me: aiko, Author: jonas, Opened: at("10:00"),
 		Head: head, HeadBranch: "web-311;$(id)", Base: "main", DefaultBranch: "main",
 		PushedAt: at("12:00"), Pusher: pull.Person{Login: "Jonas at home"}, Commits: []time.Time{at("09:00")},
 		Mergeable: pull.MergeableYes, Status: pull.StatusUnknown, Methods: []string{"squash", "rebase"},
-		Requested: []pull.Person{aiko, {Login: "web"}},
+		Requested: []pull.Person{aiko, {Login: "web"}}, Requests: []pull.Request{{Of: aiko, At: at("10:30")}},
 		Opinions: []pull.Review{
 			{ID: 11, Author: pull.Person{Login: "helper", Bot: true}, Verdict: pull.Approved, At: at("11:00")},
 			{ID: 12, Author: pull.Ghost(), Verdict: pull.ChangesRequested, At: at("11:05"), Commit: head},
@@ -210,7 +210,7 @@ func TestErrorsAreExplained(t *testing.T) {
 		"odd answer":        {&answers{bodies: []string{"<html>"}}, nil, "read GitHub's answer"},
 		"odd data":          {&answers{bodies: []string{`{"data": 7}`}}, nil, "read GitHub's answer"},
 		"no pull request":   {&answers{bodies: []string{`{"data":{"repository":{"pullRequest":null}}}`}}, pull.ErrNotFound, "not found"},
-		"limit used up":     {&answers{bodies: []string{`{"errors":[{"type":"RATE_LIMITED","message":"API rate limit exceeded"}]}`}}, nil, "API rate limit exceeded"},
+		"limit used up":     {&answers{bodies: []string{`{"errors":[{"type":"RATE_LIMITED","message":"API rate limit exceeded"}]}`}}, nil, "used up what GitHub allows per hour"},
 		"blocked":           {&answers{err: &net.OpError{Op: "dial", Net: "tcp", Err: errors.New("timed out")}}, errBlocked, "firewall"},
 		"broken connection": {&answers{err: errors.New("connection reset")}, nil, "ask GitHub: connection reset"},
 	} {

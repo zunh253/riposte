@@ -14,6 +14,7 @@ import (
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/follow"
+	"github.com/zunh253/riposte/internal/gather"
 	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/session"
@@ -33,6 +34,7 @@ const (
 // GitHub is what the commands read from GitHub.
 type GitHub interface {
 	follow.Source
+	gather.Source
 	Timeline(ctx context.Context, ref pull.Ref) (pull.Timeline, error)
 	ForBranch(ctx context.Context, repository pull.Repository, branch string) (pull.Ref, error)
 	Recent(ctx context.Context, since time.Time) ([]pull.Summary, error)
@@ -53,6 +55,7 @@ type Memory interface {
 	hold.Memory
 	session.Memory
 	session.Linker
+	gather.Memory
 	Questions
 	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
 	Close() error
@@ -93,6 +96,8 @@ type World struct {
 }
 
 type commands struct {
+	List listCommand `cmd:"" help:"Show which pull requests need you."`
+
 	State   stateCommand   `cmd:"" help:"Show what a pull request needs now, and remember it as seen."`
 	Watch   watchCommand   `cmd:"" help:"Wait until there's news, then show it."`
 	Hold    holdCommand    `cmd:"" help:"Wait until the user gives the go-ahead for a merge or an approval."`
@@ -154,6 +159,11 @@ func Run(ctx context.Context, args []string, world World) int {
 		return world.fail(err, ExitUsage)
 	}
 	return world.fail(err, ExitFailed)
+}
+
+// settings reads the configuration.
+func (w World) settings() (config.Config, error) {
+	return config.Load(w.Place.Path(), w.Place.Home, w.Zone)
 }
 
 func (w World) fail(err error, code int) int {

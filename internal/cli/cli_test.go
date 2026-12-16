@@ -7,6 +7,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -41,6 +42,7 @@ type world struct {
 	err      error
 	branch   string
 	recent   []pull.Summary
+	listed   []pull.PR
 	stopErr  error
 	stopped  []pull.Ref
 	out, bad bytes.Buffer
@@ -48,6 +50,23 @@ type world struct {
 }
 
 func (w *world) PullRequest(context.Context, pull.Ref) (pull.PR, error) { return w.pr, w.err }
+
+func (w *world) PullRequestNow(_ context.Context, r pull.Ref) (pull.PR, error) {
+	for _, pr := range w.listed {
+		if pr.Ref == r {
+			return pr, nil
+		}
+	}
+	return pull.PR{}, pull.ErrNotFound
+}
+
+func (w *world) Overview(context.Context, []string, time.Time) (pull.Overview, error) {
+	var out pull.Overview
+	for _, pr := range w.listed {
+		out.Glances = append(out.Glances, pull.Glance{Ref: pr.Ref, Mark: pr.Title, Requested: slices.Contains(pr.Requested, pr.Me)})
+	}
+	return out, w.err
+}
 
 func (w *world) Timeline(context.Context, pull.Ref) (pull.Timeline, error) {
 	return pull.Timeline{Ref: ref, Title: w.pr.Title, Me: aiko, Events: []pull.Event{

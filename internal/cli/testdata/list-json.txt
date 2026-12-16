@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-14T12:20:00Z",
+  "pull_requests": [
+    {
+      "pr": "acme/api#121",
+      "url": "https://github.com/acme/api/pull/121",
+      "title": "API-9 Rate limit the export",
+      "author": "mina",
+      "team": "API",
+      "group": "needs-you",
+      "reason": "review",
+      "sentence": "Mina asks for a review",
+      "since": "2026-12-11T09:00:00Z",
+      "age": "3 d",
+      "overdue": true,
+      "points": 0,
+      "resolved": 0,
+      "round": 0
+    },
+    {
+      "pr": "acme/design-kit#166",
+      "url": "https://github.com/acme/design-kit/pull/166",
+      "title": "KIT-205 Tooltips for touch screens",
+      "author": "aiko",
+      "group": "needs-you",
+      "reason": "merge",
+      "sentence": "Ready to merge",
+      "since": "2026-12-14T11:00:00Z",
+      "age": "1 h",
+      "overdue": false,
+      "points": 0,
+      "resolved": 0,
+      "round": 0
+    },
+    {
+      "pr": "acme/web-app#88",
+      "url": "https://github.com/acme/web-app/pull/88",
+      "title": "WEB-300 Faster first paint",
+      "author": "aiko",
+      "team": "WEB",
+      "group": "waiting",
+      "reason": "others",
+      "sentence": "Waiting for a review from Mina",
+      "since": "2026-12-13T10:00:00Z",
+      "age": "1 d 2 h",
+      "overdue": false,
+      "points": 0,
+      "resolved": 0,
+      "round": 0
+    },
+    {
+      "pr": "acme/web-app#95",
+      "url": "https://github.com/acme/web-app/pull/95",
+      "title": "WEB-311 Mark months held at the floor",
+      "author": "jonas",
+      "team": "WEB",
+      "group": "waiting",
+      "reason": "others",
+      "sentence": "Waiting for jonas",
+      "since": "2026-12-13T16:00:00Z",
+      "age": "20 h",
+      "overdue": false,
+      "points": 0,
+      "resolved": 0,
+      "round": 0
+    }
+  ],
+  "done_today": [
+    {
+      "pr": "acme/api#109",
+      "url": "https://github.com/acme/api/pull/109",
+      "title": "API-7 Cache the exchange rates",
+      "author": "aiko",
+      "team": "API",
+      "merged": "2026-12-14T10:00:00Z",
+      "rounds": 1
+    }
+  ]
+}

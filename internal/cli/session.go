@@ -37,10 +37,7 @@ type startCommand struct {
 
 // Run opens a Claude session, and leaves you where you are.
 func (c startCommand) Run(ctx context.Context, world World) (err error) {
-	settings, err := config.Load(world.Place.Path(), world.Place.Home, world.Zone)
-	if errors.Is(err, config.ErrMissing) {
-		return errors.New("there's no configuration yet: run `riposte setup`")
-	}
+	settings, err := world.settings()
 	if err != nil {
 		return err
 	}
@@ -122,19 +119,19 @@ func (sessionsCommand) Run(ctx context.Context, world World) (err error) {
 
 func doingText(s session.Session) (mark, text string) {
 	switch s.Doing {
-	case session.Starting:
+	case board.Starting:
 		return "🚀", "starting"
-	case session.Working:
+	case board.Working:
 		return "🔧", "Claude is working"
-	case session.Watching:
+	case board.Watching:
 		return "👀", "watching for news"
-	case session.Asking:
+	case board.Asking:
 		return "✋", s.Asks()
-	case session.Holding:
+	case board.Holding:
 		return "✋", "waits for your go-ahead"
-	case session.Halted:
+	case board.Halted:
 		return "✋", "Claude stopped"
-	case session.Ended:
+	case board.Ended:
 	}
 	return "💤", "over"
 }

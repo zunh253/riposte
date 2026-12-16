@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/pull"
 )
 
@@ -20,6 +21,9 @@ type Link struct {
 	Started time.Time
 	// Touched is when a Riposte command last ran in this session. The ones that wait renew it while they do.
 	Touched time.Time
+	// Doing is what it was last seen doing, and Since when that began.
+	Doing board.Doing
+	Since time.Time
 }
 
 // Live is a running session, as Claude Code describes it.
@@ -46,21 +50,6 @@ const (
 	Over    Status = "over"
 )
 
-// Doing is what a session is up to, as far as you're concerned.
-type Doing string
-
-// What a session can be doing. Asking means that Claude can't go on without an answer, Holding that it's ready and waits
-// for your go-ahead, and Halted that it ended its turn and nothing will wake it.
-const (
-	Starting Doing = "starting"
-	Working  Doing = "working"
-	Watching Doing = "watching"
-	Asking   Doing = "asking"
-	Holding  Doing = "holding"
-	Halted   Doing = "halted"
-	Ended    Doing = "ended"
-)
-
 const (
 	// maxSilence is how long after the last Riposte command an idle session still counts as watching. Claude needs a moment
 	// between the end of a wait and its next turn, and that isn't standing still.
@@ -76,16 +65,15 @@ type Session struct {
 	Link
 
 	// Live is nil when Claude Code doesn't know the session any more.
-	Live  *Live
-	Doing Doing
+	Live *Live
 }
 
 // Alive reports whether there's still a session to go to.
-func (s Session) Alive() bool { return s.Doing != Ended }
+func (s Session) Alive() bool { return s.Doing != board.Ended }
 
 // Asks puts into words what Claude needs. It's empty unless the session is asking.
 func (s Session) Asks() string {
-	if s.Doing != Asking {
+	if s.Doing != board.Asking {
 		return ""
 	}
 	switch s.Live.WaitingFor {
@@ -107,7 +95,8 @@ func Skill(role pull.Role) string {
 
 // join finds out what a linked session is doing.
 func join(link Link, running []Live, holding bool, now time.Time) Session {
-	s := Session{Link: link, Doing: Ended}
+	s := Session{Link: link}
+	s.Doing = board.Ended
 	for _, live := range running {
 		if link.Claude != "" && strings.HasPrefix(live.ID, link.Claude) {
 			s.Live = &live
@@ -118,21 +107,24 @@ func join(link Link, running []Live, holding bool, now time.Time) Session {
 	switch {
 	case s.Live == nil:
 		if fresh {
-			s.Doing = Starting
+			s.Doing = board.Starting
 		}
 	case s.Live.Status == Over:
 	case holding:
-		s.Doing = Holding
+		s.Doing = board.Holding
 	case s.Live.Status == Busy:
-		s.Doing = Working
+		s.Doing = board.Working
 	case s.Live.Status == Waiting:
-		s.Doing = Asking
+		s.Doing = board.Asking
 	case now.Sub(link.Touched) < maxSilence:
-		s.Doing = Watching
+		s.Doing = board.Watching
 	case fresh: // it's up, but hasn't begun to work on its first prompt
-		s.Doing = Starting
+		s.Doing = board.Starting
 	default:
-		s.Doing = Halted
+		s.Doing = board.Halted
+	}
+	if s.Doing != link.Doing {
+		s.Since = now
 	}
 	return s
 }

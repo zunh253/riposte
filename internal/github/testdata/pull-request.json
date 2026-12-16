@@ -20,6 +20,10 @@
         {"id": "PRRT_1", "isResolved": true, "isOutdated": true, "path": "src/months.ts", "line": null, "originalLine": 12, "resolvedBy": {"login": "jonas", "name": "Jonas"},
          "comments": {"nodes": [{"databaseId": 15, "body": "Round up?", "createdAt": "2026-12-14T11:00:00Z", "url": "https://github.com/acme/web-app/pull/95#r15", "author": {"__typename": "User", "login": "aiko", "name": "Aiko"}}]}},
         {"id": "PRRT_2", "isResolved": false, "isOutdated": false, "path": "src/gone.ts", "line": 3, "originalLine": 3, "resolvedBy": null, "comments": {"nodes": []}}]},
+      "requests": {"nodes": [
+        {"createdAt": "2026-12-14T10:30:00Z", "requestedReviewer": {"__typename": "User", "login": "aiko", "name": "Aiko"}},
+        {"createdAt": "2026-12-14T10:31:00Z", "requestedReviewer": null}
+      ]},
       "history": {"nodes": [
         {"commit": {"committedDate": "2026-12-14T09:00:00Z", "parents": {"totalCount": 1}}}, {"commit": {"committedDate": "2026-12-14T12:00:00Z", "parents": {"totalCount": 2}}}]},
       "commits": {"nodes": [{"commit": {"committedDate": "2026-12-14T12:00:00Z", "author": {"name": "Jonas at home", "user": null}, "statusCheckRollup": {"contexts": {"nodes": [

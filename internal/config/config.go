@@ -58,6 +58,11 @@ type Look struct {
 	Motion bool
 }
 
+// Rules are the parts that decide what needs you.
+func (c Config) Rules() board.Rules {
+	return board.Rules{Teams: c.Teams, Calendar: c.Calendar, RespondWithin: c.RespondWithin}
+}
+
 // Repo finds a repository's settings.
 func (c Config) Repo(name pull.Repository) (Repo, bool) {
 	for _, repo := range c.Repos {
