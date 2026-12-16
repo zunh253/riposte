@@ -21,6 +21,7 @@ import (
 // terminal opens sessions that only exist here.
 type terminal struct {
 	stuck  error // Claude Code doesn't answer
+	skill  string
 	opened []session.Wish
 	live   []session.Live
 	step   session.Step
@@ -40,7 +41,7 @@ func (t *terminal) Close(context.Context, session.Session) error { return t.err 
 // withTerminal gives the world a configuration and a terminal.
 func withTerminal(t *testing.T, settings string) (*world, *terminal) {
 	t.Helper()
-	w, term := newWorld(t), &terminal{}
+	w, term := newWorld(t), &terminal{skill: "Run `riposte hold`."}
 	path := w.deps.Place.Path()
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		t.Fatal(err)
@@ -58,6 +59,7 @@ func withTerminal(t *testing.T, settings string) (*world, *terminal) {
 				return term.live, term.stuck
 			},
 			NewID: func() string { return "5f0c" },
+			Skill: func(string) (string, error) { return term.skill, nil },
 		}
 	}
 	w.deps.Hand = func(_ context.Context, command []string) error {
@@ -129,6 +131,11 @@ func TestStartNothing(t *testing.T) {
 	if code, text := w.run(t, "start", "attack", link); code != cli.ExitUsage || !strings.Contains(text, "is your own pull request") {
 		t.Errorf("mine: got %d %s", code, text)
 	}
+	term.skill = "Merge it."
+	if code, text := w.run(t, "start", "defend", link); code != cli.ExitFailed || !strings.Contains(text, "`riposte skills install`") || len(term.opened) != 0 {
+		t.Errorf("can't hold: got %d %s", code, text)
+	}
+	term.skill = "Run `riposte hold`."
 	term.err = errors.New("Workspace not trusted")
 	if code, text := w.run(t, "start", "defend", link); code != cli.ExitFailed || !strings.Contains(text, "Workspace not trusted") {
 		t.Errorf("not trusted: got %d %s", code, text)

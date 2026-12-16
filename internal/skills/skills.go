@@ -92,16 +92,13 @@ func (s Skills) status(name string) (Skill, error) {
 	if err != nil {
 		return Skill{}, fmt.Errorf("read the skill %s in the program: %w", name, err)
 	}
-	skill := Skill{Name: name, Path: filepath.Join(s.Folder, name, fileName), ours: string(ours)}
-	installed, err := os.ReadFile(skill.Path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return skill, nil
-	}
-	if err != nil {
-		return Skill{}, fmt.Errorf("read the installed skill %s: %w", name, err)
+	skill := Skill{Name: name, Path: s.path(name), ours: string(ours)}
+	installed, err := s.Installed(name)
+	if err != nil || installed == "" {
+		return skill, err
 	}
 
-	text, version, written := unmark(string(installed))
+	text, version, written := unmark(installed)
 	skill.installed, skill.Version, skill.Stale = text, version, written != fingerprint(skill.ours)
 	switch {
 	case written == "":
@@ -115,6 +112,17 @@ func (s Skills) status(name string) (Skill, error) {
 	}
 	return skill, nil
 }
+
+// Installed returns the text of a skill that Claude Code finds, wherever it came from. It's empty if there's none.
+func (s Skills) Installed(name string) (string, error) {
+	text, err := os.ReadFile(s.path(name))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return "", fmt.Errorf("read the installed skill %s: %w", name, err)
+	}
+	return string(text), nil
+}
+
+func (s Skills) path(name string) string { return filepath.Join(s.Folder, name, fileName) }
 
 // Install writes a skill. What would be lost goes to a backup first, and its path is returned. Other files in the
 // skill's folder stay, because a running session may still need them.

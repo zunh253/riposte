@@ -3,7 +3,9 @@ package session_test
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -16,6 +18,7 @@ import (
 	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/session"
+	"github.com/zunh253/riposte/skills"
 )
 
 var (
@@ -102,6 +105,10 @@ func newRoom() *room {
 			Name: pull.Repository{Owner: "Acme", Name: "web-app"}, Folder: "/code/web-app", RexSession: "web",
 		}}},
 		Now: func() time.Time { return noon }, NewID: func() string { return id },
+		Skill: func(name string) (string, error) {
+			text, err := fs.ReadFile(skills.Content, name+"/SKILL.md")
+			return string(text), err
+		},
 	}
 	return r
 }
@@ -245,6 +252,41 @@ func TestStartNothing(t *testing.T) {
 	r.tabs.err = errors.New("Rex says no")
 	if _, err := r.desk.Start(t.Context(), pr(), board.Hold); !errors.Is(err, r.tabs.err) || len(r.memory.links) != 0 {
 		t.Errorf("a failed start should leave nothing behind, got %v and %v", err, r.memory.links)
+	}
+}
+
+func TestStartOnlyWithAFittingSkill(t *testing.T) {
+	t.Parallel()
+	const foreign = "Wait for reviews, then merge."
+	mine := pr()
+	mine.Author = aiko
+	for name, test := range map[string]struct {
+		pr     pull.PR
+		finish board.Finish
+		text   string
+		err    error
+		want   string // nothing means that it starts
+	}{
+		"missing":                      {mine, board.Hold, "", nil, "/defend isn't installed"},
+		"missing, with auto":           {pr(), board.Auto, "", nil, "/attack isn't installed"},
+		"can't hold":                   {mine, board.Hold, foreign, nil, "the installed /defend can't wait for your go-ahead: run `riposte skills install`"},
+		"can't hold, and nobody chose": {pr(), "", foreign, nil, "the installed /attack can't wait"},
+		"doesn't have to hold":         {mine, board.Auto, foreign, nil, ""},
+		"edited, but it holds":         {mine, board.Hold, foreign + " Run `riposte hold`.", nil, ""},
+		"unreadable":                   {mine, board.Hold, "", errors.New("no access"), "no access"},
+	} {
+		r := newRoom()
+		r.desk.Skill = func(string) (string, error) { return test.text, test.err }
+		_, err := r.desk.Start(t.Context(), test.pr, test.finish)
+		if test.want == "" {
+			if err != nil || len(r.tabs.opened) != 1 {
+				t.Errorf("%s: got %v and %d tabs", name, err, len(r.tabs.opened))
+			}
+			continue
+		}
+		if err == nil || !strings.Contains(err.Error(), test.want) || len(r.tabs.opened) != 0 || len(r.memory.links) != 0 {
+			t.Errorf("%s: got %v, %d tabs, %d links", name, err, len(r.tabs.opened), len(r.memory.links))
+		}
 	}
 }
 

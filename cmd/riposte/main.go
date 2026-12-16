@@ -85,6 +85,7 @@ func world(place config.Place) cli.World {
 			return session.Desk{
 				Memory: memory, Running: assistant.Sessions, Tabs: terminal, Background: assistant,
 				InRex: terminal.Here != "", Config: settings, Now: time.Now, NewID: uuid.NewString,
+				Skill: claudeSkills.Installed,
 			}
 		},
 		Hand:      program.Hand,
