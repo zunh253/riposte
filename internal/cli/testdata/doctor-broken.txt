@@ -1,6 +1,7 @@
 ✅ GitHub         signed in as aiko
 ✅ GitHub CLI     gh 1.2
 ✅ Claude Code    claude 1.2
+✅ Skills         /attack and /defend are up to date
 💡 Terminal       Rex is installed, but this isn't it
                   Open Riposte in Rex to get sessions as tabs.
 ❌ Configuration  config.toml has mistakes:
@@ -9,4 +10,4 @@
                   Correct it in an editor.
 ✅ Privacy        only you can read Riposte's files
 🔎 Checking…
-1 of 6 parts need fixing
+1 of 7 parts need fixing

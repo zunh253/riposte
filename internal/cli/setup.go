@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -39,20 +38,29 @@ func (c setupCommand) Run(ctx context.Context, world World) error {
 	if err := world.print(proposalText(proposal, path)); err != nil {
 		return err
 	}
-	if proposal.Text == "" {
-		return nil
+	if proposal.Text != "" {
+		if err := c.save(ctx, world, proposal, path); err != nil {
+			return err
+		}
 	}
-	if !c.Yes && !world.confirm(ctx, "Save this?") {
+	return world.offerSkills(ctx, c.Yes)
+}
+
+func (c setupCommand) save(ctx context.Context, world World, proposal setup.Proposal, path string) error {
+	if !c.Yes {
+		yes, _ := world.confirm(ctx, "Save this?")
 		if ctx.Err() != nil {
 			return fmt.Errorf("ask before saving: %w", ctx.Err())
 		}
-		return world.print("Nothing was saved.\n")
+		if !yes {
+			return world.print("Nothing was saved.\n")
+		}
 	}
 	save := config.Create
 	if proposal.Addition {
 		save = config.Append
 	}
-	if err := save(path, proposal.Text, home); err != nil {
+	if err := save(path, proposal.Text, world.Place.Home); err != nil {
 		return err
 	}
 	return world.print("✅ Saved. `riposte doctor` checks that everything works.\n")
@@ -74,19 +82,20 @@ func proposalText(proposal setup.Proposal, path string) string {
 	return b.String()
 }
 
-// confirm asks a question. Only a clear yes counts, so that a closed input never agrees to anything.
-func (w World) confirm(ctx context.Context, question string) bool {
+// confirm asks a question. Only a clear yes counts, and a closed input is no answer at all.
+func (w World) confirm(ctx context.Context, question string) (yes, answered bool) {
 	_, _ = fmt.Fprintf(w.Out, "\n%s [y/N] ", question)
 	answer := make(chan string, 1)
 	go func() {
-		line, _ := bufio.NewReader(w.In).ReadString('\n')
-		answer <- strings.ToLower(strings.TrimSpace(line))
+		line, _ := w.answers.ReadString('\n')
+		answer <- line
 	}()
 	select {
-	case text := <-answer:
-		return text == "y" || text == "yes"
+	case line := <-answer:
+		text := strings.ToLower(strings.TrimSpace(line))
+		return text == "y" || text == "yes", line != ""
 	case <-ctx.Done(): // reading can't be interrupted, so leave it behind
-		return false
+		return false, false
 	}
 }
 

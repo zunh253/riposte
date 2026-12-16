@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/setup"
+	"github.com/zunh253/riposte/internal/skills"
 )
 
 // How the program ends. The skills rely on these numbers.
@@ -69,7 +71,11 @@ type World struct {
 	// Local is what setup reads from this computer.
 	Local setup.Sources
 	// Parts are what doctor checks.
-	Parts doctor.Parts
+	Parts  doctor.Parts
+	Skills skills.Skills
+
+	// answers reads In line by line. There's only one, because a reader takes more than it returns.
+	answers *bufio.Reader
 }
 
 type commands struct {
@@ -79,12 +85,14 @@ type commands struct {
 	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
 	Setup   setupCommand   `cmd:"" help:"Propose a configuration, and save it if you agree."`
 	Doctor  doctorCommand  `cmd:"" help:"Check that everything works."`
+	Skills  skillsCommand  `cmd:"" help:"The Claude Code skills that come with Riposte."`
 
 	Version kong.VersionFlag `help:"Show the version."`
 }
 
 // Run executes one command and returns the number to exit with.
 func Run(ctx context.Context, args []string, world World) int {
+	world.answers = bufio.NewReader(world.In)
 	var grammar commands
 	ended := false
 	parser, err := kong.New(&grammar,

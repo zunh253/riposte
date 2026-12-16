@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/zunh253/riposte/internal/board"
+	"github.com/zunh253/riposte/internal/disk"
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/week"
 )
@@ -82,6 +83,15 @@ func (p Place) Path() string {
 // Data is the folder for the database and the reports.
 func (p Place) Data() string { return p.folder("XDG_DATA_HOME", ".local", "share") }
 
+// ClaudeSkills is where Claude Code finds skills for every project.
+func (p Place) ClaudeSkills() string {
+	base := p.Env("CLAUDE_CONFIG_DIR")
+	if !filepath.IsAbs(base) {
+		base = filepath.Join(p.Home, ".claude")
+	}
+	return filepath.Join(base, "skills")
+}
+
 func (p Place) folder(variable string, fallback ...string) string {
 	base := p.Env(variable)
 	if !filepath.IsAbs(base) { // the XDG rules say to ignore a relative path
@@ -126,31 +136,11 @@ func Append(path, text, home string) error {
 	return save(path, append(current, text...), home)
 }
 
-// save checks the text and writes it so that the file is never half written. A link stays a link.
 func save(path string, data []byte, home string) error {
 	if _, err := Parse(data, home, time.UTC); err != nil {
 		return fmt.Errorf("nothing was saved, because the file would have a mistake:\n%w", err)
 	}
-	if target, err := filepath.EvalSymlinks(path); err == nil {
-		path = target
-	}
-	folder := filepath.Dir(path)
-	if err := os.MkdirAll(folder, 0o700); err != nil {
-		return fmt.Errorf("save the configuration: %w", err)
-	}
-	draft, err := os.CreateTemp(folder, ".config-*.toml") // readable only by you
-	if err != nil {
-		return fmt.Errorf("save the configuration: %w", err)
-	}
-	defer func() { _ = os.Remove(draft.Name()) }() // does nothing after the rename
-	_, err = draft.Write(data)
-	if err := errors.Join(err, draft.Sync(), draft.Close()); err != nil {
-		return fmt.Errorf("save the configuration: %w", err)
-	}
-	if err := os.Rename(draft.Name(), path); err != nil {
-		return fmt.Errorf("save the configuration: %w", err)
-	}
-	return nil
+	return disk.Write(path, data)
 }
 
 // expand turns ~/code into an absolute path.

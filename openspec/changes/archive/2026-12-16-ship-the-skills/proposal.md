@@ -21,4 +21,4 @@ The skills and the commands they call have to match. Today the skills are edited
 
 ## Impact
 
-Writes to `~/.claude/skills/attack` and `~/.claude/skills/defend`. Sessions that still use the script have to finish first.
+Writes to `~/.claude/skills/attack` and `~/.claude/skills/defend`. Sessions that still use the script go on undisturbed.
