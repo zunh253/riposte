@@ -42,6 +42,13 @@ The system SHALL NOT store, print or log access tokens, and its files SHALL be r
 - **WHEN** Riposte creates its database or a report
 - **THEN** other users of the computer can't read it
 
+### Requirement: A blocked connection
+When no connection to GitHub is possible, the system SHALL say so within 15 seconds, and SHALL mention that a firewall may have to allow it.
+
+#### Scenario: Unknown to the firewall
+- **WHEN** a firewall holds back the connection of a newly installed Riposte
+- **THEN** the command fails with that explanation instead of hanging
+
 ### Requirement: Signed out
 When GitHub refuses the login, the system SHALL say so, name the command that fixes it, and end with its own exit code.
 

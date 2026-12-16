@@ -1,33 +1,41 @@
 package main
 
 import (
-	"errors"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/zunh253/riposte/internal/cli"
 )
 
-func TestRunPrintsTheVersion(t *testing.T) {
-	t.Parallel()
+func TestTheDatabaseFollowsTheXDGRules(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	for given, want := range map[string]string{
+		"":           filepath.Join(home, ".local", "share", "riposte", "riposte.db"),
+		"relative":   filepath.Join(home, ".local", "share", "riposte", "riposte.db"),
+		"/srv/share": "/srv/share/riposte/riposte.db",
+	} {
+		t.Setenv("XDG_DATA_HOME", given)
+		if got, err := databasePath(); err != nil || got != want {
+			t.Errorf("%q: got %s, %v", given, got, err)
+		}
+	}
+}
 
+func TestEverythingIsConnected(t *testing.T) {
+	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	var out strings.Builder
-	if err := run(&out, "v1.2.3"); err != nil {
+	w := world()
+	w.Out = &out
+	if code := cli.Run(t.Context(), []string{"--version"}, w); code != cli.ExitFine || !strings.HasPrefix(out.String(), "riposte ") {
+		t.Errorf("ended with %d: %s", code, out.String())
+	}
+	memory, err := w.Memory(t.Context())
+	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(out.String(), "riposte v1.2.3\n") {
-		t.Errorf("got %q, want it to start with the version", out.String())
+	if err := memory.Close(); err != nil {
+		t.Error(err)
 	}
 }
-
-func TestRunReportsAFailedWrite(t *testing.T) {
-	t.Parallel()
-
-	if err := run(brokenWriter{}, "v1.2.3"); !errors.Is(err, errBroken) {
-		t.Errorf("got %v, want %v", err, errBroken)
-	}
-}
-
-var errBroken = errors.New("broken")
-
-type brokenWriter struct{}
-
-func (brokenWriter) Write([]byte) (int, error) { return 0, errBroken }

@@ -82,11 +82,15 @@ The system SHALL remember per pull request and role what it has already reported
 - **THEN** every unresolved thread and unanswered review is shown, and resolved ones aren't listed as new
 
 ### Requirement: Progress and rounds
-The system SHALL count how many review points are resolved, out of all that were raised by people other than the author. It SHALL count a round for each review with at least one point, together with everything that answers it until the next review.
+The system SHALL count how many review points are resolved, out of all that were raised by anyone other than the author. A round SHALL start with the first point raised after the author last reacted with a commit, a reply or a comment.
 
 #### Scenario: Halfway
 - **WHEN** Mina raised four points and two of them are resolved
 - **THEN** the progress is two of four, in round one
+
+#### Scenario: Two reviewers at once
+- **WHEN** Mina and Aiko both raise points before the author reacts
+- **THEN** it's still round one
 
 #### Scenario: No review yet
 - **WHEN** nobody has raised a point
