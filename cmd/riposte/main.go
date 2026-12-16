@@ -52,6 +52,10 @@ func world(place config.Place) cli.World {
 		Content: content.Content, Folder: place.ClaudeSkills(), Backups: filepath.Join(place.Data(), "old-skills"), Version: buildVersion(),
 	}
 	terminal := rex.Rex{Run: program.Run, Here: os.Getenv("REX_BLOCK")}
+	var shortcut cli.Shortcut
+	if path := self(); terminal.Here != "" && len(path) > 0 {
+		shortcut = rex.Shortcut{Config: place.Rex(), Riposte: path[0], Env: surroundings(os.Getenv)}
+	}
 	browser := host.Browser{Run: program.Run, System: runtime.GOOS, Remote: os.Getenv("SSH_CONNECTION") != ""}
 	if terminal.Here != "" {
 		browser.Device = terminal.Browse
@@ -87,6 +91,8 @@ func world(place config.Place) cli.World {
 		Dashboard: tui.Run,
 		Browse:    browser.Open,
 		Self:      self(),
+		Shortcut:  shortcut,
+		Front:     terminal.Front,
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()
@@ -103,6 +109,17 @@ func world(place config.Place) cli.World {
 			Skills:  claudeSkills.Status,
 		},
 	}
+}
+
+// surroundings are the parts of your shell's environment that Riposte needs when Rex starts it. Secrets aren't among them.
+func surroundings(getenv func(string) string) map[string]string {
+	env := map[string]string{"PATH": program.Folders("gh", "claude", "rex", "git")}
+	for _, name := range []string{"CLAUDE_CONFIG_DIR", "GH_CONFIG_DIR", "XDG_CONFIG_HOME", "XDG_DATA_HOME"} {
+		if value := getenv(name); value != "" {
+			env[name] = value
+		}
+	}
+	return env
 }
 
 // self is the command that brings the dashboard back after a restart of the terminal.

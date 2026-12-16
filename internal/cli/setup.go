@@ -43,7 +43,10 @@ func (c setupCommand) Run(ctx context.Context, world World) error {
 			return err
 		}
 	}
-	return world.offerSkills(ctx, c.Yes)
+	if err := world.offerSkills(ctx, c.Yes); err != nil {
+		return err
+	}
+	return world.offerShortcut(ctx, c.Yes)
 }
 
 func (c setupCommand) save(ctx context.Context, world World, proposal setup.Proposal, path string) error {

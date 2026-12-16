@@ -78,6 +78,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte hold <pr> --role … --head … --text-file …` | Skills | Waits for your go-ahead |
 | `riposte ask <pr> --role … --text-file …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
+| `riposte palette list\|choose <pr>` | Rex | What its command palette shows and does |
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`, `130` interrupted.
 
@@ -213,7 +214,8 @@ A typo is an error that names the line and the closest valid setting. The dashbo
 
 - **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per alert, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
 - **Going to a tab in another session** uses Rex's `session.select` on the device you're typing on, which Rex knows as the owner of Riposte's terminal. This needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
-- **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it.
+- **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it. The file only passes on what the hidden commands `riposte palette list` and `choose` answer, so it rarely changes. Going there is an action of your own device, so this works without Remote Control. While the dashboard is open the list is there at once. Otherwise it's read again first, which takes a few seconds.
+- **The environment:** Rex starts programs without what your shell sets up. That's why the file names the folders of `gh`, `claude`, `rex` and `git`. When one of them moves, `riposte setup` writes it again.
 - **After a restart** of Rex, the dashboard comes back by itself through the [resume protocol](https://www.superlogical.com/rex/docs/build/program-resume).
 
 Other terminals use the same interface with Claude Code's background sessions, plus system notifications and the terminal bell.

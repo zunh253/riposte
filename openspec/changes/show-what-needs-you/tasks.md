@@ -30,4 +30,4 @@
 ## 5. Command
 
 - [x] 5.1 `list`, as sentences and as JSON
-- [ ] 5.2 The Rex shortcut that lists what needs you in its command palette, offered by `setup`
+- [x] 5.2 The Rex shortcut that lists what needs you in its command palette, offered by `setup`
