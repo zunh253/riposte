@@ -1,6 +1,6 @@
- WEEK 51  14 – 20 December          ‹ 50
+ Week 51  14 – 20 December          ‹ 50
 ──────────────────────────────────────────
- 🚀 YOUR PRS
+ 🚀 Your PRs ────────────────────────────
   Merged                                6
     ▄▅▆▄▇▆█▆   so far
     WEB 3, API 2, KIT 1
@@ -11,19 +11,19 @@
   Rounds until merged, median           1
     ██▆▆▆▆▃▃   fewer
 
- 👀 YOUR REVIEWS
+ 👀 Your reviews ────────────────────────
   Given                                 9
     ▇▇▆█▇██▆   so far
   Your response, median            48 min
     █▆▆▄▄▃▂▂   faster
 
- 🤖 CLAUDE'S SHARE
+ 🤖 Claude's share ──────────────────────
   Rounds it handled                    14
     ···▂██▇▅
     It needed you for 2 questions and 4
     go-aheads
 
- 🧊 STUCK
+ 🧊 Stuck ───────────────────────────────
     api#121  Rate limit the export endpoi…
       Waiting for you: Mina asks for a
       review, for 2 d 6 h

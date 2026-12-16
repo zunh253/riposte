@@ -1,24 +1,24 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-▌  design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
-▌  Ready to merge                                                         2 min
+▌  Tooltips for touch screens                              ━━━━━━  4/4    2 min
+▌  Ready to merge                                                design-kit#166
   ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │d
+  │  Stop Claude on design-kit#166?                                          │1
   │                                                                          │
-  │  Stop Claude on design-kit#166?                                          │d
+  │  KIT-205 Tooltips for touch screens                                      │n
+  │  The conversation stays, and you can start again at any time.            │5
   │                                                                          │
-  │  KIT-205 Tooltips for touch screens                                      │
-  │  The conversation stays, and you can start again at any time.            │
-  │                                                                          │n
   │  [ y  Stop Claude ] [ esc  Cancel ]                                      │
-  │                                                                          │
+  │                                                                          │─
   ╰──────────────────────────────────────────────────────────────────────────╯
-   api#117  Forecast runs apply in order                     Aiko  ━━────  1/3
-   Reviewing the fixes, round 2                                           3 min
+   Forecast runs apply in order                            ━━────  1/3    3 min
+   Reviewing the fixes, round 2                                  Aiko · api#117
 
- ⏳ WAITING  2
+ ⏳ Waiting  2 ────────────────────────────────────────────────────────────────
    ▼ more
 ────────────────────────────────────────────────────────────────────────────────
  g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

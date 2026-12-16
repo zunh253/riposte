@@ -18,7 +18,11 @@ func (d *Dashboard) drawDetails(width, height int) *sheet {
 	if !ok {
 		return newSheet(width).part(0, height)
 	}
-	inner := width - 2
+	side := 2
+	if d.width < stacked {
+		side = 1
+	}
+	inner := width - 2*side
 	s := boxes
 	switch {
 	case d.width < stacked:
@@ -38,7 +42,7 @@ func (d *Dashboard) drawDetails(width, height int) *sheet {
 	out.below(d.details.show(content, room, 0, 0, action{verb: scrollDetails}, d.look))
 	out.add("")
 	out.below(below)
-	return shifted(out.part(0, height), 1, width)
+	return shifted(out.part(0, height), side, width)
 }
 
 func (d *Dashboard) buttonsFor(row board.Row, s shape) []button {
@@ -93,14 +97,20 @@ func (d *Dashboard) describe(out *sheet, row board.Row) {
 		out.add("")
 	}
 
+	const label = 9
+	previous := ""
 	for _, fact := range d.standing(row) {
-		lines := wrap(fact.text, out.width-3)
-		for i, line := range lines {
-			emoji := "   "
+		about := fact.about
+		if about == previous {
+			about = ""
+		}
+		previous = fact.about
+		for i, line := range wrap(fact.text, out.width-label-2) {
+			before := strings.Repeat(" ", label+2)
 			if i == 0 {
-				emoji = l.symbol(fact.emoji)
+				before = fact.mark.draw(l) + " " + l.as(quiet, fit(about, label))
 			}
-			out.add(emoji + l.as(fact.tone, line))
+			out.add(before + l.as(fact.tone, line))
 		}
 	}
 
@@ -108,15 +118,15 @@ func (d *Dashboard) describe(out *sheet, row board.Row) {
 		d.nowText(out, row)
 	}
 
-	out.add("", l.strong(quiet, "HISTORY"))
+	out.add("", strings.TrimPrefix(l.section(out.width+2, "", quiet, "History", -1), " "), "")
 	d.drawHistory(out, pr)
 }
 
 // standing is what's in order on a pull request, and what isn't.
 func (d *Dashboard) standing(row board.Row) []standing {
 	var out []standing
-	add := func(emoji string, tone role, format string, args ...any) {
-		out = append(out, standing{emoji, tone, fmt.Sprintf(format, args...)})
+	add := func(mark mark, about string, tone role, format string, args ...any) {
+		out = append(out, standing{mark, about, tone, fmt.Sprintf(format, args...)})
 	}
 	pr := row.PR
 	who := func(reviews []pull.Review) string {
@@ -132,48 +142,70 @@ func (d *Dashboard) standing(row board.Row) []standing {
 	}
 
 	if pr.Draft {
-		add("📝", plain, "A draft")
+		add(undecided, "State", plain, "Draft")
 	}
 	if approvals := pr.Approvals(); len(approvals) > 0 {
-		add("✅", plain, "Approved by %s", who(approvals))
+		add(fine, "Review", plain, "Approved by %s", who(approvals))
 	}
 	if objections := pr.Objections(); len(objections) > 0 {
-		add("❌", plain, "Changes requested by %s", who(objections))
+		add(wrong, "Review", plain, "Changes requested by %s", who(objections))
 	}
 	if len(pr.Approvals())+len(pr.Objections()) == 0 {
-		add("⏳", quiet, "No decision by a reviewer yet")
+		add(undecided, "Review", quiet, "No decision yet")
 	}
 
 	failed, running, passed := pr.ChecksWith(pull.Failed), pr.ChecksWith(pull.Running), pr.ChecksWith(pull.Passed)
 	switch required := pr.RequiredFailures(); {
 	case len(required) > 0:
-		add("❌", bad, "Failed: %s", strings.Join(required, ", "))
+		add(wrong, "Checks", bad, "Failed: %s", strings.Join(required, ", "))
 	case len(running) > 0:
-		add("⏳", quiet, "%s still running", plural(len(running), "check"))
+		add(undecided, "Checks", quiet, "%d still running", len(running))
 	case len(passed) > 0:
-		add("✅", plain, "%s passed", plural(len(passed), "check"))
+		add(fine, "Checks", plain, "%d passed", len(passed))
 	}
 	if optional := len(failed) - len(pr.RequiredFailures()); optional > 0 {
-		add("💤", quiet, "%s failed that nothing depends on", plural(optional, "check"))
+		add(undecided, "Checks", quiet, "%d failed that nothing depends on", optional)
 	}
 
 	if progress := pr.Progress(); progress.Started() {
-		emoji, tone := "💬", plain
+		mark := undecided
 		if progress.Resolved == progress.Points {
-			emoji = "✅"
+			mark = fine
 		}
-		add(emoji, tone, "%d of %s resolved", progress.Resolved, plural(progress.Points, "point"))
+		add(mark, "Points", plain, "%d of %d resolved", progress.Resolved, progress.Points)
 	}
 	if pr.Mergeable == pull.Conflicting {
-		add("❌", bad, "Conflicts with %s", pr.Base)
+		add(wrong, "Merge", bad, "Conflicts with %s", pr.Base)
 	}
 	return out
 }
 
+// standing is one line of what's in order: a mark, what it's about, and how it stands.
 type standing struct {
-	emoji string
+	mark  mark
+	about string
 	tone  role
 	text  string
+}
+
+// mark says at a glance whether something is in order.
+type mark int
+
+const (
+	undecided mark = iota
+	fine
+	wrong
+)
+
+func (m mark) draw(l look) string {
+	switch m {
+	case fine:
+		return l.strong(good, "✓")
+	case wrong:
+		return l.strong(bad, "✗")
+	case undecided:
+	}
+	return l.as(quiet, "○")
 }
 
 func (d *Dashboard) questionText(out *sheet, q question.Question) {

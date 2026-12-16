@@ -1,31 +1,33 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-▌  design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
 ▌ ╭──────────────────────────────────────────────────────────────────────────╮n
-  │                                                                          │
+▌ │                                                                          │6
   │  Keys                                                                    │
   │                                                                          │d
-  │  ↑ k       Up                                                            │
+  │  ↑ k       Up                                                            │1
   │  ↓ j       Down                                                          │
+  │  ← ⇧⇥      The previous team                                             │n
+  │  → ⇥       The next team                                                 │5
   │  ⏎         The main button, never "go ahead"                             │
-  │  g         Go ahead: merge or approve                                    │n
-  │  n         Not yet, send it back                                         │
+  │  g         Go ahead: merge or approve                                    │
+  │  n         Not yet, send it back                                         │─
   │  a d       Start Claude: attack or defend                                │
-  │  A D       The same, and Claude finishes by itself                       │
-  │  t         Go to Claude                                                  │
-  │  o         Open in the browser                                           │n
-  │  x         Stop Claude                                                   │
+  │  A D       The same, and Claude finishes by itself                       │n
+  │  t         Go to Claude                                                  │7
+  │  o         Open in the browser                                           │
+  │  x         Stop Claude                                                   │─
   │  /         Find                                                          │
+  │  m         All that's done today                                         │h
   │  w         The week, and its report                                      │
-  │  r         Refresh                                                       │
+──│  r         Refresh                                                       │──
   │  ?         All keys                                                      │
-──│  q         Quit                                                          │──
+  │  q         Quit                                                          │
   │  1-9, 0    One team, all teams                                           │
- K│  pgup pgdn Scroll the details                                            │
- y│  esc       Back                                                          │
+  │  pgup pgdn Scroll the details                                            │
+  │  esc       Back                                                          │
   │                                                                          │
   │  Everything can also be clicked or tapped. The keys can be changed in    │
   │  the configuration, under [keys].                                        │
@@ -34,11 +36,9 @@
   │  │  esc  Back  │                                                         │
   │  ╰─────────────╯                                                         │
   │                                                                          │
- H╰──────────────────────────────────────────────────────────────────────────╯
- today  15:00  🤖 Claude is ready to merge 3f9c2ab
-        14:57  ✅ Mina approved
-    ▼ more
+  ╰──────────────────────────────────────────────────────────────────────────╯
 
- [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
+  [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ]
+  [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys
+ ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

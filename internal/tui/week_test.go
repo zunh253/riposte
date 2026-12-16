@@ -56,17 +56,17 @@ func TestTheWeek(t *testing.T) {
 	t.Parallel()
 	open(t, 118, 44, nil, func(a *app) {
 		a.press("w")
-		a.shows("WEEK 51  14 – 20 December", "Merged", "so far", "WEB 3, API 2, KIT 1", "1 d 3 h   ███▇▆▆▆▅   faster", "STUCK", "api#121", "Waiting for you: Mina asks for a review, for 2 d 6 h", "‹ 50")
-		a.hides("52 ›", "KIT-205", "REPORT")
+		a.shows("Week 51  14 – 20 December", "Merged", "so far", "WEB 3, API 2, KIT 1", "1 d 3 h   ███▇▆▆▆▅   faster", "Stuck", "api#121", "Waiting for you: Mina asks for a review, for 2 d 6 h", "‹ 50")
+		a.hides("52 ›", "KIT-205", "Report ─")
 		a.tap("‹ 50")
-		a.shows("WEEK 50  7 – 13 December", "most in 8 weeks", "51 ›")
-		a.hides("STUCK") // that's only known for now
+		a.shows("Week 50  7 – 13 December", "most in 8 weeks", "51 ›")
+		a.hides("Stuck") // that's only known for now
 		a.press("right", "right", "right")
-		a.shows("WEEK 51")
+		a.shows("Week 51")
 		a.press("left", "left")
-		a.shows("WEEK 49", "It needed you for 5 questions and 4 go-aheads")
+		a.shows("Week 49", "It needed you for 5 questions and 4 go-aheads")
 		a.press("esc")
-		a.shows("RIPOSTE", "design-kit#166")
+		a.shows("🤺 Riposte", "design-kit#166")
 		if got := a.world.did(); !slices.Equal(got, []string{"read 2026-W51", "read 2026-W50", "read 2026-W51", "read 2026-W50", "read 2026-W49"}) {
 			t.Errorf("%q", got)
 		}
@@ -77,12 +77,12 @@ func TestTheWeekKeepsOtherKeysAway(t *testing.T) {
 	t.Parallel()
 	open(t, 118, 44, nil, func(a *app) {
 		a.press("w", "g", "a", "n", "x", "1", "/", "y")
-		a.shows("WEEK 51")
+		a.shows("Week 51")
 		a.world.did()
 		a.press("?")
 		a.shows("The week, and its report")
 		a.press("esc", "w")
-		a.hides("WEEK 51")
+		a.hides("Week 51")
 		a.press("g")
 		a.shows("Merge") // the dialog, so nothing got stuck
 	})
@@ -97,7 +97,7 @@ func TestFromStuckToThePullRequest(t *testing.T) {
 		a.tap("api#121")
 		a.shows("‹ Back", "Rate limit the export endpoint")
 		a.tap("‹ Back")
-		a.shows("RIPOSTE")
+		a.shows("🤺 Riposte")
 	})
 }
 
@@ -109,7 +109,7 @@ func TestReadingTheWeekTakesTime(t *testing.T) {
 		a.shows("Reading your weeks from GitHub")
 		a.press("left") // it doesn't ask twice at the same time
 		a.pass(10 * time.Second)
-		a.shows("WEEK 50", "Reading your weeks")
+		a.shows("Week 50", "Reading your weeks")
 		a.pass(10 * time.Second)
 		a.shows("most in 8 weeks")
 		a.hides("Reading")
@@ -195,7 +195,7 @@ func TestOnFridayItsTimeForTheReport(t *testing.T) {
 		a.pass(2 * time.Second)
 		a.shows(offer)
 		a.tap(offer)
-		a.shows("WEEK 51")
+		a.shows("Week 51")
 		a.press("esc")
 		a.pass(time.Minute)
 		a.hides(offer) // you know

@@ -1,23 +1,23 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  2
+ 🔔 Needs you  2 ──────────────────────────────────────────────────────────────
 
-▌  design-kit#166  Tooltips for touch screens                 you  ━━━━━━  4/4
-▌  Ready to merge                                                         2 min
+▌  Tooltips for touch screens                              ━━━━━━  4/4    2 min
+▌  Ready to merge                                                design-kit#166
 
-   api#121  Rate limit the export endpoint                   Mina  ──────   –
-   Mina asks for a review                                          overdue, 3 d
+   Rate limit the export endpoint                                           3 d
+   Mina asks for a review, overdue                               Mina · api#121
 
- 🤖 WITH CLAUDE  1
+ 🤖 With Claude  1 ────────────────────────────────────────────────────────────
 
-   api#117  Forecast runs apply in order                     Aiko  ━━────  1/3
-   Reviewing the fixes, round 2                                           3 min
+   Forecast runs apply in order                            ━━────  1/3    3 min
+   Reviewing the fixes, round 2                                  Aiko · api#117
 
- ⏳ WAITING  1
+ ⏳ Waiting  1 ────────────────────────────────────────────────────────────────
 
-   web-app#88  Faster first paint                             you  ━━━━━━  3/3
-   Waiting for Aiko to look again                                       1 d 5 h
+   Faster first paint                                      ━━━━━━  3/3  1 d 5 h
+   Waiting for Aiko to look again                                    web-app#88
 
 
 ────────────────────────────────────────────────────────────────────────────────

@@ -17,23 +17,29 @@ The pictures are drawn by the program itself, with made-up pull requests. `ripos
 
 ## The main screen
 
-- **Header:** your teams, each with the number of PRs that need you, and how fresh the data is: "up to date", or "updated 4 min ago" when it's getting old.
-- **List:** three groups, always in this order, and what was finished today. Two lines per PR: what it is, whose it is and how far it got, then what it's waiting for and how long.
-- **Details:** the selected PR. What's in order and what isn't, what Claude is about to do, the history in a few lines with the newest on top, and the buttons.
+- **Header:** your teams, each with the number of PRs that need you, and how fresh the data is: "up to date", or "updated 4 min ago" when it's getting old. The line below is thick under the chosen team.
+- **List:** three groups, always in this order, and what was finished today.
+- **Details:** the selected PR. A small table of what's in order and what isn't, what Claude is about to do, the history in a few lines with the newest on top, and the buttons. Only the most likely button has a coloured border.
 - **Footer:** only the keys that work right now. What you can do with the selected PR stands on its buttons, with the keys.
 
-**The progress bar** shows resolved review points out of all. A dash means that nobody has reviewed it yet.
+**A row** has two lines and two clean edges. On the left are the title and what it's waiting for, so you can read down one column. On the right are the facts: how far it got and for how long, then whose it is, the repo and the number. Nothing that's the same in every row is written down: a PR without a name is yours, and one without a progress bar hasn't been reviewed yet. The bar shows resolved review points out of all.
+
+**Done today** shows the newest five, because after a good day it's longer than everything that's still open. `m` shows the rest.
+
+**The tab** is called "🤺 (2) Riposte" when two PRs wait for you. Rex draws its own icon before that, the same one for every program that it doesn't know, and a program can't change it. The fencer is what you look for.
 
 **Emojis** have fixed meanings, and each one stands next to its word:
 
 | In the list | | In the details and history | |
 |---|---|---|---|
 | 🔔 | Needs you | 🙋 | Claude asks you something |
-| | | ✅ ❌ | In order, or not |
-| 🤖 | With Claude | 👀 | Someone reviewed |
-| ⏳ | Waiting | 🔧 | Someone fixed or pushed |
-| 🎉 | Done today | 💬 | Someone commented |
-| 🧊 | Stuck, in the week | 🚀 | Merged |
+| 🤖 | With Claude | ✅ ❌ | Someone approved, or asked for changes |
+| ⏳ | Waiting | 👀 | Someone reviewed |
+| 🎉 | Done today | 🔧 | Someone fixed or pushed |
+| 🧊 | Stuck, in the week | 💬 | Someone commented |
+| | | 🚀 | Merged |
+
+The table in the details has three quiet signs instead, because four emojis below each other are a wall: `✓` in order, `✗` not in order, `○` not decided.
 
 In a terminal, only emojis that are always two columns wide are used. Others, such as ⚠️ or ⚔️, shift the text in some terminals.
 
@@ -48,7 +54,7 @@ The layout follows the terminal's size and changes while you resize it, or when 
 | 38 to 69 | One column. Opening a PR shows it full screen, with a way back |
 | Under 38, or under 16 rows | A short message asking for more room |
 
-When space runs out, things go in this order: the freshness note, the progress bar (the numbers stay), the author's name, and the end of the title. What it's waiting for is never cut: it wraps.
+When space runs out, things go in this order: the progress bar (the numbers stay), the author's name, the repo's name (the number stays), and the end of the title. What it's waiting for is never cut: it wraps.
 
 ## On a phone
 
@@ -57,7 +63,7 @@ When space runs out, things go in this order: the freshness note, the progress b
   <img src="images/phone-light.svg" width="620" alt="The dashboard on a phone: the list with large rows, and one pull request with large buttons">
 </picture>
 
-- **A card is three lines tall plus a gap**, and all of it is one target. That's roughly the size of a fingertip.
+- **A card is at least three lines tall plus a gap**, and all of it is one target. That's roughly the size of a fingertip.
 - **Buttons are three lines tall** and fill the width. No key letters, because there's no keyboard.
 - **"Go ahead" sits above the rest**, away from "Stop".
 - **Nothing needs a long press, a drag, a hover or a modifier key.** Scrolling works by swipe, and also by tapping `▲ more` and `▼ more` at the edges.
@@ -122,7 +128,7 @@ Trends use words next to the bars, because "↑ 12%" doesn't say whether that's 
 
 ## Colour
 
-Riposte keeps your terminal's own background and picks the light or dark set to match it.
+Riposte keeps your terminal's own background and picks the light or dark set to match it. Only the selected row has another one: yours, with 8% of the text colour mixed in. Where the terminal doesn't tell its background, the mark at the edge and bold letters are enough.
 
 | Role | Dark | Light | Used for |
 |---|---|---|---|
@@ -136,7 +142,7 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | Text | `#E6E8EB` | `#1B1F24` | Everything else |
 | Lines | `#4A515C` | `#B4BAC4` | Lines and borders, never text |
 
-- Each one that's used for text has a contrast of at least 5:1 on black, white and six common theme backgrounds, and a test checks it. The minimum for readable text is 4.5:1.
+- Each one that's used for text has a contrast of at least 5:1 on black, white and six common theme backgrounds, and a test checks it. On the selected row it's at least 4.5:1, which is the minimum for readable text.
 - Some pairs look alike with colour blindness. That's why rule 2 exists.
 - With 256 or 16 colours, the nearest one is used. With `NO_COLOR`, bold and words do the work.
 - Yellow is only for "needs you". If everything is yellow, nothing is.
@@ -155,14 +161,15 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | `Enter` | The main button, never "go ahead" | `n` | Not yet, send it back |
 | `a` / `A` | Attack: hold / auto | `t` | Go to Claude's tab |
 | `d` / `D` | Defend: hold / auto | `o` | Open in the browser |
-| `1`–`9`, `0` | One team, all teams | `x` | Stop the session (asks first) |
-| `/` | Find | `r` | Refresh |
-| `w` | The week, and back | `?` | All keys |
+| `←` `→` or `Tab` | The previous or next team | `x` | Stop the session (asks first) |
+| `1`–`9`, `0` | One team, all teams | `r` | Refresh |
+| `/` | Find | `?` | All keys |
+| `m` | All that's done today | `q` | Quit |
+| `w` | The week, and back | `Page Up` `Page Down` | Scroll the details |
 | `←` `→` | In the week: another one | `r` `o` | In the week: write the report, open it |
-| `Page Up` `Page Down` | Scroll the details | `q` | Quit |
 | `Esc` | Back | | |
 
-Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `week`, `refresh`, `help` and `quit`.
+Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `previous_team`, `next_team`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `more`, `week`, `refresh`, `help` and `quit`.
 
 ## States
 

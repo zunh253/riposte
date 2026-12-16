@@ -46,7 +46,7 @@ func TestStates(t *testing.T) {
 		prepare func(*world, *tui.Options)
 		shows   []string
 	}{
-		"nothing to do":    {onlyWaiting, []string{"✨ Nobody's waiting for you.", "⏳ WAITING  2"}},
+		"nothing to do":    {onlyWaiting, []string{"✨ Nobody's waiting for you.", "⏳ Waiting  2"}},
 		"no pull requests": {nothing, []string{"No open pull requests."}},
 		"never online":     {func(w *world, _ *tui.Options) { w.offline = errors.New("ask GitHub: no such host") }, []string{"offline since 15:02", "Ask GitHub: no such host."}},
 		"signed out": {
@@ -55,9 +55,9 @@ func TestStates(t *testing.T) {
 		},
 		"no Claude Code": {
 			func(w *world, _ *tui.Options) { w.trouble = errors.New("claude isn't installed, or not in your PATH") },
-			[]string{"Claude isn't installed, or not in your PATH.", "NEEDS YOU"},
+			[]string{"Claude isn't installed, or not in your PATH.", "Needs you"},
 		},
-		"no emojis": {func(_ *world, o *tui.Options) { o.Settings = silent(o.Settings) }, []string{" NEEDS YOU  3", " Approved by Mina"}},
+		"no emojis": {func(_ *world, o *tui.Options) { o.Settings = silent(o.Settings) }, []string{" Needs you  3", " Approved by Mina"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -109,6 +109,9 @@ func TestWhatItWaitsForIsNeverCut(t *testing.T) {
 					list[i], _, _ = strings.Cut(line, "│")
 				}
 			}
+			for i, line := range list { // whose it is stands at the right
+				list[i] = regexp.MustCompile(`(Jonas · )?web-app#95`).ReplaceAllString(line, "")
+			}
 			words := strings.Join(strings.Fields(strings.ReplaceAll(strings.Join(list, " "), "▌", " ")), " ")
 			if !strings.Contains(words, "Claude asks: Months below 1 day: should the export round them up, or leave them out?") {
 				t.Errorf("at %d columns, the question is cut:\n%s", width, a.text())
@@ -146,9 +149,15 @@ func TestFromDeskToPhone(t *testing.T) {
 func TestColoursAddNothing(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, nil, func(a *app) {
-		a.shows("▌  design-kit#166", "overdue, 3 d", "Mina", "you", "NEEDS YOU", "WITH CLAUDE")
-		if got := a.View().Content; !strings.Contains(got, "\x1b[1;7;") && !regexp.MustCompile(`\x1b\[[0-9;]*\b7\b[0-9;]*m All 3 `).MatchString(got) {
-			t.Error("the chosen team stands out by its colour only")
+		a.shows("▌  Tooltips", "Mina asks for a review, overdue", "Mina · api#121", "Needs you", "With Claude")
+		for _, step := range []struct{ key, name string }{{"0", "All 3"}, {"2", "API 1"}} {
+			a.press(step.key)
+			names, line := a.lines()[0], a.lines()[1]
+			before, _, _ := strings.Cut(names, step.name)
+			under, _, _ := strings.Cut(line, "━")
+			if ansi.StringWidth(before) != ansi.StringWidth(under)+1 || strings.Count(line, "━") != len(step.name)+2 {
+				t.Errorf("%s isn't underlined:\n%s\n%s", step.name, names, line)
+			}
 		}
 	})
 }
@@ -171,7 +180,7 @@ func TestHowFreshItIs(t *testing.T) {
 		a.shows("up to date")
 		a.world.offline = errors.New("no such host")
 		a.pass(4 * time.Minute)
-		a.shows("offline since 15:03", "No such host.", "NEEDS YOU  3")
+		a.shows("offline since 15:03", "No such host.", "Needs you  3")
 		a.world.offline = nil
 		a.pass(2 * time.Minute)
 		a.shows("up to date")
@@ -187,9 +196,32 @@ func TestOpensWithTheLastKnownList(t *testing.T) {
 		w.slow = 2 * time.Second
 	}
 	open(t, 120, 42, morning, func(a *app) {
-		a.shows("from today 08:02", "design-kit#166", "NEEDS YOU  3")
+		a.shows("from today 08:02", "design-kit#166", "Needs you  3")
 		a.pass(3 * time.Second)
 		a.shows("up to date", "design-kit#166")
+	})
+}
+
+// The selected row lies on the terminal's own background, a little lighter or darker. Without an answer, nobody knows it.
+func TestSelectedRowOnItsBackground(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		const background = "\x1b[48;2;"
+		if strings.Contains(a.View().Content, background) {
+			t.Error("there's a background that doesn't fit every terminal")
+		}
+		a.send(tea.BackgroundColorMsg{Color: ansi.RGBColor{R: 0x10, G: 0x12, B: 0x16}})
+		for line := range strings.SplitSeq(a.View().Content, "\n") {
+			line, _, _ = strings.Cut(line, "│")
+			row := strings.HasPrefix(ansi.Strip(line), "▌")
+			if row != strings.Contains(line, background) {
+				t.Errorf("wrong background: %q", line)
+			}
+			// Whatever ends a style ends the background as well, so it has to start again each time.
+			if row && strings.Count(line, background) < strings.Count(line, "\x1b[m")-1 {
+				t.Errorf("the background has holes: %q", line)
+			}
+		}
 	})
 }
 
@@ -198,7 +230,8 @@ func TestMovingStandsOut(t *testing.T) {
 	t.Parallel()
 	standsOut := func(a *app) bool {
 		for line := range strings.SplitSeq(a.View().Content, "\n") {
-			if at := strings.Index(line, "Tooltips"); at > 0 && strings.Contains(ansi.Strip(line), "design-kit#166") {
+			line, _, _ = strings.Cut(line, "│") // the details have the title too
+			if at := strings.Index(line, "Tooltips"); at > 0 {
 				return strings.Contains(line[max(0, strings.LastIndex(line[:at], "\x1b")):at], ";7;") // reversed
 			}
 		}

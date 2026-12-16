@@ -1,24 +1,24 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
-────────────────────────────────────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 NEEDS YOU  3
+ 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
 
-▌ ╭──────────────────────────────────────────────────────────────────────────╮
-▌ │                                                                          │n
+▌ ╭──────────────────────────────────────────────────────────────────────────╮n
+▌ │                                                                          │6
   │  Merge design-kit#166 into main?                                         │
-  │                                                                          │
-  │  KIT-205 Tooltips for touch screens                                      │d
+  │                                                                          │d
+  │  KIT-205 Tooltips for touch screens                                      │1
   │  3f9c2ab · approved by Mina · 12 checks passed                           │
+  │                                                                          │n
+  │  🤖 Squash, with the title as the message. Merging deploys to the test   │5
+  │  site.                                                                   │
   │                                                                          │
-  │  🤖 Squash, with the title as the message. Merging deploys to the test   │
-  │  site.                                                                   │n
+  │  [ y  Merge ] [ esc  Cancel ]                                            │─
   │                                                                          │
-  │  [ y  Merge ] [ esc  Cancel ]                                            │
-  │                                                                          │
-  ╰──────────────────────────────────────────────────────────────────────────╯
-   Reviewing the fixes, round 2                                           3 min
+  ╰──────────────────────────────────────────────────────────────────────────╯n
+   Reviewing the fixes, round 2                                  Aiko · api#117
 
- ⏳ WAITING  2
+ ⏳ Waiting  2 ────────────────────────────────────────────────────────────────
    ▼ more
 ────────────────────────────────────────────────────────────────────────────────
  g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

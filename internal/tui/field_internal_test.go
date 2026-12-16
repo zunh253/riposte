@@ -58,7 +58,7 @@ func TestLongText(t *testing.T) {
 	if len(f.letters) != longest {
 		t.Errorf("it took %d letters", len(f.letters))
 	}
-	l := newLook(true, true)
+	l := newLook(nil, true)
 	for f.cursor > 0 {
 		if width := ansi.StringWidth(f.draw(l, 30)); width > 30 {
 			t.Fatalf("with the cursor at %d, it's %d wide", f.cursor, width)

@@ -1,24 +1,24 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
 ──╭──────────────────────────────────────────────────────────────────────────╮──
   │                                                                          │
-  │  Keys                                                                    │
+  │  Keys                                                                    │─
   │                                                                          │
-▌ │  ↑ k       Up                                                            │
-▌ │  ↓ j       Down                                                          │n
-  │  ⏎         The main button, never "go ahead"                             │
+▌ │  ↑ k       Up                                                            │n
+▌ │  ↓ j       Down                                                          │6
+  │  ← ⇧⇥      The previous team                                             │
+  │  → ⇥       The next team                                                 │d
+  │  ⏎         The main button, never "go ahead"                             │1
   │  g         Go ahead: merge or approve                                    │
-  │  n         Not yet, send it back                                         │d
-  │  a d       Start Claude: attack or defend                                │
+  │  n         Not yet, send it back                                         │n
+  │  a d       Start Claude: attack or defend                                │5
   │  A D       The same, and Claude finishes by itself                       │
   │  t         Go to Claude                                                  │
-  │  o         Open in the browser                                           │n
+  │  o         Open in the browser                                           │─
   │  x         Stop Claude                                                   │
-  │  /         Find                                                          │
-  │  w         The week, and its report                                      │
-  │  r         Refresh                                                       │
-  │     ▼ more                                                               │n
+  │  /         Find                                                          │n
+  │     ▼ more                                                               │7
   │                                                                          │
-  │   esc  Back                                                              │
+  │   esc  Back                                                              │─
   │                                                                          │
 ──╰──────────────────────────────────────────────────────────────────────────╯──
  g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

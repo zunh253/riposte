@@ -23,6 +23,8 @@ const (
 	browse
 	stop
 	showTeam
+	turnTeam
+	showMore
 	find
 	found
 	refresh
@@ -46,7 +48,7 @@ type action struct {
 	verb verb
 	// pr is the key of a pull request. If it's empty, the selected one is meant.
 	pr string
-	// n is a number of lines or rows, the place of a team, or the place of an answer.
+	// n is a number of lines, rows or teams, the place of a team, or the place of an answer.
 	n int
 	// question is the one that an answer belongs to.
 	question int64

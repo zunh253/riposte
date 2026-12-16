@@ -2,6 +2,8 @@
 
  ↑ k       Up
  ↓ j       Down
+ ← ⇧⇥      The previous team
+ → ⇥       The next team
  ⏎         The main button, never "go ah…
  g         Go ahead: merge or approve
  n         Not yet, send it back
@@ -11,6 +13,7 @@
  o         Open in the browser
  x         Stop Claude
  /         Find
+ m         All that's done today
  w         The week, and its report
  r         Refresh
  ?         All keys
@@ -26,9 +29,6 @@
  ╭──────────────────────────────────────╮
  │                 Back                 │
  ╰──────────────────────────────────────╯
-
-
-
 
 
 

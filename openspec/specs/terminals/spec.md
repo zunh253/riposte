@@ -66,3 +66,10 @@ In Rex, the system SHALL offer a shortcut that lists what needs you in Rex's com
 #### Scenario: Shortcut
 - **WHEN** you press the shortcut in any tab and choose a pull request
 - **THEN** you arrive at its session, or its page if it has none
+
+### Requirement: A tab you recognise
+The title of the dashboard's tab SHALL start with its sign, followed by how many pull requests wait for you, if any. With emojis switched off, it SHALL start with the number or the name.
+
+#### Scenario: Among many tabs
+- **WHEN** two pull requests wait for you and you look at your tabs
+- **THEN** the dashboard's tab starts with its sign and the number 2

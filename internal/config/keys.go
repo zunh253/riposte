@@ -14,9 +14,10 @@ type Keys map[string][]string
 func DefaultKeys() Keys {
 	return Keys{
 		"up": {"up", "k"}, "down": {"down", "j"}, "main": {"enter"},
+		"next_team": {"right", "tab"}, "previous_team": {"left", "shift+tab"},
 		"go_ahead": {"g"}, "not_yet": {"n"}, "start": {"a", "d"}, "start_auto": {"A", "D"},
 		"claude": {"t"}, "browser": {"o"}, "stop": {"x"},
-		"find": {"/"}, "week": {"w"}, "refresh": {"r"}, "help": {"?"}, "quit": {"q"},
+		"find": {"/"}, "more": {"m"}, "week": {"w"}, "refresh": {"r"}, "help": {"?"}, "quit": {"q"},
 	}
 }
 

@@ -155,12 +155,16 @@ func (d *Dashboard) withdraw(which func(report) bool) tea.Cmd {
 	return tea.Raw(gone.String())
 }
 
-// title is the name of the tab, with a mark when something waits for you.
+// sign is what you recognise Riposte by: a fencer, because that's where the word comes from.
+const sign = "🤺"
+
+// title is the name of the tab, with a number when something waits for you. The end may be cut, so the name comes last.
 func (d *Dashboard) title() string {
+	title := d.look.symbol(sign)
 	if d.alerts.waiting > 0 {
-		return fmt.Sprintf("(%d) Riposte", d.alerts.waiting)
+		title += fmt.Sprintf("(%d) ", d.alerts.waiting)
 	}
-	return "Riposte"
+	return title + "Riposte"
 }
 
 // Report is what a terminal with the Program Status Protocol needs to announce something.

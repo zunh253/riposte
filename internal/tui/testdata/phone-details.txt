@@ -1,6 +1,6 @@
- RIPOSTE                       up to date
-  All 3    WEB 1    API 1    KIT 1
-──────────────────────────────────────────
+ 🤺 Riposte                    up to date
+ All 3    WEB 1    API 1    KIT 1
+━━━━━━━───────────────────────────────────
 
  ‹ Back
 
@@ -29,7 +29,7 @@
  │          Let Claude decide           │
  ╰──────────────────────────────────────╯
 
- ❌ Changes requested by you
+ ✗ Review   Changes requested by you
     ▼ more
 
  ╭──────────────────────────────────────╮

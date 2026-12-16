@@ -1,42 +1,42 @@
- RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
-─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+ 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                                                                 up to date
+──────────────━━━━━━━────────────────────────────────────────────────┬──────────────────────────────────────────────────
                                                                      │
- 🔔 NEEDS YOU  3                                                     │ WEB-311 Mark months held at the floor
-                                                                     │ Jonas · web-app#95 · opened Tue · round 1
-   design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
-   Ready to merge                                              2 min │ 🙋 Claude asks  12 min
+ 🔔 Needs you  3 ─────────────────────────────────────────────────── │  WEB-311 Mark months held at the floor
+                                                                     │  Jonas · web-app#95 · opened Tue · round 1
+   Tooltips for touch screens                   ━━━━━━  4/4    2 min │
+   Ready to merge                                     design-kit#166 │  🙋 Claude asks  12 min
                                                                      │
-   api#121  Rate limit the export endpoint        Mina  ──────   –   │ Months below 1 day: should the export round them
-   Mina asks for a review                               overdue, 3 d │ up, or leave them out?
-                                                                     │ The issue only says "show every month", and Mina
-▌  web-app#95  Mark mo╭──────────────────────────────────────────────────────────────────────────╮ntly.
+   Rate limit the export endpoint                                3 d │  Months below 1 day: should the export round
+   Mina asks for a review, overdue                    Mina · api#121 │  them up, or leave them out?
+                                                                     │  The issue only says "show every month", and
+▌  Mark months held at╭──────────────────────────────────────────────────────────────────────────╮ifferently.
 ▌  Claude asks: Months│                                                                          │
-▌  them up, or leave t│  WEB-311 Mark months held at the floor                                   │ended)
+▌  export round them u│  WEB-311 Mark months held at the floor                                   │mended)
                       │  web-app#95                                                              │
- 🤖 WITH CLAUDE  1    │                                                                          │ds
+ 🤖 With Claude  1 ───│                                                                          │rds
                       │  🙋 Claude asks  12 min                                                  │
-   api#117  Forecast r│                                                                          │
-   Reviewing the fixes│  Months below 1 day: should the export round them up, or leave them      │
+   Forecast runs apply│                                                                          │
+   Reviewing the fixes│  Months below 1 day: should the export round them up, or leave them      │ed by you
                       │  out?                                                                    │
- ⏳ WAITING  2        │  The issue only says "show every month", and Mina and Jonas read that    │
+ ⏳ Waiting  2 ───────│  The issue only says "show every month", and Mina and Jonas read that    │
                       │  differently.                                                            │
-   web-app#88  Faster │                                                                          │
+   Faster first paint │                                                                          │n
    Waiting for Aiko to│   1    Round them up (recommended)                                       │
-                      │   2    Leave them out                                                    │
-   web-app#85  Keyboar│   r    Reply in your own words                                           │ed 1 commit
-   Draft              │   l    Let Claude decide                                                 │ented
-                      │   esc  Cancel                                                            │ted changes, 4 points
- 🎉 DONE TODAY  1     │                                                                          │d you for a review
-                      ╰──────────────────────────────────────────────────────────────────────────╯ed it
-   api#109  Cache the exchange rates                    merged 14:22 │
-                                                                     │
-                                                                     │
-                                                                     │
-                                                                     │ ╭─────────────╮ ╭─────────────╮ ╭──────────────╮
-                                                                     │ │  ⏎  Answer  │ │  t  Claude  │ │  o  Browser  │
-                                                                     │ ╰─────────────╯ ╰─────────────╯ ╰──────────────╯
-                                                                     │ ╭───────────╮
-                                                                     │ │  x  Stop  │
-                                                                     │ ╰───────────╯
+                      │   2    Leave them out                                                    │────────────────────
+   Keyboard shortcuts │   r    Reply in your own words                                           │
+   Draft              │   l    Let Claude decide                                                 │hed 1 commit
+                      │   esc  Cancel                                                            │mented
+ 🎉 Done today  7 ────│                                                                          │sted changes, 4
+                      ╰──────────────────────────────────────────────────────────────────────────╯
+   Cache the exchange rates                         api#109    14:22 │         12:02  🔔 Jonas asked you for a review
+   Remember the chosen columns                   web-app#94    13:27 │         11:02  🌱 Jonas opened it
+   Small inputs use the same text size       design-kit#165    13:02 │
+   Open a shared link in the right workspace     web-app#93    12:02 │
+   Deleting an import removes its drafts            api#116    11:02 │  ╭─────────────╮ ╭─────────────╮
+                                                                     │  │  ⏎  Answer  │ │  t  Claude  │
+   m  Show 2 more                                                    │  ╰─────────────╯ ╰─────────────╯
+                                                                     │  ╭──────────────╮ ╭───────────╮
+                                                                     │  │  o  Browser  │ │  x  Stop  │
+                                                                     │  ╰──────────────╯ ╰───────────╯
 ─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
- 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys
+ ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

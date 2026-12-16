@@ -49,12 +49,13 @@ func (t Teams) Of(title string, repository pull.Repository) (Team, bool) {
 	return t[i], true
 }
 
-// Headline is a title without the issue key of the team that it starts with, because the key says little in a list.
+// Headline is a title without the issue keys that it starts with, because they say little in a list. The first one has to
+// be the team's.
 func Headline(title, team string) string {
 	if team == "" {
 		return title
 	}
-	key := regexp.MustCompile(`(?i)^\s*[\[(]?` + regexp.QuoteMeta(team) + `-\d+[\])]?(\s*[:–—-])?\s+`)
+	key := regexp.MustCompile(`(?i)^\s*[\[(]?` + regexp.QuoteMeta(team) + `-\d+[\])]?(\s*(,|&|\+|/|and)\s*[\[(]?[a-z][a-z0-9]*-\d+[\])]?)*(\s*[:–—-])?\s+`)
 	return key.ReplaceAllString(title, "")
 }
 
