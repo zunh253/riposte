@@ -1,0 +1,11 @@
+gitignore: true
+globs: ["**/*.md"]
+ignores:
+  - ".agents/**"
+  - ".claude/**"
+config:
+  MD013: false # line length: let the editor wrap
+  MD024: { siblings_only: true }
+  MD033: { allowed_elements: [picture, source, img, p, br, div] }
+  MD041: false # the README starts with a picture-friendly layout
+  MD060: false # padding in tables

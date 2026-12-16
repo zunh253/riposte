@@ -1,0 +1,83 @@
+# Every tool this project needs, pinned. `mise install` is the whole setup.
+min_version = "2026.12.0"
+
+[settings]
+# Record exact download URLs and checksums in mise.lock, and refuse releases younger than a few days:
+# most hijacked releases are caught within that time.
+lockfile = true
+minimum_release_age = "3d"
+
+[tools]
+go = "1.27.5"
+golangci-lint = "2.16.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+gotestsum = "1.13.0"
+lefthook = "2.3.3"
+gitleaks = "8.30.1"
+actionlint = "1.7.12"
+zizmor = "1.33.1"
+typos = "1.53.0"
+markdownlint-cli2 = "0.24.2"
+lychee = "0.24.2"
+node = "24.22.1" # only for OpenSpec
+"npm:@fission-ai/openspec" = "2.4.1"
+
+[env]
+OPENSPEC_TELEMETRY = "0"
+
+[tasks.setup]
+description = "Install the Git hooks (run once after cloning)"
+run = "lefthook install"
+
+[tasks.check]
+description = "Everything CI checks"
+depends = ["lint", "test", "build", "spec", "docs"]
+
+[tasks.build]
+description = "Build the program into bin/"
+run = "go build -trimpath -o bin/riposte ./cmd/riposte"
+
+[tasks.install]
+description = "Install the program for your user"
+run = "go install -trimpath ./cmd/riposte"
+
+[tasks.test]
+description = "Run the tests with the race detector"
+run = "gotestsum --format pkgname-and-test-fails -- -race -shuffle=on ./..."
+
+[tasks.lint]
+description = "Check code style, bugs and package boundaries"
+run = ["golangci-lint config verify", "golangci-lint run", "golangci-lint fmt --diff", "go mod tidy -diff"]
+
+[tasks.fmt]
+description = "Format the code"
+run = ["golangci-lint fmt", "golangci-lint run --fix"]
+
+[tasks.spec]
+description = "Check the OpenSpec changes and specs"
+run = "openspec validate --all --strict --no-interactive"
+
+[tasks.docs]
+description = "Check spelling, Markdown and local links"
+run = ["typos", "markdownlint-cli2", "lychee --offline --no-progress --include-fragments '**/*.md'"]
+
+[tasks.audit]
+description = "Look for known vulnerabilities, secrets and unsafe workflows"
+run = [
+  "go mod verify",
+  "govulncheck ./...",
+  "gitleaks git --no-banner --redact",
+  "actionlint",
+  "zizmor --offline .github",
+]
+
+[tasks.outdated]
+description = "Show available updates for modules and tools"
+run = [
+  "go list -u -m -f '{{if and .Update (not .Indirect)}}{{.Path}} {{.Version}} -> {{.Update.Version}}{{end}}' all",
+  "mise outdated --bump",
+]
+
+[tasks.update]
+description = "Install all updates, then check that everything still works"
+run = ["go get -u ./...", "go mod tidy", "mise upgrade --bump", "mise lock", "mise run check", "mise run audit"]

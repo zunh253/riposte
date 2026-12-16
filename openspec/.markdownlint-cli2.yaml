@@ -1,0 +1,8 @@
+# OpenSpec's own format has no blank lines after headings.
+config:
+  MD013: false
+  MD022: false
+  MD024: { siblings_only: true }
+  MD032: false
+  MD041: false
+  MD060: false

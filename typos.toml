@@ -1,0 +1,5 @@
+[files]
+extend-exclude = [".agents/", ".claude/", ".mise/", "mise.lock", "go.sum", "docs/images/"]
+
+[default.extend-identifiers]
+respond_witin = "respond_witin" # a typo on purpose, in a spec about typos

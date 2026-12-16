@@ -1,0 +1,125 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - depguard
+    - errname
+    - errorlint
+    - exhaustive
+    - fatcontext
+    - forbidigo
+    - gochecknoglobals
+    - gochecknoinits
+    - gocritic
+    - gosec
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - noctx
+    - nolintlint
+    - paralleltest
+    - perfsprint
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - testifylint
+    - thelper
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - wrapcheck
+  settings:
+    depguard:
+      rules:
+        # See "The one rule" in docs/architecture.md.
+        rules-stay-pure:
+          list-mode: strict
+          files:
+            - "**/internal/pull/**"
+            - "**/internal/board/**"
+            - "**/internal/bout/**"
+            - "**/internal/week/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/zunh253/riposte/internal/pull
+            - github.com/zunh253/riposte/internal/board
+            - github.com/zunh253/riposte/internal/bout
+            - github.com/zunh253/riposte/internal/week
+        rules-touch-nothing:
+          files:
+            - "**/internal/pull/**"
+            - "**/internal/board/**"
+            - "**/internal/bout/**"
+            - "**/internal/week/**"
+            - "!$test"
+          deny:
+            - pkg: os
+              desc: rules take values and return values, nothing else
+            - pkg: net
+              desc: rules take values and return values, nothing else
+            - pkg: io/fs
+              desc: rules take values and return values, nothing else
+            - pkg: log
+              desc: rules take values and return values, nothing else
+            - pkg: database/sql
+              desc: rules take values and return values, nothing else
+            - pkg: syscall
+              desc: rules take values and return values, nothing else
+        flows-use-interfaces:
+          files:
+            - "**/internal/follow/**"
+            - "**/internal/touch/**"
+            - "**/internal/session/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/zunh253/riposte/internal/github
+              desc: flows define the interface they need, main connects it
+            - pkg: github.com/zunh253/riposte/internal/host
+              desc: flows define the interface they need, main connects it
+            - pkg: github.com/zunh253/riposte/internal/store
+              desc: flows define the interface they need, main connects it
+            - pkg: github.com/zunh253/riposte/internal/tui
+              desc: screens use flows, not the other way round
+    exhaustive:
+      default-signifies-exhaustive: false
+    forbidigo:
+      forbid:
+        - pattern: ^panic$
+          msg: return an error
+        - pattern: ^time\.Now$
+          msg: take the time as an argument, so it can be tested
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/zunh253/riposte/*
+  exclusions:
+    generated: strict
+    presets:
+      - std-error-handling
+    rules:
+      - path: ^cmd/
+        linters: [forbidigo, wrapcheck]
+      - path: _test\.go$
+        linters: [gochecknoglobals, wrapcheck]
+
+formatters:
+  enable:
+    - gofumpt
+    - gci
+  settings:
+    gci:
+      sections: [standard, default, localmodule]
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
