@@ -1,6 +1,7 @@
 package board_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/zunh253/riposte/internal/board"
@@ -28,6 +29,54 @@ func TestTeam(t *testing.T) {
 		team, found := teams.Of(title, test.repository)
 		if team.Key != test.want || found != (test.want != "") {
 			t.Errorf("%s: got %q, %v", title, team.Key, found)
+		}
+	}
+}
+
+// Whoever changes the file, you should learn about everything for which Claude stops asking, and about nothing else.
+func TestUnasked(t *testing.T) {
+	t.Parallel()
+	web, api, billing := pull.Repository{Owner: "acme", Name: "web-app"}, pull.Repository{Owner: "acme", Name: "api"}, pull.Repository{Owner: "acme", Name: "billing"}
+	team := func(key string, finish board.Finish, repos ...pull.Repository) board.Team {
+		return board.Team{Key: key, Finish: finish, Repos: repos}
+	}
+	asks := board.Teams{team("WEB", board.Hold, web), team("API", board.Hold, api)}
+	apiAuto := board.Teams{team("WEB", board.Hold, web), team("API", board.Auto, api)}
+	joined := board.Teams{team("WEB", board.Hold, web), team("API", board.Auto, api, billing)}
+	for name, test := range map[string]struct {
+		before board.Teams
+		unseen []string
+		now    board.Teams
+		want   []string
+	}{
+		"nothing":                       {asks, nil, asks, nil},
+		"a team":                        {asks, nil, apiAuto, []string{"API"}},
+		"a new team":                    {asks[:1], nil, apiAuto, []string{"API"}},
+		"a team with a new repo":        {asks, nil, joined, []string{"API"}},
+		"known since the start":         {apiAuto, nil, apiAuto, nil},
+		"not seen yet":                  {apiAuto, []string{"API"}, apiAuto, []string{"API"}},
+		"changed back":                  {apiAuto, []string{"API"}, asks, nil},
+		"a team that's gone":            {apiAuto, []string{"API"}, asks[:1], nil},
+		"a repo joins":                  {apiAuto, nil, joined, []string{"acme/billing"}},
+		"a repo not seen yet":           {joined, []string{"acme/billing"}, joined, []string{"acme/billing"}},
+		"a repo in another spelling":    {joined, []string{"Acme/Billing"}, joined, []string{"acme/billing"}},
+		"a repo leaves again":           {joined, []string{"acme/billing"}, apiAuto, nil},
+		"a repo joins an unseen team":   {apiAuto, []string{"API"}, joined, []string{"API"}},
+		"one more of both":              {apiAuto, nil, board.Teams{team("WEB", board.Auto, web), team("API", board.Auto, api, billing)}, []string{"WEB", "acme/billing"}},
+		"a repo of a team that asks":    {apiAuto, nil, board.Teams{team("WEB", board.Hold, web, billing), team("API", board.Auto, api)}, nil},
+		"a repo that counts for others": {apiAuto, nil, board.Teams{team("WEB", board.Hold, web, billing), team("API", board.Auto, api, billing)}, nil},
+		"a repo counts for this now":    {board.Teams{team("WEB", board.Hold, web), team("API", board.Auto, api, web)}, nil, board.Teams{team("API", board.Auto, api, web)}, []string{"acme/web-app"}},
+		"a repo moves":                  {board.Teams{team("API", board.Auto, api), team("KIT", board.Auto)}, nil, board.Teams{team("API", board.Auto), team("KIT", board.Auto, api)}, nil},
+		"a repo of an unseen team moves": {
+			board.Teams{team("API", board.Auto, api), team("KIT", board.Auto)},
+			[]string{"API"},
+			board.Teams{team("API", board.Hold), team("KIT", board.Auto, api)},
+			[]string{"acme/api"},
+		},
+		"a repo twice": {apiAuto, nil, board.Teams{team("API", board.Auto, api, billing, billing)}, []string{"acme/billing"}},
+	} {
+		if got := test.now.Unasked(test.before, test.unseen); !slices.Equal(got, test.want) {
+			t.Errorf("%s: got %q, want %q", name, got, test.want)
 		}
 	}
 }

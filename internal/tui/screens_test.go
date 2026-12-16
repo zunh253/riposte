@@ -76,25 +76,41 @@ func TestAnySize(t *testing.T) {
 			t.Parallel()
 			open(t, 120, 42, nil, func(a *app) {
 				a.press(keys...)
-				for width := 20; width <= 210; width += 3 {
-					for _, height := range []int{8, 16, 17, 23, 24, 30, 34, 41, 70} {
-						a.send(tea.WindowSizeMsg{Width: width, Height: height})
-						lines := strings.Split(a.View().Content, "\n")
-						if len(lines) != height {
-							t.Fatalf("%d×%d has %d lines", width, height, len(lines))
-						}
-						for i, line := range lines {
-							if got := ansi.StringWidth(line); got != width {
-								t.Fatalf("%d×%d: line %d is %d wide: %q", width, height, i, got, ansi.Strip(line))
-							}
-						}
-						if width >= 38 && height >= 16 && state == "go-ahead" {
-							a.shows("Merge design-kit#166 into main?", "Cancel")
-						}
+				a.anySize(func() {
+					if state == "go-ahead" {
+						a.shows("Merge design-kit#166 into main?", "Cancel")
 					}
-				}
+				})
+				a.finishing("WEB", "API", "KIT")
+				a.anySize(func() {
+					if state == "list" || state == "find" || state == "week" { // elsewhere, a dialog may cover it
+						a.shows("Claude now merges", "OK", "KIT.")
+					}
+				})
 			})
 		})
+	}
+}
+
+// anySize tries many sizes, and checks something where there's enough room.
+func (a *app) anySize(check func()) {
+	a.t.Helper()
+	for width := 20; width <= 210; width += 3 {
+		for _, height := range []int{8, 16, 17, 23, 24, 30, 34, 41, 70} {
+			a.send(tea.WindowSizeMsg{Width: width, Height: height})
+			lines := strings.Split(a.View().Content, "\n")
+			if len(lines) != height {
+				a.t.Fatalf("%d×%d has %d lines", width, height, len(lines))
+			}
+			for i, line := range lines {
+				if got := ansi.StringWidth(line); got != width {
+					a.t.Fatalf("%d×%d: line %d is %d wide: %q", width, height, i, got, ansi.Strip(line))
+				}
+			}
+			if width >= 38 && height >= 16 {
+				check()
+			}
+		}
 	}
 }
 

@@ -46,11 +46,11 @@ func (d *Dashboard) draw() {
 		d.frame = out.part(0, d.height)
 		return
 	}
-	var out *sheet
+	out := d.drawUnasked()
 	if d.week != nil {
-		out = d.drawWeek()
+		out.below(d.drawWeek(d.height - out.height()))
 	} else {
-		out = d.header()
+		out.below(d.header())
 		below := d.footer()
 		out.below(d.body(d.height - out.height() - below.height()))
 		out.below(below)
@@ -60,6 +60,28 @@ func (d *Dashboard) draw() {
 		out.cover(top, x, y)
 	}
 	d.frame = out.part(0, d.height)
+}
+
+// drawUnasked says for what Claude now finishes without asking. It's on top of every screen, because an instruction to
+// Claude can't prevent that change, so you have to see it. All of it is one target for a finger.
+func (d *Dashboard) drawUnasked() *sheet {
+	out := newSheet(d.width)
+	d.escConfirms = len(d.unasked) > 0 && d.nothingToClose()
+	if len(d.unasked) == 0 {
+		return out
+	}
+	l := d.look
+	ok := l.strong(plain, "OK") + " "
+	if d.escConfirms && d.width >= stacked {
+		ok = l.as(quiet, "esc") + "  " + ok
+	}
+	lines := wrap("Claude now merges and approves by itself for "+board.And(d.unasked)+".", d.width-ansi.StringWidth(ok)-3)
+	for i, line := range lines {
+		lines[i] = " " + l.strong(needs, line)
+	}
+	lines[0] = spread(lines[0], ok, d.width)
+	out.addFor(action{verb: seenUnasked}, lines...)
+	return out
 }
 
 func (d *Dashboard) body(height int) *sheet {
@@ -220,7 +242,7 @@ func (d *Dashboard) footer() *sheet {
 		line.putFor(action{verb: found}, "  "+l.strong(plain, "Done")+"  ")
 		line.onto(out, "")
 		return out
-	case d.notice != "" && d.now().Before(d.until):
+	case d.saying():
 		out.add(d.joined("┴"))
 		for _, line := range wrap(d.notice, d.width-2) {
 			out.addFor(action{verb: back}, " "+l.as(plain, line))

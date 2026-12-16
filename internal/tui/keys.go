@@ -46,6 +46,9 @@ func bindings(keys config.Keys) []binding {
 func (d *Dashboard) press(key string) (action, bool) {
 	switch key {
 	case "esc":
+		if d.escConfirms {
+			return action{verb: seenUnasked}, true
+		}
 		return action{verb: back}, true
 	case "left", "right":
 		if d.week != nil {

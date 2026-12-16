@@ -111,6 +111,16 @@ func TestWhatCanBeWrong(t *testing.T) {
 				return []skills.Skill{{Name: "defend", State: skills.Outdated, Stale: true}}, nil
 			}
 		}, doctor.Hint, "/defend from another version", "skills install"},
+		"no helper and old skills": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) {
+				return []skills.Skill{{Name: "attack", State: skills.Outdated, Stale: true}, {Name: "defend", State: skills.Current}, {Name: "riposte"}}, nil
+			}
+		}, doctor.Hint, "/riposte missing, /attack from another version", "skills install"},
+		"one missing, one old": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) {
+				return []skills.Skill{{Name: "attack"}, {Name: "defend", State: skills.Outdated, Stale: true}}, nil
+			}
+		}, doctor.Problem, "/attack missing, /defend from another version", "skills install"},
 		"unreadable skills": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) { return nil, errors.New("no access") }
 		}, doctor.Problem, "no access", "skills install"},
