@@ -38,6 +38,11 @@ func ParseRepository(text string) (Repository, error) {
 // Repository returns the repository that the pull request belongs to.
 func (r Ref) Repository() Repository { return Repository{Owner: r.Owner, Name: r.Repo} }
 
+// Same compares like GitHub, where upper and lower case don't matter.
+func (r Ref) Same(other Ref) bool {
+	return r.Number == other.Number && r.Repository().Same(other.Repository())
+}
+
 func (r Ref) String() string { return fmt.Sprintf("%s/%s#%d", r.Owner, r.Repo, r.Number) }
 
 // URL is the pull request's page on GitHub.

@@ -29,3 +29,16 @@ type Seen struct {
 	Keys   string
 	At     int64
 }
+
+type Session struct {
+	ID      int64
+	Owner   string
+	Repo    string
+	Number  int64
+	Role    string
+	Claude  string
+	Tab     string
+	Started int64
+	Touched int64
+	Ended   int64
+}

@@ -12,7 +12,7 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Being built.** The engine that follows a pull request works (`riposte state`, `watch`, `history`), and so do the setup (`riposte setup`, `doctor`) and the two skills (`riposte skills install`). The dashboard comes next, so the pictures still show the plan. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Being built.** The engine that follows a pull request works (`riposte state`, `watch`, `history`), as do the setup (`riposte setup`, `doctor`) the two skills (`riposte skills install`) and their sessions (`riposte start`, `sessions`, `go`, `stop`). The dashboard comes next, so the pictures still show the plan. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
 
 ## Why
 

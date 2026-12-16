@@ -36,8 +36,8 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/hold` | Hold, go ahead, not yet | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
-| `internal/host/rex`, `internal/host/plain` | Tabs, status, jumping, links | Edge |
-| `internal/claude` | Turns facts into the report's sentences | Edge |
+| `internal/host/rex` | Opens tabs, jumps to them and closes them | Edge |
+| `internal/claude` | What Claude Code's sessions are doing, background sessions, and later the report's sentences | Edge |
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
 | `internal/alert` | Notifications and sounds | Edge |
@@ -61,6 +61,8 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte` | You | Opens the dashboard |
 | `riposte list [--json]` | You, scripts | The same list as plain sentences |
 | `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
+| `riposte sessions` | You | What Claude is doing on which PR |
+| `riposte go <pr>` / `stop <pr>` | You, scripts | Takes you to its session / ends it after a yes |
 | `riposte week [2026-W51]` | You | Writes the weekly report |
 | `riposte setup` / `doctor` | You | First run / checks that everything fits together |
 | `riposte skills install\|status` | You | Puts the two skills in `~/.claude/skills` |
@@ -89,11 +91,13 @@ The overview runs every minute while the dashboard has focus and every five minu
 | | In Rex | In other terminals |
 |---|---|---|
 | Start | `rex window new` in the repo's session | `claude --bg` in the repo's folder |
-| Status | One `rex events --all --json` stream | `claude agents --json`, every three seconds while visible |
-| Go there | Focus the tab | Pause the dashboard, `claude attach`, come back after |
+| Status | `claude agents --json`, every three seconds while visible | The same |
+| Go there | Focus the tab, and switch the device in use to its session | Pause the dashboard, `claude attach`, come back after |
 | Stop | Close the tab | `claude stop` |
 
-A session is linked to its PR by the skill's own commands: `riposte state` and `riposte watch` run inside the session, so they know its tab (`REX_BLOCK`) and its ID (`CLAUDE_CODE_SESSION_ID`) and write both down. That's why sessions you started by hand show up too, and why nothing depends on tab names.
+`claude agents --json` lists the sessions in terminals as well as those in the background, says whether each is busy, idle or waiting, and for what. It takes under a tenth of a second.
+
+A session is linked to its PR by the skill's own commands: `riposte state`, `watch` and `hold` run inside the session, so they know its tab (`REX_BLOCK`) and its ID (`CLAUDE_CODE_SESSION_ID`) and write both down. While `watch` and `hold` wait, they renew that every 30 seconds. An idle session without a fresh sign of life has stopped. That's why sessions you started by hand show up too, and why nothing depends on tab names.
 
 | What Riposte sees | What it shows |
 |---|---|
@@ -147,7 +151,7 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 |---|---|---|
 | `snapshot` | The last known state of each PR | Until it closes |
 | `seen` | What each role has already been told | Until `done` |
-| `session` | Which Claude session belongs to which PR | 1 year |
+| `sessions` | Which Claude session belongs to which PR | 1 year |
 | `holds` | Open and decided holds | 1 year |
 | `event` | Facts for the history and the week: who, what, when | 1 year |
 | `question` | What Claude asked, and what you answered | 1 year |
@@ -193,11 +197,11 @@ A typo is an error that names the line and the closest valid setting. The dashbo
 ## Rex, in depth
 
 - **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per alert, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
-- **Going to a tab in another session** uses Rex's `session.select`, which needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
+- **Going to a tab in another session** uses Rex's `session.select` on the device you're typing on, which Rex knows as the owner of Riposte's terminal. This needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
 - **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists what needs you in Rex's command palette. You add the line that loads it.
 - **After a restart** of Rex, the dashboard comes back by itself through the [resume protocol](https://www.superlogical.com/rex/docs/build/program-resume).
 
-Other terminals use the same interface with a plain implementation: background sessions, system notifications and the terminal bell.
+Other terminals use the same interface with Claude Code's background sessions, plus system notifications and the terminal bell.
 
 ## Choices
 
@@ -289,13 +293,16 @@ Facts this design leans on. The first group was tested on a Mac with Rex 1.0.1 a
 |---|---|
 | One Rex stream reports status changes in every session | ✅ Works |
 | Rex shows status records from any program, one per PR | ✅ Works |
+| `claude agents --json` also lists sessions in terminals | ✅ Works with 2.1.348. The documentation only promises background ones. |
+| A new tab's session gets the ID that Riposte chose | ✅ Works. Background sessions choose their own and print it. |
+| Rex knows which device uses a terminal | ✅ Its owner, in `rex session inspect` |
 | Arguments with quotes, `$` and backticks reach a new tab unchanged | ✅ Works |
 | The two-step refresh costs 2 points plus 1 per change | ✅ Measured |
 | The rules give the same answers as the Python script | ✅ Same on 35 real PRs and on 840 made-up situations |
 | `gh event listen` works for this account | ✅ Works, but it's a preview. The fallback covers its absence. |
 | Taps on the phone arrive as clicks | ❓ Needs a phone |
 | Terminal links open on the phone itself | ❓ Needs a phone |
-| `session.select` reaches the device in use, with Remote Control on | ❓ Needs the setting |
+| `session.select` reaches the device in use, with Remote Control on | ❓ Needs the setting. Without it, you're told which session to open. |
 | A session in auto mode may merge after a "go" | ❓ Needs one real PR. Otherwise it hands you the command. |
 
 The open ones are the first task of their release, before anything is built on them.

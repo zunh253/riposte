@@ -12,25 +12,20 @@ import (
 
 // StartHold opens a hold. One that's still open for the same pull request ends, because the newest session knows best.
 func (s *Store) StartHold(ctx context.Context, h hold.Hold) (int64, error) {
-	fail := func(err error) (int64, error) { return 0, fmt.Errorf("hold %s: %w", h.Ref, err) }
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fail(err)
-	}
-	defer func() { _ = tx.Rollback() }() // does nothing after a commit
-
-	queries, now := s.queries.WithTx(tx), h.Started.Unix()
-	if err := queries.ReplaceHold(ctx, query.ReplaceHoldParams{Ended: now, Owner: h.Ref.Owner, Repo: h.Ref.Repo, Number: int64(h.Ref.Number)}); err != nil {
-		return fail(err)
-	}
-	id, err := queries.StartHold(ctx, query.StartHoldParams{
-		Owner: h.Ref.Owner, Repo: h.Ref.Repo, Number: int64(h.Ref.Number), Kind: string(h.Kind), Head: h.Head, Text: h.Text, Started: now, Renewed: now,
+	var id int64
+	err := s.inTransaction(ctx, func(queries *query.Queries) error {
+		now := h.Started.Unix()
+		if err := queries.ReplaceHold(ctx, query.ReplaceHoldParams{Ended: now, Owner: h.Ref.Owner, Repo: h.Ref.Repo, Number: int64(h.Ref.Number)}); err != nil {
+			return err
+		}
+		var err error
+		id, err = queries.StartHold(ctx, query.StartHoldParams{
+			Owner: h.Ref.Owner, Repo: h.Ref.Repo, Number: int64(h.Ref.Number), Kind: string(h.Kind), Head: h.Head, Text: h.Text, Started: now, Renewed: now,
+		})
+		return err
 	})
 	if err != nil {
-		return fail(err)
-	}
-	if err := tx.Commit(); err != nil {
-		return fail(err)
+		return 0, fmt.Errorf("hold %s: %w", h.Ref, err)
 	}
 	return id, nil
 }
@@ -107,12 +102,4 @@ func toHold(row query.Hold) hold.Hold {
 		Decision: hold.Decision(row.Decision), Note: row.Note, Decided: moment(row.Decided),
 		Outcome: hold.Outcome(row.Outcome), Ended: moment(row.Ended),
 	}
-}
-
-// moment turns Unix seconds into a time. 0 stands for never.
-func moment(seconds int64) time.Time {
-	if seconds == 0 {
-		return time.Time{}
-	}
-	return time.Unix(seconds, 0).UTC()
 }

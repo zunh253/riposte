@@ -207,6 +207,14 @@ type Check struct {
 	Required bool
 }
 
+// MyRole is your side of this pull request.
+func (p PR) MyRole() Role {
+	if p.Me.Login == p.Author.Login {
+		return Author
+	}
+	return Reviewer
+}
+
 // ShortHead is the head commit as people write it.
 func (p PR) ShortHead() string { return short(p.Head) }
 

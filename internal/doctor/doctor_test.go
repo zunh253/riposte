@@ -80,9 +80,10 @@ func TestWhatCanBeWrong(t *testing.T) {
 		"offline": {func(_ *testing.T, p *doctor.Parts) {
 			p.Viewer = func(context.Context) (pull.Person, error) { return pull.Person{}, errors.New("can't connect") }
 		}, doctor.Problem, "can't connect", "without GitHub"},
-		"no gh":     {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh") }, doctor.Problem, "gh isn't installed", "cli.github.com"},
-		"old gh":    {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh event") }, doctor.Hint, "can't listen for events", "Update it"},
-		"no claude": {func(_ *testing.T, p *doctor.Parts) { p.Run = without("claude") }, doctor.Problem, "claude isn't installed", "claude.com"},
+		"no gh":      {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh") }, doctor.Problem, "gh isn't installed", "cli.github.com"},
+		"old gh":     {func(_ *testing.T, p *doctor.Parts) { p.Run = without("gh event") }, doctor.Hint, "can't listen for events", "Update it"},
+		"no claude":  {func(_ *testing.T, p *doctor.Parts) { p.Run = without("claude") }, doctor.Problem, "claude isn't installed", "claude.com"},
+		"old claude": {func(_ *testing.T, p *doctor.Parts) { p.Run = without("claude agents") }, doctor.Problem, "can't list its sessions", "claude update"},
 		"no skills": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack"}, {Name: "defend"}}, nil }
 		}, doctor.Problem, "/attack and /defend missing", "skills install"},

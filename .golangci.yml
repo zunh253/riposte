@@ -85,6 +85,8 @@ linters:
               desc: flows define the interface they need, main connects it
             - pkg: github.com/zunh253/riposte/internal/store
               desc: flows define the interface they need, main connects it
+            - pkg: github.com/zunh253/riposte/internal/claude
+              desc: flows define the interface they need, main connects it
             - pkg: github.com/zunh253/riposte/internal/tui
               desc: screens use flows, not the other way round
         programs-start-in-one-place:

@@ -16,6 +16,7 @@ import (
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
 )
@@ -50,6 +51,9 @@ type Memory interface {
 	Forget(ctx context.Context, ref pull.Ref) error
 	HoldsOf(ctx context.Context, ref pull.Ref) ([]hold.Hold, error)
 	hold.Memory
+	session.Memory
+	session.Linker
+	UnlinkSession(ctx context.Context, ref pull.Ref, claude string, now time.Time) error
 	Close() error
 }
 
@@ -76,6 +80,12 @@ type World struct {
 	// Parts are what doctor checks.
 	Parts  doctor.Parts
 	Skills skills.Skills
+	// Inside is the Claude session that the command runs in.
+	Inside Inside
+	// Desk starts and finds Claude sessions.
+	Desk func(memory session.Memory, settings config.Config) session.Desk
+	// Hand gives this terminal to another program until that ends.
+	Hand func(ctx context.Context, command []string) error
 
 	// answers reads In line by line. There's only one, because a reader takes more than it returns.
 	answers *bufio.Reader
@@ -87,9 +97,15 @@ type commands struct {
 	Hold    holdCommand    `cmd:"" help:"Wait until the user gives the go-ahead for a merge or an approval."`
 	History historyCommand `cmd:"" help:"Show who did what, and when."`
 	Done    doneCommand    `cmd:"" help:"Stop following a pull request."`
-	Setup   setupCommand   `cmd:"" help:"Propose a configuration, and save it if you agree."`
-	Doctor  doctorCommand  `cmd:"" help:"Check that everything works."`
-	Skills  skillsCommand  `cmd:"" help:"The Claude Code skills that come with Riposte."`
+
+	Start    startCommand    `cmd:"" help:"Start Claude on a pull request: attack a teammate's, or defend your own."`
+	Sessions sessionsCommand `cmd:"" help:"Show what Claude is doing."`
+	Go       goCommand       `cmd:"" help:"Go to the Claude session of a pull request."`
+	Stop     stopCommand     `cmd:"" help:"Stop the Claude session of a pull request."`
+
+	Setup  setupCommand  `cmd:"" help:"Propose a configuration, and save it if you agree."`
+	Doctor doctorCommand `cmd:"" help:"Check that everything works."`
+	Skills skillsCommand `cmd:"" help:"The Claude Code skills that come with Riposte."`
 
 	Version kong.VersionFlag `help:"Show the version."`
 }
