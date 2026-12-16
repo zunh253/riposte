@@ -11,6 +11,7 @@
  o         Open in the browser
  x         Stop Claude
  /         Find
+ w         The week, and its report
  r         Refresh
  ?         All keys
  q         Quit
@@ -25,7 +26,6 @@
  ╭──────────────────────────────────────╮
  │                 Back                 │
  ╰──────────────────────────────────────╯
-
 
 
 

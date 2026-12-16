@@ -16,7 +16,7 @@ func DefaultKeys() Keys {
 		"up": {"up", "k"}, "down": {"down", "j"}, "main": {"enter"},
 		"go_ahead": {"g"}, "not_yet": {"n"}, "start": {"a", "d"}, "start_auto": {"A", "D"},
 		"claude": {"t"}, "browser": {"o"}, "stop": {"x"},
-		"find": {"/"}, "refresh": {"r"}, "help": {"?"}, "quit": {"q"},
+		"find": {"/"}, "week": {"w"}, "refresh": {"r"}, "help": {"?"}, "quit": {"q"},
 	}
 }
 

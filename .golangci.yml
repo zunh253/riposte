@@ -79,6 +79,7 @@ linters:
             - "**/internal/question/**"
             - "**/internal/setup/**"
             - "**/internal/doctor/**"
+            - "**/internal/weekly/**"
             - "!$test"
           deny:
             - pkg: github.com/zunh253/riposte/internal/github

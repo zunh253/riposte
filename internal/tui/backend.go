@@ -12,6 +12,8 @@ import (
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/question"
 	"github.com/zunh253/riposte/internal/session"
+	"github.com/zunh253/riposte/internal/week"
+	"github.com/zunh253/riposte/internal/weekly"
 )
 
 // Backend is everything that the dashboard knows and can do. Its methods are called in the background, several at once.
@@ -37,6 +39,15 @@ type Backend interface {
 	Announce(ctx context.Context, reasons []alert.Reason, now alert.Moment) (announce []alert.Reason, known alert.Known, err error)
 	// Alert gets your attention with the tools of the system. It fails where you wouldn't notice.
 	Alert(ctx context.Context, it alert.Alert, notify, sound bool) error
+	// WeekSoFar returns what's known about a week without asking GitHub. Week asks.
+	WeekSoFar(ctx context.Context, w week.Week) (week.Numbers, weekly.State, error)
+	Week(ctx context.Context, w week.Week) (week.Numbers, error)
+	// Report returns the report about a week, if it was written.
+	Report(ctx context.Context, w week.Week) (weekly.Report, bool, error)
+	// WriteReport writes it. The list is for what's stuck and what comes next.
+	WriteReport(ctx context.Context, w week.Week, list board.List) (weekly.Report, error)
+	// Editor is the command that opens a file for you.
+	Editor(path string) ([]string, error)
 	// Browse opens a page on the device that you're using.
 	Browse(ctx context.Context, url string) error
 }

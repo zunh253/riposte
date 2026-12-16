@@ -75,7 +75,11 @@ func (d *Dashboard) attention() tea.Cmd {
 	for _, reason := range reasons {
 		this = append(this, reason.ID())
 	}
-	for _, row := range d.visible() {
+	rows := d.visible()
+	if d.week != nil { // then the list isn't on the screen
+		rows = nil
+	}
+	for _, row := range rows {
 		now.Shown[row.PR.Ref.Key()] = true
 		this = append(this, row.PR.Ref.Key())
 	}

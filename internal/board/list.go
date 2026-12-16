@@ -9,6 +9,9 @@ import (
 	"github.com/zunh253/riposte/internal/week"
 )
 
+// stuckAfter is how many working days somebody or something is waited for until that's worth a mention.
+const stuckAfter = 2
+
 // Row is one pull request in the list.
 type Row struct {
 	Item
@@ -21,7 +24,9 @@ type Row struct {
 	// Since is when it began to wait for that.
 	Since   time.Time
 	Overdue bool
-	Work    Work
+	// Stuck says that nothing has moved for longer than two working days.
+	Stuck bool
+	Work  Work
 }
 
 // Done is a pull request that was merged today.
@@ -85,7 +90,9 @@ func (r Rules) row(item Item, team string, work Work, now time.Time) Row {
 		Item: item, Team: team, Work: work,
 		Group: wait.reason.Group(), Reason: wait.reason, Sentence: wait.sentence, Since: wait.since,
 	}
-	row.Overdue = row.Group == NeedsYou && r.Calendar.Between(wait.since, now) > r.RespondWithin
+	waited := r.Calendar.Between(wait.since, now)
+	row.Overdue = row.Group == NeedsYou && waited > r.RespondWithin
+	row.Stuck = row.Group != WithClaude && row.Reason != ForDraft && waited > stuckAfter*r.Calendar.Day()
 	return row
 }
 

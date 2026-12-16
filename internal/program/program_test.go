@@ -3,6 +3,7 @@ package program_test
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,6 +25,11 @@ func play(part string, args []string) {
 	switch part {
 	case "echo":
 		_, _ = os.Stdout.WriteString(strings.Join(args, "|"))
+		os.Exit(0)
+	case "read":
+		folder, _ := os.Getwd()
+		text, _ := io.ReadAll(os.Stdin)
+		_, _ = os.Stdout.WriteString(filepath.Base(folder) + " " + string(text))
 		os.Exit(0)
 	case "fail":
 		_, _ = os.Stderr.WriteString("\x1b[31mno\x1b[0m\nway\n")
@@ -96,5 +102,14 @@ func TestFolders(t *testing.T) {
 	t.Setenv("PATH", tools+":/usr/bin:/bin")
 	if got, want := program.Folders("gh", "claude", "not-there", "sh"), tools+":/bin:/usr/bin"; got != want && got != tools+":/usr/bin:/bin" {
 		t.Errorf("got %s", got)
+	}
+}
+
+func TestFeed(t *testing.T) {
+	t.Parallel()
+	folder := t.TempDir()
+	out, err := program.Feed(t.Context(), folder, "what it reads", self(t), "play", "read")
+	if want := filepath.Base(folder) + " what it reads"; err != nil || string(out) != want {
+		t.Errorf("got %q, %v", out, err)
 	}
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/tui"
 	"github.com/zunh253/riposte/internal/week"
+	"github.com/zunh253/riposte/internal/weekly"
 )
 
 // pace is how long Claude takes for anything here.
@@ -34,6 +35,7 @@ type World struct {
 	plans   []plan
 	changed chan struct{}
 	known   alert.Known
+	reports map[week.Week]weekly.Report
 }
 
 type plan struct {
@@ -43,7 +45,7 @@ type plan struct {
 
 // New makes the world as it is when you enter it.
 func New(now func() time.Time) *World {
-	w := &World{now: now, changed: make(chan struct{}, 1)}
+	w := &World{now: now, changed: make(chan struct{}, 1), reports: make(map[week.Week]weekly.Report)}
 	w.fill(now())
 	return w
 }

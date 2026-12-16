@@ -41,4 +41,4 @@
 
  [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ] [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────
- 1-9 Team   / Find   r Refresh   q Quit   ? All keys
+ 1-9 Team   / Find   w Week   r Refresh   q Quit   ? All keys

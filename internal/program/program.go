@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -38,14 +39,23 @@ func (e *Error) Error() string {
 
 // Run is the real Runner.
 func Run(ctx context.Context, name string, args ...string) ([]byte, error) {
-	return run(ctx, "", name, args...)
+	return run(ctx, "", nil, name, args...)
 }
 
 // In returns a Runner that starts programs in a folder.
 func In(folder string) Runner {
 	return func(ctx context.Context, name string, args ...string) ([]byte, error) {
-		return run(ctx, folder, name, args...)
+		return run(ctx, folder, nil, name, args...)
 	}
+}
+
+// Feeder starts a program in a folder and gives it something to read. Other users of the computer can see what a program
+// is started with, but not what it reads.
+type Feeder func(ctx context.Context, folder, input, name string, args ...string) ([]byte, error)
+
+// Feed is the real Feeder.
+func Feed(ctx context.Context, folder, input, name string, args ...string) ([]byte, error) {
+	return run(ctx, folder, strings.NewReader(input), name, args...)
 }
 
 // Hand gives this terminal to a program and waits until it ends. What you type goes to that program, Ctrl+C included, so
@@ -78,10 +88,10 @@ func Folders(names ...string) string {
 	return strings.Join(out, string(filepath.ListSeparator))
 }
 
-func run(ctx context.Context, folder, name string, args ...string) ([]byte, error) {
+func run(ctx context.Context, folder string, input io.Reader, name string, args ...string) ([]byte, error) {
 	var out, problems bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // G204: no shell, and callers pass only checked names and numbers
-	cmd.Stdout, cmd.Stderr, cmd.Dir = &out, &problems, folder
+	cmd.Stdin, cmd.Stdout, cmd.Stderr, cmd.Dir = input, &out, &problems, folder
 	// A grandchild that keeps the output open must not keep us waiting.
 	cmd.WaitDelay = 2 * time.Second
 

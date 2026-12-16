@@ -14,8 +14,8 @@
   │  o         Open in the browser                                           │n
   │  x         Stop Claude                                                   │
   │  /         Find                                                          │
+  │  w         The week, and its report                                      │
   │  r         Refresh                                                       │
-  │  ?         All keys                                                      │
   │     ▼ more                                                               │n
   │                                                                          │
   │   esc  Back                                                              │

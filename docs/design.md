@@ -2,7 +2,7 @@
 
 How Riposte looks, moves and speaks. What it does is in the [product spec](product.md).
 
-The pictures are drawn by the program itself, with made-up pull requests. `riposte --demo` shows the same thing live. The week isn't built yet, so that one is a plan.
+The pictures are drawn by the program itself, with made-up pull requests. `riposte --demo` shows the same thing live.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/dashboard-dark.svg">
@@ -106,31 +106,19 @@ The list changes while you use it, and some buttons can't be undone. So:
 
 ## The week
 
-```text
- WEEK 51   14 – 20 December                                   ‹ 50     52 ›
-────────────────────────────────────────────────────────────────────────────
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/week-dark.svg">
+  <img src="images/week-light.svg" width="740" alt="The numbers of week 51 in four parts: your pull requests, your reviews, Claude's share, and what's stuck. Each number has bars for eight weeks and a word such as faster or slower.">
+</picture>
 
- 🚀 YOUR PRS
-    Merged                                 9   ▃▄▄▅▃▆▅▇   most in 8 weeks
-    Open to merge, median            1 d 4 h   ▇▆▆▅▅▄▄▃   faster
-    Waiting for first review             5 h   ▃▃▄▃▅▅▆▇   slower
+Trends use words next to the bars, because "↑ 12%" doesn't say whether that's good. Only what got better is green. What got worse is said, not shouted.
 
- 👀 YOUR REVIEWS
-    Given                                 14   ▅▅▆▄▆▅▆▇
-    Your response, median             48 min   ▇▆▅▅▃▃▂▂   faster
-
- 🤖 CLAUDE'S SHARE
-    Rounds it handled                     31   ▁▁▂▃▅▅▆▇   needed you 6×
-
- 🧊 STUCK
-    web-app#88  Faster first paint              waiting for Aiko, 4 days
-
- ╭──────────────────────╮ ╭────────────╮
- │ r  Write the report  │ │ esc  Back  │
- ╰──────────────────────╯ ╰────────────╯
-```
-
-Trends use words next to the bars, because "↑ 12%" doesn't say whether that's good.
+- `←` and `→` go to other weeks, and so do the numbers in the corner. `Esc` goes back to the list.
+- The numbers known from last time are there at once. What's new is read behind them. The very first time there's nothing to show yet, so the screen says what it's doing and that it takes about 20 seconds.
+- `r` writes the report and `o` opens it. Until there is one, `Enter` writes it, and afterwards it opens it. You can go on working while Claude writes.
+- The screen says where the file is and how many places you should check.
+- On Friday afternoon a line above the list says that it's time. Once you've looked at the week, or the report exists, it's gone.
+- On a phone each number takes two lines, and the two buttons at the bottom are as wide as the screen.
 
 ## Colour
 
@@ -169,11 +157,12 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | `d` / `D` | Defend: hold / auto | `o` | Open in the browser |
 | `1`–`9`, `0` | One team, all teams | `x` | Stop the session (asks first) |
 | `/` | Find | `r` | Refresh |
-| `w` | The week | `?` | All keys |
+| `w` | The week, and back | `?` | All keys |
+| `←` `→` | In the week: another one | `r` `o` | In the week: write the report, open it |
 | `Page Up` `Page Down` | Scroll the details | `q` | Quit |
 | `Esc` | Back | | |
 
-Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `refresh`, `help` and `quit`.
+Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `week`, `refresh`, `help` and `quit`.
 
 ## States
 

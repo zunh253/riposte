@@ -200,10 +200,12 @@
 <text x="56.15" y="711.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Team</text>
 <text x="115.16" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">/</text>
 <text x="132.02" y="711.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Find</text>
-<text x="191.03" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">r</text>
-<text x="207.89" y="711.5" fill="#5B6470" textLength="59.01" lengthAdjust="spacingAndGlyphs">Refresh</text>
-<text x="292.19" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">q</text>
-<text x="309.05" y="711.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Quit</text>
-<text x="368.06" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">?</text>
-<text x="384.92" y="711.5" fill="#5B6470" textLength="67.44" lengthAdjust="spacingAndGlyphs">All keys</text>
+<text x="191.03" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">w</text>
+<text x="207.89" y="711.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Week</text>
+<text x="266.90" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">r</text>
+<text x="283.76" y="711.5" fill="#5B6470" textLength="59.01" lengthAdjust="spacingAndGlyphs">Refresh</text>
+<text x="368.06" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">q</text>
+<text x="384.92" y="711.5" fill="#5B6470" textLength="33.72" lengthAdjust="spacingAndGlyphs">Quit</text>
+<text x="443.93" y="711.5" fill="#1B1F24" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="460.79" y="711.5" fill="#5B6470" textLength="67.44" lengthAdjust="spacingAndGlyphs">All keys</text>
 </svg>

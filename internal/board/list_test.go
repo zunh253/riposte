@@ -64,6 +64,29 @@ func TestOverdue(t *testing.T) {
 	}
 }
 
+func TestStuck(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		item board.Item
+		ago  time.Duration
+		want bool
+	}{
+		"more than two working days": {plain(1, you, asked(mina, noon)), 49 * time.Hour, true},
+		"exactly two":                {plain(1, you, asked(mina, noon)), 48 * time.Hour, false},
+		"waiting for you":            {plain(1, jonas, asked(you, noon)), 49 * time.Hour, true},
+		"a draft can take its time":  {plain(1, you, draft), 500 * time.Hour, false},
+	} {
+		pr := &test.item.PR
+		pr.Opened, pr.PushedAt, pr.Commits = ago(test.ago), ago(test.ago), nil
+		for i := range pr.Requests {
+			pr.Requests[i].At = pr.Opened
+		}
+		if got := rules().Arrange([]board.Item{test.item}, nil, noon).Rows[0].Stuck; got != test.want {
+			t.Errorf("%s: got %v", name, got)
+		}
+	}
+}
+
 func TestDoneToday(t *testing.T) {
 	t.Parallel()
 	rounds := thread(true, comment(mina, ago(30*time.Hour)))

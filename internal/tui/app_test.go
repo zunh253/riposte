@@ -29,6 +29,7 @@ import (
 	"github.com/zunh253/riposte/internal/question"
 	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/tui"
+	"github.com/zunh253/riposte/internal/weekly"
 )
 
 var update = flag.Bool("update", false, "write the pictures instead of comparing them")
@@ -60,6 +61,10 @@ type world struct {
 	asks     func(*tui.Claude)
 	announce chan tui.Change
 	step     session.Step
+
+	stale    bool // the numbers of the week are known, apart from the newest
+	reported func(*weekly.Report)
+	editor   []string
 }
 
 func (w *world) note(format string, args ...any) {

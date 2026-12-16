@@ -19,7 +19,7 @@ func TestScreens(t *testing.T) {
 	t.Parallel()
 	for name, size := range map[string][2]int{"wide": {120, 42}, "stacked": {80, 44}, "classic": {80, 24}, "phone": {42, 40}} {
 		for state, keys := range map[string][]string{
-			"list": nil, "details": {"down", "down", "enter", "esc", "enter"}, "go-ahead": {"g"}, "not-yet": {"n"}, "stop": {"x"}, "help": {"?"}, "find": {"/", "f", "o", "r"},
+			"list": nil, "details": {"down", "down", "enter", "esc", "enter"}, "go-ahead": {"g"}, "not-yet": {"n"}, "stop": {"x"}, "help": {"?"}, "find": {"/", "f", "o", "r"}, "week": {"w"},
 		} {
 			t.Run(name+" "+state, func(t *testing.T) {
 				t.Parallel()
@@ -70,7 +70,7 @@ func TestStates(t *testing.T) {
 func TestAnySize(t *testing.T) {
 	t.Parallel()
 	for state, keys := range map[string][]string{
-		"list": nil, "question": {"down", "down", "enter"}, "go-ahead": {"g"}, "not yet": {"n"}, "writing": {"n", "r", "x"}, "help": {"?"}, "find": {"/", "a"},
+		"list": nil, "question": {"down", "down", "enter"}, "go-ahead": {"g"}, "not yet": {"n"}, "writing": {"n", "r", "x"}, "help": {"?"}, "find": {"/", "a"}, "week": {"w"},
 	} {
 		t.Run(state, func(t *testing.T) {
 			t.Parallel()

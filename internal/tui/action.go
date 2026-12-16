@@ -35,6 +35,10 @@ const (
 	write
 	leave
 	confirm
+	showWeek
+	otherWeek
+	writeReport
+	openReport
 )
 
 // action is a verb with what it's about.

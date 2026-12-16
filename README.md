@@ -12,7 +12,7 @@ Riposte is a terminal dashboard for people who write and review code across seve
 </p>
 
 > [!NOTE]
-> 🚧 **Nearly there.** The dashboard, the alerts, the two skills and the setup work. The weekly report comes next, and there's no release to download yet. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
+> 🚧 **Nearly there.** Everything works: the dashboard, the alerts, the week and its report, the two skills and the setup. What's missing is a release to download. Follow along in the [milestones](https://github.com/zunh253/riposte/milestones).
 
 ## Try it
 
@@ -73,7 +73,7 @@ The same running dashboard, with buttons made for thumbs.
 - 🔒 **Read-only.** Riposte can't merge, approve or comment. Only your Claude session can, after you said so.
 - 🏠 **Local.** No server, no account, no analytics.
 - 📦 **One small Go program.** No background service.
-- 📊 **A look back.** The numbers of your week, and a draft of your weekly report.
+- 📊 **A look back.** The numbers of your week, each with a trend, and a [draft of your weekly report](docs/product.md#the-week).
 
 ## What's planned
 

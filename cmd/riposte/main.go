@@ -56,7 +56,8 @@ func world(place config.Place) cli.World {
 	if path := self(); terminal.Here != "" && len(path) > 0 {
 		shortcut = rex.Shortcut{Config: place.Rex(), Riposte: path[0], Env: surroundings(os.Getenv)}
 	}
-	browser := host.Browser{Run: program.Run, System: runtime.GOOS, Remote: os.Getenv("SSH_CONNECTION") != ""}
+	remote := os.Getenv("SSH_CONNECTION") != ""
+	browser := host.Browser{Run: program.Run, System: runtime.GOOS, Remote: remote}
 	if terminal.Here != "" {
 		browser.Device = terminal.Browse
 	}
@@ -93,9 +94,11 @@ func world(place config.Place) cli.World {
 		Self:      self(),
 		Shortcut:  shortcut,
 		Announcer: host.Announcer{
-			Run: program.Run, System: runtime.GOOS, Remote: os.Getenv("SSH_CONNECTION") != "", Folder: filepath.Join(place.Data(), "sounds"),
+			Run: program.Run, System: runtime.GOOS, Remote: remote, Folder: filepath.Join(place.Data(), "sounds"),
 		},
-		Front: terminal.Front,
+		Pen:    claude.Pen{Feed: program.Feed, Folder: os.TempDir()},
+		Editor: host.Editor{Env: os.Getenv, System: runtime.GOOS, Remote: remote}.Command,
+		Front:  terminal.Front,
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()

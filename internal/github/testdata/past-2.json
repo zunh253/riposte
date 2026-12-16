@@ -1,0 +1,6 @@
+{"data": {
+  "rateLimit": {"remaining": 4300},
+  "viewer": {"login": "aiko", "name": "Aiko"},
+  "search": {"pageInfo": {"hasNextPage": false}, "nodes": [
+    {"number": 96, "title": "Long", "createdAt": "2026-12-01T10:00:00Z", "author": null, "repository": {"name": "web-app", "owner": {"login": "acme"}},
+      "commits": {"nodes": []}, "timelineItems": {"pageInfo": {"hasPreviousPage": true}, "nodes": []}}]}}}
