@@ -14,7 +14,8 @@ import (
 	"slices"
 	"time"
 
-	_ "modernc.org/sqlite" // the database driver
+	"modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
 
 	"github.com/zunh253/riposte/internal/pull"
 	"github.com/zunh253/riposte/internal/store/query"
@@ -37,10 +38,30 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	}
 	// One connection is enough for single, short statements, and it can't block itself.
 	db.SetMaxOpenConns(1)
-	if err := migrate(ctx, db); err != nil {
+	if err := patiently(ctx, func() error { return migrate(ctx, db) }); err != nil {
 		return nil, errors.Join(fmt.Errorf("open the database %s: %w", path, err), db.Close())
 	}
 	return &Store{db: db, queries: query.New(db)}, nil
+}
+
+// patiently tries again while other processes are in the way. SQLite waits by itself for most things, but not for the
+// switch to the shared mode, which happens once when several processes create the database together.
+func patiently(ctx context.Context, do func() error) error {
+	const (
+		pause = 20 * time.Millisecond
+		tries = 250
+	)
+	for try := 1; ; try++ {
+		err := do()
+		if problem, ok := errors.AsType[*sqlite.Error](err); !ok || problem.Code()&0xff != sqlite3.SQLITE_BUSY || try == tries {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return errors.Join(err, ctx.Err())
+		case <-time.After(pause):
+		}
+	}
 }
 
 // prepare creates the file before SQLite does, because SQLite would let others read it.
