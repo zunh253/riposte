@@ -9,6 +9,7 @@ A personal terminal dashboard for pull requests, in Go. It shows which ones need
 | What should it do, exactly? | `openspec/specs/` (built) and `openspec/changes/` (planned). These win over everything else. |
 | Why, and for whom? | `docs/product.md` |
 | How does it look and speak? | `docs/design.md` |
+| What can be set? | `docs/configuration.md` |
 | How is it built? | `docs/architecture.md` |
 | What could go wrong? | `docs/security.md` |
 | What's next? | GitHub issues and milestones |

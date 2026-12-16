@@ -34,7 +34,7 @@ type Proposal struct {
 }
 
 // ErrNothingFound says that there's nothing to propose from.
-var ErrNothingFound = errors.New("you have no pull requests from the last 90 days to learn from. Write the file by hand: https://github.com/zunh253/riposte/blob/main/docs/architecture.md#configuration")
+var ErrNothingFound = errors.New("you have no pull requests from the last 90 days to learn from. Write the file by hand: https://github.com/zunh253/riposte/blob/main/docs/configuration.md")
 
 // Propose works out the configuration. Pass the current one, or nil if there's none.
 func Propose(ctx context.Context, sources Sources, current *config.Config, home string, now time.Time) (Proposal, error) {

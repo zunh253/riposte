@@ -43,6 +43,31 @@ riposte alert            # shows how an alert looks and sounds
 
 </details>
 
+## Make it yours
+
+Your teams, repos, working hours, alerts and keys are in one file, `~/.config/riposte/config.toml`. You don't have to write it: `riposte setup` proposes one from your recent PRs and saves it after a yes.
+
+```toml
+owners = ["acme"]             # whose repos to look at
+
+[[team]]
+key = "WEB"                   # a tab for PRs like "WEB-311 Mark months"
+repos = ["acme/web-app"]      # and for those without a key
+
+[[repo]]
+name = "acme/web-app"
+folder = "~/code/web-app"     # where Claude works on it
+
+[alerts]
+quiet = "18:00-08:30"         # no notifications and sounds in the evening
+```
+
+- **Change it** in any editor. An open dashboard follows as soon as you save.
+- **New repo or team?** Run `riposte setup` again. It only adds what's missing.
+- **Something's off?** `riposte doctor` checks the file and the folders, and mistakes come with their line and a suggestion.
+
+📖 [Every setting, with its default](docs/configuration.md)
+
 ## Why
 
 A pull request is rarely hard. It's just never finished. Someone comments, you fix it, they look again, `main` moves, CI fails, and each time it waits for someone who doesn't know that it's their turn.
@@ -96,6 +121,7 @@ The same running dashboard, with buttons made for thumbs.
 
 ## Read more
 
+- [Configuration](docs/configuration.md): every setting, and what to do when something's off
 - [Product spec](docs/product.md): what it does, and what it won't
 - [Design spec](docs/design.md): screens, colours, words
 - [Tech spec](docs/architecture.md): how it's built, and why
