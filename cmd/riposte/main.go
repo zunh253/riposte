@@ -7,10 +7,12 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"syscall"
 	"time"
 
+	"github.com/charmbracelet/x/term"
 	"github.com/google/uuid"
 
 	"github.com/zunh253/riposte/internal/claude"
@@ -19,6 +21,7 @@ import (
 	"github.com/zunh253/riposte/internal/doctor"
 	"github.com/zunh253/riposte/internal/git"
 	"github.com/zunh253/riposte/internal/github"
+	"github.com/zunh253/riposte/internal/host"
 	"github.com/zunh253/riposte/internal/host/rex"
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/pull"
@@ -26,6 +29,7 @@ import (
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
 	"github.com/zunh253/riposte/internal/store"
+	"github.com/zunh253/riposte/internal/tui"
 	content "github.com/zunh253/riposte/skills"
 )
 
@@ -48,6 +52,10 @@ func world(place config.Place) cli.World {
 		Content: content.Content, Folder: place.ClaudeSkills(), Backups: filepath.Join(place.Data(), "old-skills"), Version: buildVersion(),
 	}
 	terminal := rex.Rex{Run: program.Run, Here: os.Getenv("REX_BLOCK")}
+	browser := host.Browser{Run: program.Run, System: runtime.GOOS, Remote: os.Getenv("SSH_CONNECTION") != ""}
+	if terminal.Here != "" {
+		browser.Device = terminal.Browse
+	}
 	assistant := claude.Claude{Run: program.Run, Elsewhere: program.In}
 	return cli.World{
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
@@ -74,7 +82,11 @@ func world(place config.Place) cli.World {
 				InRex: terminal.Here != "", Config: settings, Now: time.Now, NewID: uuid.NewString,
 			}
 		},
-		Hand: program.Hand,
+		Hand:      program.Hand,
+		Terminal:  term.IsTerminal(os.Stdin.Fd()) && term.IsTerminal(os.Stdout.Fd()),
+		Dashboard: tui.Run,
+		Browse:    browser.Open,
+		Self:      self(),
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()
@@ -91,6 +103,15 @@ func world(place config.Place) cli.World {
 			Skills:  claudeSkills.Status,
 		},
 	}
+}
+
+// self is the command that brings the dashboard back after a restart of the terminal.
+func self() []string {
+	path, err := os.Executable()
+	if err != nil {
+		return nil // then it doesn't come back by itself
+	}
+	return []string{path}
 }
 
 func buildVersion() string {

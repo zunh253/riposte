@@ -1,0 +1,42 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
+─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+                                                                     │
+ 🔔 NEEDS YOU  3                                                     │ WEB-311 Mark months held at the floor
+                                                                     │ Jonas · web-app#95 · opened Tue · round 1
+   design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
+   Ready to merge                                              2 min │ 🙋 Claude asks  12 min
+                                                                     │
+   api#121  Rate limit the export endpoint        Mina  ──────   –   │ Months below 1 day: should the export round them
+   Mina asks for a review                               overdue, 3 d │ up, or leave them out?
+                                                                     │ The issue only says "show every month", and Mina
+▌  web-app#95  Mark mo╭──────────────────────────────────────────────────────────────────────────╮ntly.
+▌  Claude asks: Months│                                                                          │
+▌  them up, or leave t│  WEB-311 Mark months held at the floor                                   │ended)
+                      │  web-app#95                                                              │
+ 🤖 WITH CLAUDE  1    │                                                                          │ds
+                      │  🙋 Claude asks  12 min                                                  │
+   api#117  Forecast r│                                                                          │
+   Reviewing the fixes│  Months below 1 day: should the export round them up, or leave them      │
+                      │  out?                                                                    │
+ ⏳ WAITING  2        │  The issue only says "show every month", and Mina and Jonas read that    │
+                      │  differently.                                                            │
+   web-app#88  Faster │                                                                          │
+   Waiting for Aiko to│   1    Round them up (recommended)                                       │
+                      │   2    Leave them out                                                    │
+   web-app#85  Keyboar│   r    Reply in your own words                                           │ed 1 commit
+   Draft              │   l    Let Claude decide                                                 │ented
+                      │   esc  Cancel                                                            │ted changes, 4 points
+ 🎉 DONE TODAY  1     │                                                                          │d you for a review
+                      ╰──────────────────────────────────────────────────────────────────────────╯ed it
+   api#109  Cache the exchange rates                    merged 14:22 │
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │ ╭─────────────╮ ╭─────────────╮ ╭──────────────╮
+                                                                     │ │  ⏎  Answer  │ │  t  Claude  │ │  o  Browser  │
+                                                                     │ ╰─────────────╯ ╰─────────────╯ ╰──────────────╯
+                                                                     │ ╭───────────╮
+                                                                     │ │  x  Stop  │
+                                                                     │ ╰───────────╯
+─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
+ 1-9 Team   / Find   r Refresh   q Quit   ? All keys

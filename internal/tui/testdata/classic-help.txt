@@ -1,0 +1,24 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
+──╭──────────────────────────────────────────────────────────────────────────╮──
+  │                                                                          │
+  │  Keys                                                                    │
+  │                                                                          │
+▌ │  ↑ k       Up                                                            │
+▌ │  ↓ j       Down                                                          │n
+  │  ⏎         The main button, never "go ahead"                             │
+  │  g         Go ahead: merge or approve                                    │
+  │  n         Not yet, send it back                                         │d
+  │  a d       Start Claude: attack or defend                                │
+  │  A D       The same, and Claude finishes by itself                       │
+  │  t         Go to Claude                                                  │
+  │  o         Open in the browser                                           │n
+  │  x         Stop Claude                                                   │
+  │  /         Find                                                          │
+  │  r         Refresh                                                       │
+  │  ?         All keys                                                      │
+  │     ▼ more                                                               │n
+  │                                                                          │
+  │   esc  Back                                                              │
+  │                                                                          │
+──╰──────────────────────────────────────────────────────────────────────────╯──
+ g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

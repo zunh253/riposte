@@ -2,7 +2,7 @@
 
 How Riposte looks, moves and speaks. What it does is in the [product spec](product.md).
 
-The screens below are drawn at their real character size. They're the target, not a recording: nothing here is built yet.
+The pictures are drawn by the program itself, with made-up pull requests. `riposte --demo` shows the same thing live. The week isn't built yet, so that one is a plan.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/dashboard-dark.svg">
@@ -17,43 +17,10 @@ The screens below are drawn at their real character size. They're the target, no
 
 ## The main screen
 
-```text
- RIPOSTE    All 3   WEB 1   API 1   KIT 1                                                      updated 8 s ago
-────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────
-                                                                │
- 🔔 NEEDS YOU  3                                                │ KIT-205 Tooltips for touch screens
-                                                                │ yours · design-kit#166 · opened Mon 14 Dec
-▌  design-kit#166  Tooltips for touch screens  you  ━━━━━━  4/4 │
-▌  Ready to merge                                         2 min │ ✅ Approved by Mina
-                                                                │ ✅ 12 checks passed
-   web-app#95  Mark months held at the floor Jonas  ━━━━━━  2/4 │ ✅ 4 of 4 points resolved
-   Claude asks: round up, or leave them out?             12 min │
-                                                                │ HISTORY
-   api#121  Rate limit the export endpoint    Mina  ━━━━━━   –  │ Mon 15:10  👀 Mina reviewed, 4 points
-   Mina asked for your review                      overdue, 9 h │     15:36  🔧 Claude fixed all 4
-                                                                │ Tue 09:12  💬 Mina reopened 1
- 🤖 WITH CLAUDE  1                                              │     09:20  🔧 Claude fixed it
-                                                                │     14:50  ✅ Mina approved
-   api#117  Forecast runs apply in order      Aiko  ━━━━━━  1/3 │
-   Reviewing the fixes, round 2                           3 min │ 🤖 Ready to squash 3f9c2ab into main.
-                                                                │    Merging deploys to the test site.
- ⏳ WAITING  2                                                  │
-                                                                │ ╭────────────────────────╮ ╭──────────────╮
-   web-app#88  Faster first paint              you  ━━━━━━  3/3 │ │   g  Go ahead, merge   │ │  n  Not yet  │
-   Waiting for a review from Aiko                           1 d │ ╰────────────────────────╯ ╰──────────────╯
-                                                                │ ╭────────────╮ ╭─────────────╮ ╭──────────╮
-   web-app#85  Keyboard shortcuts              you  ━━━━━━   –  │ │ t  Claude  │ │  o  Browser │ │ x  Stop  │
-   Draft                                                    2 d │ ╰────────────╯ ╰─────────────╯ ╰──────────╯
-                                                                │
- 🎉 DONE TODAY   api#109  Cache the exchange rates merged 11:20 │
-────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────
- a attack   d defend   g go ahead   t Claude   o browser   1-9 team   / find   w week   ? help
-```
-
-- **Header:** your teams, each with the number of PRs that need you, and how fresh the data is.
+- **Header:** your teams, each with the number of PRs that need you, and how fresh the data is: "up to date", or "updated 4 min ago" when it's getting old.
 - **List:** three groups, always in this order, and what was finished today. Two lines per PR: what it is, whose it is and how far it got, then what it's waiting for and how long.
-- **Details:** the selected PR. What's in order and what isn't, its history in a few lines, what Claude is about to do, and the buttons.
-- **Footer:** only the keys that work right now.
+- **Details:** the selected PR. What's in order and what isn't, what Claude is about to do, the history in a few lines with the newest on top, and the buttons.
+- **Footer:** only the keys that work right now. What you can do with the selected PR stands on its buttons, with the keys.
 
 **The progress bar** shows resolved review points out of all. A dash means that nobody has reviewed it yet.
 
@@ -85,31 +52,10 @@ When space runs out, things go in this order: the freshness note, the progress b
 
 ## On a phone
 
-```text
- RIPOSTE                          8 s ago     ┊    ‹ Back                    design-kit#166
-                                              ┊
-  All 3     WEB 1     API 1     KIT 1         ┊    Tooltips for touch screens
-──────────────────────────────────────────    ┊    yours · KIT-205 · round 2
- 🔔 NEEDS YOU                                 ┊
-                                              ┊    ✅ Approved by Mina
- design-kit#166               ━━━━━━  4/4     ┊    ✅ 12 checks passed
- Tooltips for touch screens                   ┊    ✅ 4 of 4 points resolved
- Ready to merge                     2 min     ┊
-                                              ┊    🤖 Ready to squash 3f9c2ab
- web-app#95                   ━━━━━━  2/4     ┊       Merging deploys to the test site.
- Mark months held at the floor                ┊
- Claude asks: round up or not?     12 min     ┊   ╭────────────────────────────────────────╮
-                                              ┊   │            Go ahead, merge             │
- api#121                      ━━━━━━   –      ┊   ╰────────────────────────────────────────╯
- Rate limit the export endpoint               ┊   ╭───────────────────╮╭───────────────────╮
- Review requested            overdue, 9 h     ┊   │      Not yet      ││       Claude      │
-                                              ┊   ╰───────────────────╯╰───────────────────╯
- 🤖 WITH CLAUDE                               ┊   ╭───────────────────╮╭───────────────────╮
-                                              ┊   │      Browser      ││        Stop       │
- api#117                      ━━━━━━  1/3     ┊   ╰───────────────────╯╰───────────────────╯
- Forecast runs apply in order                 ┊
- Reviewing, round 2                 3 min     ┊
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/phone-dark.svg">
+  <img src="images/phone-light.svg" width="620" alt="The dashboard on a phone: the list with large rows, and one pull request with large buttons">
+</picture>
 
 - **A card is three lines tall plus a gap**, and all of it is one target. That's roughly the size of a fingertip.
 - **Buttons are three lines tall** and fill the width. No key letters, because there's no keyboard.
@@ -122,61 +68,30 @@ When space runs out, things go in this order: the freshness note, the progress b
 
 Claude calls you in only when a person is really needed, so this has to be quick to understand and quick to answer.
 
-```text
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/question-dark.svg">
+  <img src="images/question-light.svg" width="330" alt="A question by Claude, with why it asks and the possible answers as buttons">
+</picture>
 
- WEB-311 Mark months held at the floor
- Jonas · web-app#95 · opened Tue 15 Dec
-
- 🙋 Claude asks  12 min ago
-
- Months below 1 day: should the export round
- them up, or leave them out? The issue only
- says "show every month", and Mina and Jonas
- read that differently.
-
- ╭────────────────────────────────────────╮
- │     1  Round them up (recommended)     │
- ╰────────────────────────────────────────╯
- ╭────────────────────────────────────────╮
- │           2  Leave them out            │
- ╰────────────────────────────────────────╯
- ╭────────────────────────────────────────╮
- │       r  Reply in your own words       │
- ╰────────────────────────────────────────╯
-
- 🤖 Meanwhile: checking the other 2 fixes
-```
-
-- The list shows the question itself, shortened. The PR stays under 🔔 **Needs you** until it's settled.
-- The question stands on its own: what's open, and why Claude can't settle it. At most five lines, then "more".
-- Up to four options, one key or tap each, with the recommended one first. `r` opens a line for your own words.
-- The last line says what Claude does meanwhile, so you know whether there's a hurry.
+- The list shows the question itself. The PR stays under 🔔 **Needs you** until it's settled.
+- The question stands on its own: what's open, and why Claude can't settle it. It's never cut off.
+- Up to four options, one key or tap each, with the recommended one first. `r` opens a line for your own words, and `l` leaves it to Claude.
+- Next to the list, the number keys belong to the teams. `Enter` opens the question on its own, and there they choose an answer.
+- Below it says what Claude does meanwhile, so you know whether there's a hurry.
 - Claude asking for a permission or a login looks different: it says so, and the only button is "Claude", because that has to happen in its tab.
 
 ## Going ahead
 
 The most serious button in the app, so it always asks once, and `Enter` never triggers it.
 
-```text
-╭──────────────────────────────────────────────────────╮
-│                                                      │
-│  Merge design-kit#166 into main?                     │
-│                                                      │
-│  KIT-205 Tooltips for touch screens                  │
-│  3f9c2ab · squash · approved by Mina · 12 checks     │
-│                                                      │
-│  🤖 Merging deploys to the test site.                │
-│                                                      │
-│  ╭────────────────╮  ╭────────────────╮              │
-│  │    y  Merge    │  │  esc  Cancel   │              │
-│  ╰────────────────╯  ╰────────────────╯              │
-│                                                      │
-╰──────────────────────────────────────────────────────╯
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/go-ahead-dark.svg">
+  <img src="images/go-ahead-light.svg" width="590" alt="The last question before a merge: what is merged where, who approved it, and what the merge does">
+</picture>
 
 It shows the exact commit, who approved, and whatever Claude noted from the PR, such as what a merge deploys. For an approval it shows the review text that will be posted in your name.
 
-Afterwards the PR moves to **🎉 Done today** with its time, the number of rounds and how long it took. That's the whole celebration, plus one short sound.
+Afterwards the PR moves to **🎉 Done today** with its time. That's the whole celebration, plus one short sound.
 
 ## The week
 
@@ -220,8 +135,9 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | Bad | `#FF7B72` | `#B42318` | Failures, and overdue |
 | Quiet | `#9BA3AF` | `#5B6470` | Ages, labels, waiting |
 | Text | `#E6E8EB` | `#1B1F24` | Everything else |
+| Lines | `#4A515C` | `#B4BAC4` | Lines and borders, never text |
 
-- Each one has a contrast of at least 5.3:1 on black, white and six common theme backgrounds. The minimum for readable text is 4.5:1.
+- Each one that's used for text has a contrast of at least 5:1 on black, white and six common theme backgrounds, and a test checks it. The minimum for readable text is 4.5:1.
 - Some pairs look alike with colour blindness. That's why rule 2 exists.
 - With 256 or 16 colours, the nearest one is used. With `NO_COLOR`, bold and words do the work.
 - Yellow is only for "needs you". If everything is yellow, nothing is.
@@ -243,9 +159,10 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | `1`–`9`, `0` | One team, all teams | `x` | Stop the session (asks first) |
 | `/` | Find | `r` | Refresh |
 | `w` | The week | `?` | All keys |
-| `Esc` | Back | `q` | Quit |
+| `Page Up` `Page Down` | Scroll the details | `q` | Quit |
+| `Esc` | Back | | |
 
-Everything with a key also has something to click. Keys can be changed in the config.
+Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `refresh`, `help` and `quit`.
 
 ## States
 
@@ -255,9 +172,10 @@ Everything with a key also has something to click. Keys can be changed in the co
 | **Nothing to do** | "✨ Nobody's waiting for you." The other groups stay visible below. |
 | **No PRs at all** | "No open pull requests." |
 | **GitHub unreachable** | The last known list stays. The header says "offline since 14:02" in yellow. |
-| **Signed out of GitHub** | What's wrong and the command that fixes it: `gh auth login` |
+| **Signed out of GitHub** | What's wrong and the command that fixes it, on top of the list: `gh auth login` |
 | **A repo without a folder** | The PR is listed as usual. Attack and defend explain which setting is missing. |
-| **Claude stopped by itself** | "Claude stopped. Press Enter to look." It counts as needing you. |
+| **Claude stopped by itself** | "Claude stopped". It counts as needing you, and Enter takes you there. |
+| **Something else went wrong** | What happened, in the footer, for a few seconds |
 
 An error always says what happened, what still works and what to do. Never just a code.
 

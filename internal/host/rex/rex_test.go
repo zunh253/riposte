@@ -143,3 +143,24 @@ func TestClose(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowse(t *testing.T) {
+	t.Parallel()
+	const page = "https://github.com/acme/api/pull/121"
+	for name, test := range map[string]struct {
+		here string
+		fail map[string]error
+		want string
+	}{
+		"on the device in use":   {"block:here", nil, "rex --client client:phone do client.url.open url=" + page},
+		"without remote control": {"block:here", map[string]error{"rex --client": errors.New("no")}, ""},
+		"nobody's looking":       {"block:unknown", nil, ""},
+		"no Rex":                 {"block:here", map[string]error{"rex session inspect": errors.New("no")}, ""},
+	} {
+		s := &screen{fail: test.fail}
+		err := rex.Rex{Run: s.run, Here: test.here}.Browse(t.Context(), page)
+		if (err == nil) != (test.want != "") || (test.want != "" && s.ran[len(s.ran)-1] != test.want) {
+			t.Errorf("%s: %v after %v", name, err, s.ran)
+		}
+	}
+}

@@ -38,7 +38,8 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/question` | Claude's questions and your answers | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
-| `internal/host/rex` | Opens tabs, jumps to them and closes them | Edge |
+| `internal/host` | Opens a page in the browser | Edge |
+| `internal/host/rex` | Opens tabs, jumps to them and closes them, and opens pages on the device in use | Edge |
 | `internal/claude` | What Claude Code's sessions are doing, background sessions, and later the report's sentences | Edge |
 | `internal/store` | SQLite and its migrations | Edge |
 | `internal/config` | Reads and checks the config file | Edge |
@@ -48,11 +49,14 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/disk` | Writes files in one step | Edge |
 | `internal/clean` | Makes other people's text safe to show | Edge |
 | `internal/tui` | Screens | Face |
+| `internal/demo` | A made-up world behind the dashboard, for trying it out, developing it and drawing its pictures | Edge |
 | `internal/cli` | Commands | Face |
 | `skills/` | The two skills, built into the program | Content |
 | `cmd/riposte` | Connects everything | Main |
 
 **The one rule:** rules import nothing but the standard library and each other. Flows use edges through small interfaces that the flow itself defines. Only `cmd/riposte` knows every concrete type. A linter enforces this, so it can't erode.
+
+The dashboard gets everything through one interface, `tui.Backend`. Behind it is either the real world or a made-up one, so every screen can be tried and tested without GitHub. Keys, clicks and taps all become one of a few actions, and a single list says which of them make sense for a PR right now. Buttons, keys and the footer go by that list, so nothing is possible in one way only.
 
 Rules take the time as an argument and return values. That makes nearly all the behaviour testable without a network, a terminal or a clock.
 
@@ -60,7 +64,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 
 | Command | For | Does |
 |---|---|---|
-| `riposte` | You | Opens the dashboard |
+| `riposte [--demo]` | You | Opens the dashboard, or the same with made-up PRs |
 | `riposte list [--json] [--team WEB] [--known]` | You, scripts | The same list as plain sentences |
 | `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
 | `riposte sessions` | You | What Claude is doing on which PR |
@@ -151,7 +155,7 @@ A hold belongs to a running process that renews it every 30 seconds. If the sess
 
 ### Several processes, one database
 
-The dashboard and every following skill share one SQLite file in WAL mode. Writes are single, short transactions. Nobody keeps a transaction open while waiting for anything. Each process checks SQLite's change counter twice a second, which costs next to nothing and works across processes.
+The dashboard and every following skill share one SQLite file in WAL mode. Writes are single, short transactions. Nobody keeps a transaction open while waiting for anything. The dashboard checks SQLite's change counter twice a second, which costs next to nothing and works across processes.
 
 ## Data
 
@@ -198,6 +202,9 @@ quiet = "18:00-08:30"
 [look]
 emoji = true
 motion = true
+
+[keys]
+browser = "b"              # any key of the dashboard, by its name
 ```
 
 A typo is an error that names the line and the closest valid setting. The dashboard picks up changes while running, and keeps the last good configuration if the new one is broken.
@@ -225,12 +232,13 @@ Other terminals use the same interface with Claude Code's background sessions, p
 
 ## Dependencies
 
-Each one has to earn its place. These are all the direct ones planned:
+Each one has to earn its place. These are all the direct ones:
 
 | Module | For |
 |---|---|
-| `charm.land/bubbletea/v2`, `lipgloss/v2`, `bubbles/v2` | The dashboard |
+| `charm.land/bubbletea/v2`, `charm.land/lipgloss/v2` | The dashboard |
 | `github.com/charmbracelet/x/ansi` | Measuring terminal text |
+| `github.com/charmbracelet/x/term` | Whether there's a terminal at all |
 | `github.com/cli/go-gh/v2` | Finds your `gh` login, also in the system's keychain |
 | `modernc.org/sqlite` | SQLite without a C compiler |
 | `github.com/alecthomas/kong` | Commands and flags |
@@ -285,6 +293,7 @@ Benchmarks cover the first two. They run in CI and fail on a clear regression.
 | `check` | Everything CI does |
 | `test`, `lint`, `fmt`, `spec` | One part of it |
 | `dev` | Runs the dashboard on made-up data |
+| `pictures` | Draws the screens for the tests and the docs again |
 | `audit` | Known vulnerabilities, secrets, workflow security |
 | `generate` | Go code for the SQL queries |
 | `outdated`, `update` | Shows or installs updates for modules and tools |

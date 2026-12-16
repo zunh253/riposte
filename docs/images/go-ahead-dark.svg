@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 702 478" width="702" height="478" role="img" aria-labelledby="t" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<title id="t">The last question before a merge</title>
+<rect x="0.5" y="0.5" width="701.4" height="477.0" rx="12" fill="#14161B" stroke="#4A515C"/>
+<circle cx="20" cy="16" r="5" fill="#4A515C"/>
+<circle cx="37" cy="16" r="5" fill="#4A515C"/>
+<circle cx="54" cy="16" r="5" fill="#4A515C"/>
+<text x="22.43" y="45.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">RIPOSTE</text>
+<rect x="98.30" y="32.0" width="59.01" height="18" rx="3" fill="#E6E8EB"/>
+<text x="106.73" y="45.5" fill="#14161B" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">All 3</text>
+<text x="165.74" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">WEB 1</text>
+<text x="224.75" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">API 1</text>
+<text x="283.76" y="45.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">KIT 1</text>
+<text x="595.67" y="45.5" fill="#9BA3AF" textLength="84.30" lengthAdjust="spacingAndGlyphs">up to date</text>
+<text x="14.00" y="63.5" fill="#4A515C" textLength="674.40" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────</text>
+<text x="22.43" y="99.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
+<text x="47.72" y="99.5" fill="#F5C04E" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">NEEDS YOU</text>
+<text x="140.45" y="99.5" fill="#F5C04E" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="14.00" y="135.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
+<text x="30.86" y="135.5" fill="#9BA3AF" textLength="640.68" lengthAdjust="spacingAndGlyphs">╭──────────────────────────────────────────────────────────────────────────╮</text>
+<text x="14.00" y="153.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">▌</text>
+<text x="30.86" y="153.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="153.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="671.54" y="153.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="30.86" y="171.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="171.5" fill="#E6E8EB" font-weight="700" textLength="261.33" lengthAdjust="spacingAndGlyphs">Merge design-kit#166 into main?</text>
+<text x="663.11" y="171.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="189.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="189.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="207.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="207.5" fill="#E6E8EB" textLength="286.62" lengthAdjust="spacingAndGlyphs">KIT-205 Tooltips for touch screens</text>
+<text x="663.11" y="207.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="671.54" y="207.5" fill="#FF7B72" textLength="8.43" lengthAdjust="spacingAndGlyphs">d</text>
+<text x="30.86" y="225.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="225.5" fill="#9BA3AF" textLength="379.35" lengthAdjust="spacingAndGlyphs">3f9c2ab · approved by Mina · 12 checks passed</text>
+<text x="663.11" y="225.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="243.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="243.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="261.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="261.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
+<text x="81.44" y="261.5" fill="#E6E8EB" textLength="556.38" lengthAdjust="spacingAndGlyphs">Squash, with the title as the message. Merging deploys to the test</text>
+<text x="663.11" y="261.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="279.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="279.5" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">site.</text>
+<text x="663.11" y="279.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="671.54" y="279.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="30.86" y="297.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="297.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="315.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="56.15" y="315.5" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">[</text>
+<text x="73.01" y="315.5" fill="#5FD68B" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">y</text>
+<text x="98.30" y="315.5" fill="#5FD68B" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">Merge</text>
+<text x="148.88" y="315.5" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">]</text>
+<text x="165.74" y="315.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">[</text>
+<text x="182.60" y="315.5" fill="#E6E8EB" font-weight="700" textLength="25.29" lengthAdjust="spacingAndGlyphs">esc</text>
+<text x="224.75" y="315.5" fill="#E6E8EB" font-weight="700" textLength="50.58" lengthAdjust="spacingAndGlyphs">Cancel</text>
+<text x="283.76" y="315.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">]</text>
+<text x="663.11" y="315.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="333.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="663.11" y="333.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="30.86" y="351.5" fill="#9BA3AF" textLength="640.68" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────╯</text>
+<text x="39.29" y="369.5" fill="#8AB4FF" textLength="236.04" lengthAdjust="spacingAndGlyphs">Reviewing the fixes, round 2</text>
+<text x="637.82" y="369.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">3 min</text>
+<text x="22.43" y="405.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">⏳</text>
+<text x="47.72" y="405.5" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">WAITING</text>
+<text x="123.59" y="405.5" fill="#9BA3AF" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="39.29" y="423.5" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">▼ more</text>
+<text x="14.00" y="441.5" fill="#4A515C" textLength="674.40" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────</text>
+<text x="22.43" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">g</text>
+<text x="39.29" y="459.5" fill="#9BA3AF" textLength="126.45" lengthAdjust="spacingAndGlyphs">Go ahead, merge</text>
+<text x="191.03" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
+<text x="207.89" y="459.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">Not yet</text>
+<text x="292.19" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">t</text>
+<text x="309.05" y="459.5" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">Claude</text>
+<text x="384.92" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">o</text>
+<text x="401.78" y="459.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">Browser</text>
+<text x="486.08" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">x</text>
+<text x="502.94" y="459.5" fill="#9BA3AF" textLength="33.72" lengthAdjust="spacingAndGlyphs">Stop</text>
+<text x="561.95" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">?</text>
+<text x="578.81" y="459.5" fill="#9BA3AF" textLength="67.44" lengthAdjust="spacingAndGlyphs">All keys</text>
+</svg>

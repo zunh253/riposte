@@ -139,6 +139,22 @@ func (r Rex) Show(ctx context.Context, s session.Session) (session.Step, error) 
 	return session.Step{Advice: fmt.Sprintf("Open the Rex session %q. Its tab is in front there.\nWith Remote Control in Rex's settings, Riposte can take you there.", clean.Line(there.Label))}, nil
 }
 
+// Browse opens a page on the device that you're using at the moment. That needs Remote Control too.
+func (r Rex) Browse(ctx context.Context, page string) error {
+	here, err := r.sessionOf(ctx, r.Here)
+	if err != nil {
+		return err
+	}
+	_, device := here.find(r.Here)
+	if device == "" {
+		return errors.New("no device shows this terminal")
+	}
+	if _, err := r.Run(ctx, "rex", "--client", device, "do", "client.url.open", "url="+page); err != nil {
+		return fmt.Errorf("open the page on your device: %w", err)
+	}
+	return nil
+}
+
 func (r Rex) sessionOf(ctx context.Context, block string) (place, error) {
 	var answer place
 	if err := r.ask(ctx, &answer, "session", "inspect", block, "--json"); err != nil {

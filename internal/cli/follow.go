@@ -116,17 +116,26 @@ func (c historyCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
-	holds, err := memory.HoldsOf(ctx, ref)
+	past, err := past(ctx, memory, ref, timeline.Me)
 	if err != nil {
 		return err
+	}
+	lines := append(timeline.Lines(), past...)
+	slices.SortStableFunc(lines, func(a, b pull.Line) int { return a.At.Compare(b.At) })
+	return world.print(historyText(timeline, lines, world.Zone, world.Now()))
+}
+
+// past is what Claude asked you on a pull request, and what you said. GitHub knows nothing of it.
+func past(ctx context.Context, memory Memory, ref pull.Ref, you pull.Person) ([]pull.Line, error) {
+	holds, err := memory.HoldsOf(ctx, ref)
+	if err != nil {
+		return nil, err
 	}
 	questions, err := memory.QuestionsOf(ctx, ref)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	lines := slices.Concat(timeline.Lines(), hold.Lines(holds, timeline.Me), question.Lines(questions, timeline.Me))
-	slices.SortStableFunc(lines, func(a, b pull.Line) int { return a.At.Compare(b.At) })
-	return world.print(historyText(timeline, lines, world.Zone, world.Now()))
+	return append(hold.Lines(holds, you), question.Lines(questions, you)...), nil
 }
 
 type doneCommand struct {

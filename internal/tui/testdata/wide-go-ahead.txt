@@ -1,0 +1,42 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                                                        up to date
+─────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────
+                                                                     │
+ 🔔 NEEDS YOU  3                                                     │ KIT-205 Tooltips for touch screens
+                                                                     │ yours · design-kit#166 · opened Mon · round 1
+▌  design-kit#166  Tooltips for touch screens      you  ━━━━━━  4/4  │
+▌  Ready to merge                                              2 min │ ✅ Approved by Mina
+                                                                     │ ✅ 12 checks passed
+   api#121  Rate limit the export endpoint        Mina  ──────   –   │ ✅ 4 of 4 points resolved
+   Mina asks for a review                               overdue, 3 d │
+                                                                     │ 🤖 Ready to merge 3f9c2ab into main
+   web-app#95  Mark months held at the floor     Jonas  ━━━───  2/4  │    Squash, with the title as the message.
+   Claude asks: Months below 1 day: should the export round          │    Merging deploys to the test site.
+   them up, or leave t╭──────────────────────────────────────────────────────────────────────────╮
+                      │                                                                          │
+ 🤖 WITH CLAUDE  1    │  Merge design-kit#166 into main?                                         │ready to merge
+                      │                                                                          │
+   api#117  Forecast r│  KIT-205 Tooltips for touch screens                                      │ved
+   Reviewing the fixes│  3f9c2ab · approved by Mina · 12 checks passed                           │ 1 commit
+                      │                                                                          │ted
+ ⏳ WAITING  2        │  🤖 Squash, with the title as the message. Merging deploys to the test   │nted
+                      │  site.                                                                   │Mina for a review
+   web-app#88  Faster │                                                                          │ 1 commit
+   Waiting for Aiko to│  ╭────────────╮ ╭───────────────╮                                        │ted 4 times
+                      │  │  y  Merge  │ │  esc  Cancel  │                                        │sted changes, 4
+   web-app#85  Keyboar│  ╰────────────╯ ╰───────────────╯                                        │
+   Draft              │                                                                          │Mina for a review
+                      ╰──────────────────────────────────────────────────────────────────────────╯ it
+ 🎉 DONE TODAY  1                                                    │
+                                                                     │
+   api#109  Cache the exchange rates                    merged 14:22 │
+                                                                     │
+                                                                     │
+                                                                     │
+                                                                     │ ╭──────────────────────╮ ╭──────────────╮
+                                                                     │ │  g  Go ahead, merge  │ │  n  Not yet  │
+                                                                     │ ╰──────────────────────╯ ╰──────────────╯
+                                                                     │ ╭─────────────╮ ╭──────────────╮ ╭───────────╮
+                                                                     │ │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
+                                                                     │ ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
+ 1-9 Team   / Find   r Refresh   q Quit   ? All keys

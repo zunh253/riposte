@@ -1,0 +1,40 @@
+ Keys
+
+ ↑ k       Up
+ ↓ j       Down
+ ⏎         The main button, never "go ah…
+ g         Go ahead: merge or approve
+ n         Not yet, send it back
+ a d       Start Claude: attack or defend
+ A D       The same, and Claude finishes…
+ t         Go to Claude
+ o         Open in the browser
+ x         Stop Claude
+ /         Find
+ r         Refresh
+ ?         All keys
+ q         Quit
+ 1-9, 0    One team, all teams
+ pgup pgdn Scroll the details
+ esc       Back
+
+ Everything can also be clicked or
+ tapped. The keys can be changed in the
+ configuration, under [keys].
+
+ ╭──────────────────────────────────────╮
+ │                 Back                 │
+ ╰──────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+

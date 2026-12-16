@@ -1,0 +1,40 @@
+ What should Claude wait for?
+
+ KIT-205 Tooltips for touch screens
+ 3f9c2ab · approved by Mina · 12 checks
+ passed
+
+ ╭──────────────────────────────────────╮
+ │             Wait for me              │
+ ╰──────────────────────────────────────╯
+ ╭─────────────────╮ ╭──────────────────╮
+ │After the release│ │I want to look fi…│
+ ╰─────────────────╯ ╰──────────────────╯
+ ╭─────────────────╮ ╭──────────────────╮
+ │In your own words│ │      Cancel      │
+ ╰─────────────────╯ ╰──────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,8 +1,9 @@
 [files]
-extend-exclude = [".agents/", ".claude/", ".mise/", "mise.lock", "go.sum", "docs/images/"]
+extend-exclude = [".agents/", ".claude/", ".mise/", "mise.lock", "go.sum", "docs/images/", "internal/tui/testdata/"]
 
 [default.extend-identifiers]
 # Typos on purpose, where typos are the topic.
 respond_witin = "respond_witin"
 nfinsh = "nfinsh"
 finsh = "finsh"
+furst = "furst"

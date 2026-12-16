@@ -1,0 +1,83 @@
+// Package tui is the dashboard: every pull request that matters to you, and one key, click or tap for what it needs.
+package tui
+
+import (
+	"context"
+
+	"github.com/zunh253/riposte/internal/board"
+	"github.com/zunh253/riposte/internal/config"
+	"github.com/zunh253/riposte/internal/gather"
+	"github.com/zunh253/riposte/internal/hold"
+	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/question"
+	"github.com/zunh253/riposte/internal/session"
+)
+
+// Backend is everything that the dashboard knows and can do. Its methods are called in the background, several at once.
+type Backend interface {
+	// Known returns the last known list, without asking GitHub.
+	Known(ctx context.Context) (gather.State, error)
+	Refresh(ctx context.Context, before gather.State) (gather.State, error)
+	// Claude says what Claude does and what it waits for. With an error, it returns what it could find out.
+	Claude(ctx context.Context) (Claude, error)
+	// Past is what Claude asked and did on a pull request, for its history.
+	Past(ctx context.Context, pr pull.PR) ([]pull.Line, error)
+	// Next waits until something else than the dashboard changed the database or the configuration.
+	Next(ctx context.Context) (Change, error)
+
+	Start(ctx context.Context, pr pull.PR, finish board.Finish) error
+	Show(ctx context.Context, s session.Session) (session.Step, error)
+	// Hand gives the terminal to another program, and returns when that ends.
+	Hand(ctx context.Context, command []string) error
+	Stop(ctx context.Context, s session.Session) error
+	Decide(ctx context.Context, h hold.Hold, decision hold.Decision, note string) error
+	Answer(ctx context.Context, q question.Question, outcome question.Outcome, answer string) error
+	// Browse opens a page on the device that you're using.
+	Browse(ctx context.Context, url string) error
+}
+
+// Change is what Next noticed.
+type Change struct {
+	// Settings is the new configuration, if that's what changed.
+	Settings *config.Config
+	// Mistake says why a new configuration can't be used.
+	Mistake error
+}
+
+// Claude is everything about Claude at one moment.
+type Claude struct {
+	Sessions  []session.Session
+	Holds     []hold.Hold
+	Questions []question.Question
+}
+
+// Work says for each pull request, by its key, what Claude is doing.
+func (c Claude) Work() map[string]board.Work { return gather.Work(c.Sessions, c.Holds, c.Questions) }
+
+func (c Claude) session(ref pull.Ref) (session.Session, bool) {
+	for _, s := range c.Sessions {
+		if s.Ref.Same(ref) {
+			return s, true
+		}
+	}
+	return session.Session{}, false
+}
+
+func (c Claude) hold(ref pull.Ref) (hold.Hold, bool) {
+	for _, h := range c.Holds {
+		if h.Ref.Same(ref) {
+			return h, true
+		}
+	}
+	return hold.Hold{}, false
+}
+
+func (c Claude) questions(ref pull.Ref) []question.Question {
+	var out []question.Question
+	for _, q := range c.Questions {
+		if q.Ref.Same(ref) {
+			out = append(out, q)
+		}
+	}
+	return out
+}

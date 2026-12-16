@@ -17,7 +17,7 @@ UPDATE holds SET decision = ?, note = ?, decided = ? WHERE id = ? AND outcome = 
 UPDATE holds SET outcome = ?, ended = ? WHERE id = ? AND outcome = '';
 
 -- name: OpenHolds :many
-SELECT * FROM holds WHERE outcome = '' AND renewed >= ? ORDER BY started;
+SELECT * FROM holds WHERE outcome = '' AND decision = '' AND renewed >= ? ORDER BY started;
 
 -- name: HoldsOf :many
 SELECT * FROM holds WHERE owner = ? AND repo = ? AND number = ? ORDER BY started, id;

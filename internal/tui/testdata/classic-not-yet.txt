@@ -1,0 +1,24 @@
+ RIPOSTE   All 3  WEB 1  API 1  KIT 1                                up to date
+────────────────────────────────────────────────────────────────────────────────
+
+ 🔔 NEEDS YOU  3
+
+▌ ╭──────────────────────────────────────────────────────────────────────────╮
+▌ │                                                                          │n
+  │  What should Claude wait for?                                            │
+  │                                                                          │
+  │  KIT-205 Tooltips for touch screens                                      │d
+  │  3f9c2ab · approved by Mina · 12 checks passed                           │
+  │                                                                          │
+  │   1    Wait for me                                                       │
+  │   2    After the release                                                 │n
+  │   3    I want to look first                                              │
+  │   r    In your own words                                                 │
+  │   esc  Cancel                                                            │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯n
+
+ ⏳ WAITING  2
+   ▼ more
+────────────────────────────────────────────────────────────────────────────────
+ g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

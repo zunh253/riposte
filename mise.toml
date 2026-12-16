@@ -34,6 +34,14 @@ run = "lefthook install"
 description = "Everything CI checks"
 depends = ["lint", "test", "build", "spec", "docs"]
 
+[tasks.dev]
+description = "Run the dashboard with made-up pull requests"
+run = "go run ./cmd/riposte --demo"
+
+[tasks.pictures]
+description = "Draw the screens for the tests and the docs again"
+run = "go test ./internal/tui ./internal/cli -update"
+
 [tasks.build]
 description = "Build the program into bin/"
 run = "go build -trimpath -o bin/riposte ./cmd/riposte"

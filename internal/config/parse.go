@@ -45,6 +45,7 @@ type file struct {
 		Emoji  *bool `toml:"emoji"`
 		Motion *bool `toml:"motion"`
 	} `toml:"look"`
+	Keys map[string]string `toml:"keys"`
 }
 
 // MistakeError is something wrong in the file.
@@ -136,6 +137,7 @@ func (r *reader) read(raw file) Config {
 		}
 		config.Alerts.Quiet = span
 	}
+	config.Keys = r.keys(raw.Keys)
 	return config
 }
 

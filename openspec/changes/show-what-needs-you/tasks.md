@@ -17,15 +17,15 @@
 
 ## 4. Screens
 
-- [ ] 4.1 Colours, symbols and text measuring, with the light, dark and colourless sets
-- [ ] 4.2 The list in all three widths
-- [ ] 4.3 The details with progress, history and actions
-- [ ] 4.4 "Go ahead", "not yet" and answering a question
-- [ ] 4.5 Help, find and all states from the design spec
-- [ ] 4.6 Keys, clicks and taps, with changeable keys
-- [ ] 4.7 A mode with made-up data, for development and screenshots
-- [ ] 4.8 Show what Claude is doing, with start, go there and stop, and come back after a background session
-- [ ] 4.9 Apply configuration changes while running, and offer the setup when there's none
+- [x] 4.1 Colours, symbols and text measuring, with the light, dark and colourless sets
+- [x] 4.2 The list in all three widths
+- [x] 4.3 The details with progress, history and actions
+- [x] 4.4 "Go ahead", "not yet" and answering a question
+- [x] 4.5 Help, find and all states from the design spec
+- [x] 4.6 Keys, clicks and taps, with changeable keys
+- [x] 4.7 A mode with made-up data, for development and screenshots
+- [x] 4.8 Show what Claude is doing, with start, go there and stop, and come back after a background session
+- [x] 4.9 Apply configuration changes while running, and offer the setup when there's none
 
 ## 5. Command
 
