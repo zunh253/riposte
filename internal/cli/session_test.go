@@ -109,7 +109,7 @@ func TestStartNothing(t *testing.T) {
 		code int
 		text string
 	}{
-		"not mine":  {[]string{"start", "defend", link}, cli.ExitUsage, "acme/web-app#95 is jonas's pull request, so that's `riposte start attack`"},
+		"not mine":  {[]string{"start", "defend", link}, cli.ExitUsage, "acme/web-app#95 is by jonas, so that's `riposte start attack`"},
 		"both":      {[]string{"start", "attack", link, "--auto", "--hold"}, cli.ExitUsage, "can't be used together"},
 		"no skill":  {[]string{"start", "parry", link}, cli.ExitUsage, "must be one of"},
 		"no number": {[]string{"start", "attack", "acme/web-app"}, cli.ExitUsage, "acme/web-app"},

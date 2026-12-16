@@ -93,7 +93,7 @@ func (w Watcher) Watch(ctx context.Context, wish Wish) (Result, error) {
 	var settling pull.Seen
 	listenFailures := 0
 	for {
-		pr, err := w.read(ctx, wish.Ref)
+		pr, err := w.Read(ctx, wish.Ref)
 		if err != nil {
 			return Result{}, err
 		}
@@ -137,9 +137,9 @@ func (w Watcher) Watch(ctx context.Context, wish Wish) (Result, error) {
 	}
 }
 
-// read keeps trying through an outage. A refused login or a missing pull request won't fix itself, but GitHub has
+// Read returns the state and keeps trying through an outage. A refused login or a missing pull request won't fix itself, but GitHub has
 // answered both by mistake before, so it takes two in a row.
-func (w Watcher) read(ctx context.Context, ref pull.Ref) (pull.PR, error) {
+func (w Watcher) Read(ctx context.Context, ref pull.Ref) (pull.PR, error) {
 	start, final := w.Now(), 0
 	for {
 		pr, err := w.Source.PullRequest(ctx, ref)

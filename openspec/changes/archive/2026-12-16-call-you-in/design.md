@@ -22,6 +22,8 @@ A session can already stop and ask, and the dashboard shows that it's waiting. B
 
 **It counts more than what Claude is doing.** A pull request with an open question needs you, even while Claude fixes something else on it.
 
+**Tried out on paper.** Two fresh sessions read the skills and decided about 14 made-up situations each, such as a flaky check, a nit, two reviewers who disagree and a migration that deletes data. They called for a person in 11 and went on in 17, each time as intended. Five sentences that they found unclear were rewritten.
+
 ## Risks / Trade-offs
 
 - [Claude asks too often] → The week shows how often you were needed. If it's too much, the list of cases gets stricter.

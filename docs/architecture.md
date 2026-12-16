@@ -34,6 +34,7 @@ There's no background service. While the dashboard is closed, each skill keeps f
 | `internal/doctor` | Checks that all the parts work together | Flow |
 | `internal/skills` | Installs the two skills and notices outdated ones | Edge |
 | `internal/hold` | Hold, go ahead, not yet | Flow |
+| `internal/question` | Claude's questions and your answers | Flow |
 | `internal/session` | Start, link and stop Claude sessions | Flow |
 | `internal/github` | Reads PRs, listens for events | Edge |
 | `internal/host/rex` | Opens tabs, jumps to them and closes them | Edge |
@@ -70,7 +71,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
 | `riposte history <pr>` | Skills | Who did what, when |
 | `riposte hold <pr> --role … --head … --text-file …` | Skills | Waits for your go-ahead |
-| `riposte ask <pr> --role … --option …` | Skills | Calls you in with a question, and returns at once |
+| `riposte ask <pr> --role … --text-file …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`, `130` interrupted.
@@ -116,7 +117,9 @@ These rules and numbers come from the Python script that the skills used before 
 
 ### Calling you in
 
-The skills say when a person is needed, because that takes judgement. `riposte ask` writes the question, its options and the recommendation into the database and returns, so Claude can go on. The dashboard notices the change within half a second. Your answer takes the same way back: `riposte watch`, which is waiting for news from GitHub anyway, also ends when an answer arrives and prints it.
+The skills say when a person is needed, because that takes judgement. `riposte ask` writes the question, its options and the recommendation into the database and returns, so Claude can go on. The dashboard notices the change within half a second. Your answer takes the same way back: `riposte watch` and `hold`, which wait for news from GitHub anyway, look every two seconds and end when an answer arrives. It's printed first and then marked as told, so it arrives once, even if the session that asked is gone.
+
+The question is a file that Claude writes: the question, what you need to know, and the options with the recommended one first. `ask` refuses a question without options, one that's too long, and anything after the options.
 
 ### The go-ahead
 
@@ -154,7 +157,7 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 | `sessions` | Which Claude session belongs to which PR | 1 year |
 | `holds` | Open and decided holds | 1 year |
 | `event` | Facts for the history and the week: who, what, when | 1 year |
-| `question` | What Claude asked, and what you answered | 1 year |
+| `questions` | What Claude asked, and what you answered | 1 year |
 | `alerted` | What you've been told about | Until it's no longer true |
 
 Numbers are never stored, only the events behind them. If a rule changes, everything can be worked out again.

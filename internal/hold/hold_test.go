@@ -14,6 +14,7 @@ import (
 	"github.com/zunh253/riposte/internal/follow"
 	"github.com/zunh253/riposte/internal/hold"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/question"
 )
 
 const head = "3f9c2ab000000000000000000000000000000000"
@@ -28,6 +29,7 @@ type table struct {
 	hold     hold.Hold
 	renewals int
 	storeErr error
+	answers  []question.Question
 }
 
 func (w *table) change(how func(*table)) {
@@ -72,6 +74,12 @@ func (w *table) EndHold(ctx context.Context, _ int64, outcome hold.Outcome, _ ti
 	return ctx.Err()
 }
 
+func (w *table) NewAnswers(context.Context, pull.Ref, pull.Role) ([]question.Question, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.answers, nil
+}
+
 func ready() pull.PR {
 	mina := pull.Person{Login: "mina", Name: "Mina"}
 	return pull.PR{
@@ -97,7 +105,7 @@ func keep(t *testing.T, role pull.Role, before, after func(*table)) (w *table, r
 				w.change(after)
 			}
 		}()
-		keeper := hold.Keeper{Memory: w, Watcher: follow.Watcher{Source: w, Events: w, Now: time.Now}}
+		keeper := hold.Keeper{Memory: w, Answers: w, Watcher: follow.Watcher{Source: w, Events: w, Now: time.Now}}
 		result, err = keeper.Keep(t.Context(), hold.Hold{Ref: ref, Kind: hold.KindFor(role), Head: head, Text: "Squash."}, follow.Wish{Ref: ref, Role: role, Seen: seen})
 		took = time.Since(start)
 		synctest.Wait()
@@ -157,6 +165,14 @@ func TestNewsComesFirst(t *testing.T) {
 	}
 }
 
+func TestAnAnswerComesFirstToo(t *testing.T) {
+	t.Parallel()
+	_, result, took, err := keep(t, pull.Author, nil, func(w *table) { w.answers = []question.Question{{ID: 3}} })
+	if err != nil || result.Outcome != hold.Stale || result.Why != "" || result.PR.Head != head || took > time.Hour+5*time.Second {
+		t.Errorf("got %+v after %v, %v", result, took, err)
+	}
+}
+
 func TestNotReadyInTheFirstPlace(t *testing.T) {
 	t.Parallel()
 	w, result, took, err := keep(t, pull.Author, func(w *table) { w.pr.Opinions = nil }, nil)
@@ -192,7 +208,7 @@ func TestClosingTheTabEndsTheHold(t *testing.T) {
 		w := &table{pr: ready()}
 		ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 		defer cancel()
-		keeper := hold.Keeper{Memory: w, Watcher: follow.Watcher{Source: w, Events: w, Now: time.Now}}
+		keeper := hold.Keeper{Memory: w, Answers: w, Watcher: follow.Watcher{Source: w, Events: w, Now: time.Now}}
 		seen := pull.SeenFrom(w.pr.Signals(pull.Author, time.Now(), true))
 		_, err := keeper.Keep(ctx, hold.Hold{Ref: ref, Kind: hold.Merge, Head: head}, follow.Wish{Ref: ref, Role: pull.Author, Seen: seen})
 		if !errors.Is(err, context.DeadlineExceeded) || w.hold.Outcome != hold.Gone {
