@@ -20,7 +20,7 @@
 - [ ] 4.1 Colours, symbols and text measuring, with the light, dark and colourless sets
 - [ ] 4.2 The list in all three widths
 - [ ] 4.3 The details with progress, history and actions
-- [ ] 4.4 "Go ahead" and "not yet"
+- [ ] 4.4 "Go ahead", "not yet" and answering a question
 - [ ] 4.5 Help, find and all states from the design spec
 - [ ] 4.6 Keys, clicks and taps, with changeable keys
 - [ ] 4.7 A mode with made-up data, for development and screenshots

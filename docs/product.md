@@ -58,8 +58,22 @@ A PR belongs to a team by the issue key in its title (`WEB-123: …`), or by its
 
 - **Attack** works on a teammate's PR, **defend** on your own. Only the one that fits is offered.
 - Starting opens a Claude session in the right folder. In Rex it's a tab in that repo's session, elsewhere a Claude background session.
+- Claude then works on its own, as the skill says. It doesn't ask about every step.
 - One PR has at most one session at a time. If there is one, the key takes you to it instead.
 - Sessions you started by hand show up as well, as long as they use the skills.
+
+### When Claude calls you in
+
+Some decisions aren't Claude's to make. It calls you in when:
+
+- it's open what the product should do, and neither the issue nor the spec settles it
+- two people want opposite things, or the same point comes back a third time
+- something is risky and can't be verified or undone, like a data migration
+- only you can do it, like adding a secret
+
+Everything else it handles itself: nits, style, flaky checks, a reviewer who's wrong.
+
+The PR then moves to 🔔 **Needs you** and shows the question itself. In the details you see the options and what Claude recommends, and answer with one key or one tap, or in your own words. Meanwhile Claude goes on with everything that doesn't depend on it.
 
 ### Your go-ahead
 
@@ -81,12 +95,6 @@ For every PR in your list, with or without a Claude session. Only when something
 - **The tab** shows a "needs you" mark with a count.
 - **A notification** names the PR and what it needs.
 - **A sound**: one for "needs you", another for a merge.
-
-If something becomes overdue, you get one reminder.
-
-When a decision isn't Claude's to make, it can ask for you: two reviewers disagree, or a comment is really a product question. The PR then shows the question itself and stays in "Needs you" until it's answered.
-
-Alerts also work while the dashboard is closed, if you want that. Your system then runs a short check every five minutes. It's off until you say yes.
 
 Each can be switched off, and quiet hours silence the last two. In Rex, all three come from Rex's own settings, so clicking a notification opens the right tab and nothing fires twice.
 

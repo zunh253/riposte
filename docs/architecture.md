@@ -20,7 +20,7 @@ flowchart LR
   host --> skills
 ```
 
-There's no background service. While the dashboard is closed, each skill keeps following its own PR, and the database holds everything the dashboard needs when it opens again. If you agreed to it, your system's scheduler also runs `riposte alert` every five minutes: one look, one alert if something needs you, done.
+There's no background service. While the dashboard is closed, each skill keeps following its own PR, and the database holds everything the dashboard needs when it opens again.
 
 ## Packages
 
@@ -57,13 +57,12 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
 | `riposte week [2026-W51]` | You | Writes the weekly report |
 | `riposte setup` / `doctor` | You | First run / checks that everything fits together |
-| `riposte alert [--every-5-minutes\|--off]` | Your system's scheduler, you | Looks once and alerts you / switches the schedule on or off |
 | `riposte skills install\|status` | You | Puts the two skills in `~/.claude/skills` |
 | `riposte state <pr> --role …` | Skills | What's outstanding, and marks it as seen |
 | `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
 | `riposte history <pr>` | Skills | Who did what, when |
 | `riposte hold <pr> --role … --head …` | Skills | Waits for your go-ahead |
-| `riposte ask <pr> "…"` | Skills | Says that the PR needs you, and why |
+| `riposte ask <pr> --role … --option …` | Skills | Calls you in with a question, and returns at once |
 | `riposte done <pr>` | Skills | Stops following the PR |
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`.
@@ -93,7 +92,7 @@ A session is linked to its PR by the skill's own commands: `riposte state` and `
 | What Riposte sees | What it shows |
 |---|---|
 | Waiting for permission, an answer or a login | Needs you: "Claude asks …" |
-| `riposte ask` has an open question | Needs you: the question |
+| An open question from `riposte ask` | Needs you: the question, also while Claude works |
 | A hold is open | Needs you: "Ready to merge" |
 | Working | With Claude, and what it's doing |
 | Idle, and `watch` is running | With Claude: "watching" |
@@ -104,6 +103,10 @@ A session is linked to its PR by the skill's own commands: `riposte state` and `
 `watch` listens to GitHub events with `gh event listen` and also takes a full look every five minutes, because events don't cover top-level comments and resolved threads. It waits until a burst of comments has settled: one minute for an author, two and a half for a reviewer. If events aren't available, it checks every 90 seconds instead.
 
 These rules and numbers come from the Python script that the skills use today, where they've proven themselves.
+
+### Calling you in
+
+The skills say when a person is needed, because that takes judgement. `riposte ask` writes the question, its options and the recommendation into the database and returns, so Claude can go on. The dashboard notices the change within half a second. Your answer takes the same way back: `riposte watch`, which is waiting for news from GitHub anyway, also ends when an answer arrives and prints it.
 
 ### The go-ahead
 
@@ -139,7 +142,7 @@ The dashboard and every following skill share one SQLite file in WAL mode. Write
 | `session` | Which Claude session belongs to which PR | 1 year |
 | `hold` | Open and decided holds | 1 year |
 | `event` | Facts for the history and the week: who, what, when | 1 year |
-| `question` | What Claude asked you | Until it's answered |
+| `question` | What Claude asked, and what you answered | 1 year |
 | `alerted` | What you've been told about | Until it's no longer true |
 
 Numbers are never stored, only the events behind them. If a rule changes, everything can be worked out again.
@@ -194,7 +197,7 @@ Other terminals use the same interface with a plain implementation: background s
 |---|---|---|---|
 | 1 | **Go with Bubble Tea** | Everything arrives as a message: a key, a tap, an event. Clicks are built in. One binary. | Rust's stricter checks. Tests and linters cover for them. |
 | 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. A test proves that only queries leave the program. | Merging needs a live Claude session. |
-| 3 | **No background service**, only an optional check on a schedule | Nothing that can hang, leak, or need debugging at 2 am | With the dashboard closed, an alert can be up to six minutes late |
+| 3 | **No background service** | Nothing to install, update, or debug at 2 am | Alerts stop when the dashboard is closed |
 | 4 | **Call `gh`, `rex` and `claude`** instead of their APIs | They handle login, versions and protocols. Riposte never touches a token itself, apart from what `go-gh` reads from `gh`. | A process per call, a few milliseconds each |
 | 5 | **Skills inside the binary** | Skill and commands always match | Editing a skill means a new build. `--from <folder>` helps while developing. |
 | 6 | **Store events, not results** | Rules can change later | A little work on every start |

@@ -8,6 +8,7 @@ This is the reason Riposte exists: one look that says what needs you, and one ke
 
 - The dashboard, with every pull request you're part of in three groups.
 - One sentence per pull request about what it waits for.
+- Questions from Claude, with their options, answered with one key or tap.
 - Progress per pull request, and what was finished today.
 - Filtering by team, details, actions and the go-ahead.
 - Layouts from a wide screen down to a phone.
