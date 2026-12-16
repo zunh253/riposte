@@ -31,6 +31,9 @@ jobs:
           cache: false
       - run: mise run release-try
       - run: dist/riposte_linux_amd64_v1/riposte --version
+      # For example, mise completes its lockfile when a tool is missing there.
+      - name: A release needs exactly what's committed
+        run: git diff --exit-code
 
   release:
     name: Release
