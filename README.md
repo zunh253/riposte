@@ -25,11 +25,11 @@ Riposte always knows:
 | 🔔 **Needs you** | Someone is waiting for you, and Riposte says for what |
 | 🤖 **With Claude** | Claude is reviewing, fixing or watching for news |
 | ⏳ **Waiting** | Nothing for you to do right now |
-| 🎉 **Done today** | Merged or approved since this morning |
+| 🎉 **Done today** | Merged since this morning |
 
 ## How it works
 
-1. 👀 **Attack** a teammate's PR with `a`. Claude reviews it in its own tab, follows the fixes and checks every one.
+1. 👀 **Attack** a teammate's PR with `a`. Claude reviews it in its own tab, follows the fixes, checks every one, and stays until it's merged.
 2. 🔧 **Defend** your own with `d`. Claude answers comments with fixes and asks for another look.
 3. 🙋 **Get called in.** Claude works on its own and comes to you only when a person is really needed: a product question, two reviewers who disagree, something risky. You see the question in the list, with its recommendation.
 4. ✅ **Decide.** Claude stops right before the merge or the approval and shows you exactly what will happen. You say *go ahead* or *not yet*.

@@ -9,7 +9,7 @@ A pull request is rarely hard. It's just never finished. Someone comments, you f
 Two Claude Code skills already do the legwork:
 
 - **`/defend`** takes your own PR from "in review" to merged: it answers comments with fixes, asks for another look, and merges.
-- **`/attack`** takes a teammate's PR from "please review" to approved: it reviews, follows the fixes, and approves.
+- **`/attack`** takes a teammate's PR from "please review" to merged: it reviews, follows the fixes, approves, and approves again if something new comes in. The author merges.
 
 What's missing is the overview. Which PRs need me? Is Claude already on it? Did it stop to ask me something?
 
@@ -46,7 +46,7 @@ What needs you comes first, with the longest wait on top. Each PR gets one sente
 
 Each PR also shows its **progress**: how many review points are resolved, out of how many.
 
-A short fourth group, 🎉 **Done today**, lists what was merged, or approved by you, since this morning. It's a nice thing to see at the end of a day.
+A short fourth group, 🎉 **Done today**, lists what was merged since this morning, your own PRs and those you reviewed. It's a nice thing to see at the end of a day.
 
 The list holds your own open PRs, those where your review is requested, and those you reviewed that are still open. Other people's PRs that don't involve you are left out.
 
@@ -59,6 +59,7 @@ A PR belongs to a team by the issue key in its title (`WEB-123: …`), or by its
 - **Attack** works on a teammate's PR, **defend** on your own. Only the one that fits is offered.
 - Starting opens a Claude session in the right folder. In Rex it's a tab in that repo's session, elsewhere a Claude background session.
 - Claude then works on its own, as the skill says. It doesn't ask about every step.
+- A session stays on the PR until it's merged, because an approval can be reset. Then it reports in numbers: rounds, points, approvals, and how long it took.
 - One PR has at most one session at a time. If there is one, the key takes you to it instead.
 - Sessions you started by hand show up as well, as long as they use the skills.
 

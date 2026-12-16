@@ -14,8 +14,8 @@ The system SHALL show your open pull requests, those that request your review, a
 - **THEN** you don't see it
 
 #### Scenario: Reviewed earlier
-- **WHEN** you approved a pull request yesterday and it's still open
-- **THEN** it's shown as waiting
+- **WHEN** you approved a pull request and it's still open
+- **THEN** it's shown as waiting for its author to merge
 
 ### Requirement: Exactly one group
 Every pull request SHALL be in exactly one group: needs you, with Claude, or waiting. When several reasons apply, the first of these SHALL count: Claude asks, holds or has an open question; Claude works or watches; something waits for you; something waits for others.
@@ -40,11 +40,15 @@ Without a session, your own pull request SHALL need you when it has unanswered r
 - **THEN** it's waiting and names the person it waits for
 
 ### Requirement: Needing you as a reviewer
-Without a session, a teammate's pull request SHALL need you when your review is requested, or when the author pushed or replied after your last review that wasn't an approval.
+Without a session, a teammate's pull request SHALL need you when your review is requested, when your approval was reset, or when the author pushed or replied after your last review.
 
 #### Scenario: Fixes to check
 - **WHEN** you requested changes and Jonas pushed after that
 - **THEN** it needs you and says what there is to check
+
+#### Scenario: Pushed after the approval
+- **WHEN** you approved and Jonas pushed a new commit afterwards
+- **THEN** it needs you and says that there's something new since your approval
 
 #### Scenario: Nothing new
 - **WHEN** you requested changes and Jonas hasn't done anything since
@@ -76,7 +80,7 @@ When something has waited for you longer than your response target, counted in w
 - **THEN** it isn't overdue
 
 ### Requirement: Done today
-The system SHALL list the pull requests from your list that were merged, or approved by you, since the start of the day, with the time, the number of rounds and the duration. One that you approved and that's still open SHALL be listed there instead of as waiting. The list SHALL be empty again the next day.
+The system SHALL list the pull requests from your list that were merged since the start of the day, your own and those you reviewed, with the time, the number of rounds and the duration. The list SHALL be empty again the next day.
 
 #### Scenario: Merged while closed
 - **WHEN** a pull request of yours is merged while the dashboard is closed, and you open it the same day

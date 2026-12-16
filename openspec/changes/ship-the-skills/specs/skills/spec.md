@@ -6,6 +6,32 @@ Keep the `/attack` and `/defend` skills and the commands they depend on in step,
 
 ## ADDED Requirements
 
+### Requirement: Until it's merged
+Both skills SHALL stay on a pull request until it's merged or closed, or until you stop them. An approval SHALL NOT end the work. `/attack` SHALL leave the merge to the author.
+
+#### Scenario: Approved, then changed
+- **WHEN** Claude approved Jonas's pull request and Jonas pushes another commit
+- **THEN** Claude checks what's new, and approves again or requests changes
+
+#### Scenario: Approval reset without new code
+- **WHEN** an approval is dismissed and only the base branch was merged in
+- **THEN** Claude approves again and says that nothing else changed
+
+#### Scenario: Author takes a day
+- **WHEN** Jonas merges a day after the approval
+- **THEN** the session was still waiting, and ends with its report
+
+### Requirement: A report with numbers
+After the merge, both skills SHALL report who merged it and when, the number of rounds, points and approvals, how many approvals were reset, the time from opening to merging and to the first review, and a short history with names. Numbers that can't be found SHALL be left out, not estimated.
+
+#### Scenario: Reviewer's report
+- **WHEN** a pull request was approved, reset by a push, approved again and merged
+- **THEN** the report says two approvals with one reset, and has a line for each step
+
+#### Scenario: Closed
+- **WHEN** a pull request is closed without a merge
+- **THEN** the report says so in its headline and names who closed it
+
 ### Requirement: Installing
 `skills install` SHALL put both skills where Claude Code finds them for every project, each marked with the program's version. Running it again SHALL change nothing when they're current.
 
