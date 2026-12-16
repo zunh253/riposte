@@ -14,8 +14,8 @@ The system SHALL start the attack skill only for a teammate's pull request and t
 - **THEN** a Claude session opens in that repository's folder with the attack skill, the link and hold
 
 #### Scenario: Your focus stays
-- **WHEN** a session starts from the dashboard
-- **THEN** the dashboard stays in front and shows the session as starting
+- **WHEN** a session starts
+- **THEN** the tab you're in stays in front, and the session is listed as starting
 
 #### Scenario: No folder
 - **WHEN** the repository has no folder in the configuration
@@ -24,8 +24,8 @@ The system SHALL start the attack skill only for a teammate's pull request and t
 ### Requirement: One session per pull request
 The system SHALL NOT start a second session for a pull request and role that already has a live one. It SHALL offer to go to that one.
 
-#### Scenario: Pressed twice
-- **WHEN** you press the key for attack twice in a row
+#### Scenario: Started twice
+- **WHEN** you start an attack on the same pull request twice in a row
 - **THEN** only one session starts
 
 ### Requirement: Sessions started by hand
@@ -33,23 +33,23 @@ The system SHALL recognise a session that you started yourself with one of the s
 
 #### Scenario: Typed in a tab
 - **WHEN** you type `/defend` in a tab of your own
-- **THEN** the dashboard shows that session with its pull request, and can go to it
+- **THEN** that session is listed with its pull request, and you can go to it
 
 ### Requirement: Knowing what Claude does
-The system SHALL show for each session whether Claude is working, watching for news, asking for something, holding, or stopped, within five seconds after it changes.
+The system SHALL tell for each session whether Claude is working, watching for news, asking for something, holding, or stopped. A session that has ended SHALL NOT be listed any more.
 
 #### Scenario: Permission
 - **WHEN** Claude asks for permission
-- **THEN** the pull request needs you and says that Claude asks for permission
+- **THEN** the session is listed with the words that Claude asks for permission
 
 #### Scenario: Stopped halfway
 - **WHEN** Claude ends its turn and nothing is waiting for news
-- **THEN** the pull request needs you and says that Claude stopped
+- **THEN** the session is listed with the words that Claude stopped
 
 ### Requirement: Going to a session
-You SHALL be able to open a pull request's session with one key or tap.
+You SHALL be able to open a pull request's session with one step.
 
-#### Scenario: One key
+#### Scenario: One step
 - **WHEN** you choose to go to the session
 - **THEN** you can type to Claude without any further step, or you're told the one step that's missing
 
@@ -58,4 +58,4 @@ The system SHALL stop a session only after you confirm. The conversation SHALL s
 
 #### Scenario: Stop
 - **WHEN** you stop a session and confirm
-- **THEN** it ends, and the pull request offers to start again
+- **THEN** it ends, and you can start a new one

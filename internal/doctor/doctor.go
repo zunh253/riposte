@@ -95,6 +95,9 @@ func (p Parts) claude(ctx context.Context) []Finding {
 	if err != nil {
 		return one(Problem, part, err.Error(), "It does the reviews and fixes: https://claude.com/claude-code")
 	}
+	if _, err := p.Run(ctx, "claude", "agents", "--json"); err != nil {
+		return one(Problem, part, version+" can't list its sessions, so Riposte wouldn't know what Claude is doing", "Update it with `claude update`.")
+	}
 	return one(Good, part, version, "")
 }
 

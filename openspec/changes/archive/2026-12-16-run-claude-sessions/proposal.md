@@ -7,7 +7,7 @@ Starting a review means finding the right folder, opening a tab, typing a comman
 ## What Changes
 
 - Start, find, open and stop the Claude session for a pull request.
-- Show what each session is doing, live.
+- Show what each session is doing.
 - Work deeply with Rex and fully in other terminals.
 
 ## Capabilities
@@ -21,4 +21,4 @@ Starting a review means finding the right folder, opening a tab, typing a comman
 
 ## Impact
 
-New command `start`. Opens tabs in Rex or background sessions in Claude Code.
+New commands `start`, `sessions`, `go` and `stop`. Opens tabs in Rex or background sessions in Claude Code.

@@ -11,6 +11,9 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/google/uuid"
+
+	"github.com/zunh253/riposte/internal/claude"
 	"github.com/zunh253/riposte/internal/cli"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/doctor"
@@ -19,6 +22,7 @@ import (
 	"github.com/zunh253/riposte/internal/host/rex"
 	"github.com/zunh253/riposte/internal/program"
 	"github.com/zunh253/riposte/internal/pull"
+	"github.com/zunh253/riposte/internal/session"
 	"github.com/zunh253/riposte/internal/setup"
 	"github.com/zunh253/riposte/internal/skills"
 	"github.com/zunh253/riposte/internal/store"
@@ -43,6 +47,8 @@ func world(place config.Place) cli.World {
 	claudeSkills := skills.Skills{
 		Content: content.Content, Folder: place.ClaudeSkills(), Backups: filepath.Join(place.Data(), "old-skills"), Version: buildVersion(),
 	}
+	terminal := rex.Rex{Run: program.Run, Here: os.Getenv("REX_BLOCK")}
+	assistant := claude.Claude{Run: program.Run, Elsewhere: program.In}
 	return cli.World{
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
 		Version: buildVersion(),
@@ -58,9 +64,17 @@ func world(place config.Place) cli.World {
 		Place:    place,
 		Local: setup.Sources{
 			Folders:  func(ctx context.Context) []git.Folder { return checkout.Folders(ctx, ".", place.Home) },
-			Sessions: rex.Rex{Run: program.Run}.Sessions,
+			Sessions: terminal.Sessions,
 		},
 		Skills: claudeSkills,
+		Inside: cli.Inside{Claude: os.Getenv("CLAUDE_CODE_SESSION_ID"), Tab: terminal.Here},
+		Desk: func(memory session.Memory, settings config.Config) session.Desk {
+			return session.Desk{
+				Memory: memory, Running: assistant.Sessions, Tabs: terminal, Background: assistant,
+				InRex: terminal.Here != "", Config: settings, Now: time.Now, NewID: uuid.NewString,
+			}
+		},
+		Hand: program.Hand,
 		Parts: doctor.Parts{
 			Viewer: func(ctx context.Context) (pull.Person, error) {
 				client, err := github.New()
@@ -73,7 +87,7 @@ func world(place config.Place) cli.World {
 			Config:  func() (config.Config, error) { return config.Load(place.Path(), place.Home, time.Local) },
 			Origin:  checkout.Origin,
 			Private: []string{place.Path(), place.Data()},
-			InRex:   os.Getenv("REX_BLOCK") != "",
+			InRex:   terminal.Here != "",
 			Skills:  claudeSkills.Status,
 		},
 	}

@@ -31,6 +31,11 @@ func (c stateCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
+	stop, err := world.link(ctx, memory, ref, c.Role)
+	if err != nil {
+		return err
+	}
+	defer stop()
 	seen, looked, err := memory.Seen(ctx, ref, c.Role)
 	if err != nil {
 		return err
@@ -64,6 +69,11 @@ func (c watchCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
+	stop, err := world.link(ctx, memory, ref, c.Role)
+	if err != nil {
+		return err
+	}
+	defer stop()
 	seen, _, err := memory.Seen(ctx, ref, c.Role)
 	if err != nil {
 		return err
@@ -132,6 +142,11 @@ func (c doneCommand) Run(ctx context.Context, world World) (err error) {
 	}
 	if err := memory.Forget(ctx, ref); err != nil {
 		return err
+	}
+	if world.Inside.Claude != "" {
+		if err := memory.UnlinkSession(ctx, ref, world.Inside.Claude, world.Now()); err != nil {
+			return err
+		}
 	}
 	text := "Stopped following " + ref.URL() + "\n"
 	if err := world.Events.Stop(ctx, ref); err != nil {

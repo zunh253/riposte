@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"time"
 
@@ -34,9 +35,31 @@ func (e *Error) Error() string {
 
 // Run is the real Runner.
 func Run(ctx context.Context, name string, args ...string) ([]byte, error) {
+	return run(ctx, "", name, args...)
+}
+
+// In returns a Runner that starts programs in a folder.
+func In(folder string) Runner {
+	return func(ctx context.Context, name string, args ...string) ([]byte, error) {
+		return run(ctx, folder, name, args...)
+	}
+}
+
+// Hand gives this terminal to a program and waits until it ends. What you type goes to that program, Ctrl+C included, so
+// it isn't stopped from here.
+func Hand(ctx context.Context, command []string) error {
+	cmd := exec.CommandContext(context.WithoutCancel(ctx), command[0], command[1:]...) //nolint:gosec // G204: no shell, and the caller names the program
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("run %s: %w", command[0], err)
+	}
+	return nil
+}
+
+func run(ctx context.Context, folder, name string, args ...string) ([]byte, error) {
 	var out, problems bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...) //nolint:gosec // G204: no shell, and callers pass only checked names and numbers
-	cmd.Stdout, cmd.Stderr = &out, &problems
+	cmd.Stdout, cmd.Stderr, cmd.Dir = &out, &problems, folder
 	// A grandchild that keeps the output open must not keep us waiting.
 	cmd.WaitDelay = 2 * time.Second
 

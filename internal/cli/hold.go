@@ -44,6 +44,11 @@ func (c holdCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
+	stop, err := world.link(ctx, memory, ref, c.Role)
+	if err != nil {
+		return err
+	}
+	defer stop()
 	seen, _, err := memory.Seen(ctx, ref, c.Role)
 	if err != nil {
 		return err
