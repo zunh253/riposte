@@ -2,6 +2,7 @@ package tui_test
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -496,6 +497,20 @@ func TestConfigurationChanges(t *testing.T) {
 		a.hides("🔔", "KIT 1")
 		a.press("o", "b")
 		a.did("browse https://github.com/acme/design-kit/pull/166")
+
+		// Whoever changed the file, you should know when Claude stops asking.
+		auto := settings
+		auto.Teams = slices.Clone(settings.Teams)
+		for i := range auto.Teams {
+			auto.Teams[i].Finish = board.Auto
+		}
+		a.world.announce <- tui.Change{Settings: &auto}
+		a.pass(time.Millisecond)
+		a.shows("The configuration changed. Claude now merges and approves by itself for WEB and API.")
+		a.world.announce <- tui.Change{Settings: &auto}
+		a.pass(time.Millisecond)
+		a.shows("The configuration changed.")
+		a.hides("by itself for")
 
 		a.world.announce <- tui.Change{Mistake: errors.New("line 3: there's no setting \"teem\"")}
 		a.pass(time.Millisecond)

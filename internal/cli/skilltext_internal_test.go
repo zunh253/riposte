@@ -15,13 +15,13 @@ import (
 // The skills and the commands have to fit together, so every command in their text has to be one that exists.
 func TestEveryCommandInTheSkillsExists(t *testing.T) {
 	t.Parallel()
-	for _, name := range []string{"attack", "defend"} {
+	for name, least := range map[string]int{"attack": 8, "defend": 8, "riposte": 10} {
 		text, err := fs.ReadFile(skills.Content, name+"/SKILL.md")
 		if err != nil {
 			t.Fatal(err)
 		}
 		found := regexp.MustCompile("(?m)(?:^|`|\\()riposte ([^`#)\n]+)").FindAllStringSubmatch(string(text), -1)
-		if len(found) < 8 {
+		if len(found) < least {
 			t.Errorf("/%s mentions only %d commands, so this test may miss some", name, len(found))
 		}
 		for _, match := range found {

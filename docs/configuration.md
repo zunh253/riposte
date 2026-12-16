@@ -11,10 +11,19 @@ If you've set `XDG_CONFIG_HOME`, it's in the `riposte` folder in there instead.
 | Create the file | `riposte setup`. It looks at your PRs from the last 90 days and at the folders on your computer, shows you the whole file, and saves it after a yes. |
 | Add new repos or teams later | `riposte setup` again. It only adds to the end. Everything that's there stays, comments included. |
 | Change something | Open the file in your editor and save it. A running dashboard picks that up within a second or so. |
-| Check it | `riposte doctor`. It also finds folders that are missing, or that are a clone of another repo. |
+| Check it | `riposte config check`. It also finds folders that are missing, or that are a clone of another repo. |
+| Let Claude do it | Tell it what you want, such as "add this repo to riposte" or "I'm off next week, tell riposte". It needs the [`/riposte` skill](#let-claude-do-it). |
 | Start over | Move the file away, then `riposte setup`. |
 
 You can keep the file with your other dotfiles and link to it. `riposte setup` follows the link.
+
+### Let Claude do it
+
+`riposte skills install` adds the `/riposte` skill to Claude Code. With it, Claude knows where the file is, reads this page for your version, changes as little as possible, and checks the result. You don't have to type `/riposte`: it's enough to mention Riposte.
+
+Claude only sets `finish = "auto"` when you ask for exactly that. If it ever changes, an open dashboard says so, and `riposte config check` lists the teams it's set for.
+
+`riposte config docs` shows this page in the terminal.
 
 ## The smallest file
 

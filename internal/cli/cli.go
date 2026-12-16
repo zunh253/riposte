@@ -154,6 +154,7 @@ type commands struct {
 	Alert  alertCommand  `cmd:"" help:"Try out how an alert looks and sounds."`
 	Setup  setupCommand  `cmd:"" help:"Propose a configuration, and save it if you agree."`
 	Doctor doctorCommand `cmd:"" help:"Check that everything works."`
+	Config configCommand `cmd:"" help:"Explain, find and check the configuration."`
 	Skills skillsCommand `cmd:"" help:"The Claude Code skills that come with Riposte."`
 
 	Palette paletteCommand `cmd:"" hidden:"" help:"What Rex's command palette shows and does."`

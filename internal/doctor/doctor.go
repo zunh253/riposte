@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/clean"
 	"github.com/zunh253/riposte/internal/config"
 	"github.com/zunh253/riposte/internal/program"
@@ -50,7 +51,7 @@ type Parts struct {
 
 // Check runs all the checks at the same time and returns the results in a fixed order.
 func Check(ctx context.Context, parts Parts) []Finding {
-	checks := []func(context.Context) []Finding{parts.github, parts.gh, parts.claude, parts.skills, parts.terminal, parts.config, parts.private}
+	checks := []func(context.Context) []Finding{parts.github, parts.gh, parts.claude, parts.skills, parts.terminal, parts.Configuration, parts.private}
 	results := make([][]Finding, len(checks))
 	var group sync.WaitGroup
 	for i, check := range checks {
@@ -107,22 +108,30 @@ func (p Parts) skills(context.Context) []Finding {
 	if err != nil {
 		return one(Problem, part, err.Error(), fix)
 	}
-	var missing, old []string
+	var names, missing, old []string
+	level := Hint
 	for _, skill := range all {
+		name := "/" + skill.Name
+		names = append(names, name)
 		switch {
 		case skill.State == skills.Missing:
-			missing = append(missing, "/"+skill.Name)
+			missing = append(missing, name)
+			if skill.Name != skills.Helper {
+				level = Problem
+			}
 		case skill.Stale:
-			old = append(old, "/"+skill.Name)
+			old = append(old, name)
 		}
 	}
 	switch {
 	case len(missing) > 0:
-		return one(Problem, part, strings.Join(missing, " and ")+" missing", fix)
+		return one(level, part, board.And(missing)+" missing", fix)
 	case len(old) > 0:
-		return one(Hint, part, strings.Join(old, " and ")+" from another version", fix)
+		return one(Hint, part, board.And(old)+" from another version", fix)
+	case len(names) == 1:
+		return one(Good, part, names[0]+" is up to date", "")
 	}
-	return one(Good, part, "/attack and /defend are up to date", "")
+	return one(Good, part, board.And(names)+" are up to date", "")
 }
 
 func (p Parts) terminal(ctx context.Context) []Finding {
@@ -136,7 +145,9 @@ func (p Parts) terminal(ctx context.Context) []Finding {
 	return one(Hint, part, "sessions will run in the background", "With Rex they open as tabs: https://www.superlogical.com/rex")
 }
 
-func (p Parts) config(ctx context.Context) []Finding {
+// Configuration checks the file and the folders in it. It also says for whom Claude finishes by itself, because that
+// shouldn't happen without you knowing.
+func (p Parts) Configuration(ctx context.Context) []Finding {
 	const part = "Configuration"
 	settings, err := p.Config()
 	switch {
@@ -145,7 +156,11 @@ func (p Parts) config(ctx context.Context) []Finding {
 	case err != nil:
 		return one(Problem, part, err.Error(), "Correct it in an editor.")
 	}
-	out := one(Good, part, count(len(settings.Teams), "team", "teams")+", "+count(len(settings.Repos), "repository", "repositories"), "")
+	text := count(len(settings.Teams), "team", "teams") + ", " + count(len(settings.Repos), "repository", "repositories")
+	if auto := settings.Teams.Auto(); len(auto) > 0 {
+		text += ". Claude merges and approves by itself for " + board.And(auto)
+	}
+	out := one(Good, part, text, "")
 	for _, repo := range settings.Repos {
 		if text := p.folder(ctx, repo); text != "" {
 			out = append(out, Finding{Hint, repo.Name.String(), text, "Correct its folder in the configuration to start sessions there."})

@@ -1,4 +1,4 @@
-// Package skills puts the two Claude Code skills in place and notices when they don't match the program.
+// Package skills puts the Claude Code skills in place and notices when they don't match the program.
 package skills
 
 import (
@@ -15,6 +15,9 @@ import (
 
 	"github.com/zunh253/riposte/internal/disk"
 )
+
+// Helper is the skill for the configuration. The dashboard works without it.
+const Helper = "riposte"
 
 const fileName = "SKILL.md"
 
