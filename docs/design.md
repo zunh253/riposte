@@ -169,7 +169,7 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 | `←` `→` | In the week: another one | `r` `o` | In the week: write the report, open it |
 | `Esc` | Back | | |
 
-Everything with a key also has something to click. The keys can be changed in the config, for example `[keys]` with `browser = "b"`. The names are `up`, `down`, `previous_team`, `next_team`, `main`, `go_ahead`, `not_yet`, `start`, `start_auto`, `claude`, `browser`, `stop`, `find`, `more`, `week`, `refresh`, `help` and `quit`.
+Everything with a key also has something to click. [Every key can be changed](configuration.md#keys-your-own-keys).
 
 ## States
 

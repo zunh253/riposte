@@ -214,40 +214,9 @@ Files follow the XDG folders: `~/.config/riposte/config.toml`, `~/.local/share/r
 
 ## Configuration
 
-```toml
-owners = ["acme"]          # whose repos to look at
+One TOML file. [Configuration](configuration.md) has every setting. The example there is read by a test, so it can't become wrong.
 
-[me]
-work_days = ["mon", "tue", "wed", "thu", "fri"]
-work_hours = "09:00-17:00"
-respond_within = "8h"      # working hours, later it's overdue
-days_off = ["2026-12-24"]
-
-[[team]]
-key = "WEB"                # the issue key in PR titles
-repos = ["acme/web-app"]   # for PRs without a key
-finish = "hold"            # or "auto"
-
-[[repo]]
-name = "acme/web-app"
-folder = "~/code/web-app"
-rex_session = "web-app"    # left out: the repo's name
-
-[alerts]
-notify = true
-sound = true
-phone = false              # also let Claude notify you itself while the dashboard is open
-quiet = "18:00-08:30"
-
-[look]
-emoji = true
-motion = true
-
-[keys]
-browser = "b"              # any key of the dashboard, by its name
-```
-
-A typo is an error that names the line and the closest valid setting. The dashboard picks up changes while running, and keeps the last good configuration if the new one is broken.
+A typo is an error that names the line and the closest valid setting. The dashboard looks at the file twice a second while it runs, and keeps the last good configuration if the new one is broken.
 
 ## Rex, in depth
 
