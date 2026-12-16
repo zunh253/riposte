@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 484" width="824" height="484" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<title id="t">Riposte on a phone (design mock)</title><desc id="d">The list of pull requests, and one pull request with large buttons.</desc>
+<rect x="0.5" y="0.5" width="397.1" height="483.0" rx="12" fill="#14161B" stroke="#4A515C"/>
+<circle cx="20.0" cy="16" r="5" fill="#4A515C"/>
+<circle cx="37.0" cy="16" r="5" fill="#4A515C"/>
+<circle cx="54.0" cy="16" r="5" fill="#4A515C"/>
+<text x="30.43" y="48.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">RIPOSTE</text>
+<text x="274.90" y="48.0" fill="#5FD68B" textLength="25.29" lengthAdjust="spacingAndGlyphs">▮▮▮</text>
+<text x="308.62" y="48.0" fill="#E6E8EB" textLength="59.01" lengthAdjust="spacingAndGlyphs">12 days</text>
+<text x="38.86" y="84.0" fill="#F5C04E" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">All 3</text>
+<text x="114.73" y="84.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">WEB 1</text>
+<text x="190.60" y="84.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">API 1</text>
+<text x="266.47" y="84.0" fill="#E6E8EB" textLength="42.15" lengthAdjust="spacingAndGlyphs">KIT 1</text>
+<text x="22.00" y="102.0" fill="#4A515C" textLength="354.06" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────</text>
+<text x="30.43" y="120.0" fill="#F5C04E" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">YOUR MOVE</text>
+<text x="30.43" y="156.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.29" y="156.0" fill="#E6E8EB" font-weight="700" textLength="118.02" lengthAdjust="spacingAndGlyphs">design-kit#166</text>
+<text x="325.48" y="156.0" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">4 : 1</text>
+<text x="47.29" y="174.0" fill="#E6E8EB" textLength="219.18" lengthAdjust="spacingAndGlyphs">Tooltips for touch screens</text>
+<text x="47.29" y="192.0" fill="#F5C04E" textLength="118.02" lengthAdjust="spacingAndGlyphs">Ready to merge</text>
+<text x="325.48" y="192.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">2 min</text>
+<text x="30.43" y="228.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.29" y="228.0" fill="#E6E8EB" font-weight="700" textLength="84.30" lengthAdjust="spacingAndGlyphs">web-app#95</text>
+<text x="325.48" y="228.0" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">2 : 0</text>
+<text x="47.29" y="246.0" fill="#E6E8EB" textLength="244.47" lengthAdjust="spacingAndGlyphs">Mark months held at the floor</text>
+<text x="47.29" y="264.0" fill="#F5C04E" textLength="177.03" lengthAdjust="spacingAndGlyphs">2 must-fixes to check</text>
+<text x="317.05" y="264.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">40 min</text>
+<text x="30.43" y="300.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="47.29" y="300.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#121</text>
+<text x="325.48" y="300.0" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">– : –</text>
+<text x="47.29" y="318.0" fill="#E6E8EB" textLength="252.90" lengthAdjust="spacingAndGlyphs">Rate limit the export endpoint</text>
+<text x="47.29" y="336.0" fill="#F5C04E" textLength="134.88" lengthAdjust="spacingAndGlyphs">Review requested</text>
+<text x="342.34" y="336.0" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">3 h</text>
+<text x="30.43" y="372.0" fill="#8AB4FF" font-weight="700" textLength="109.59" lengthAdjust="spacingAndGlyphs">CLAUDE&#x27;S MOVE</text>
+<text x="30.43" y="408.0" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">◐</text>
+<text x="47.29" y="408.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#117</text>
+<text x="325.48" y="408.0" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">1 : 0</text>
+<text x="47.29" y="426.0" fill="#E6E8EB" textLength="236.04" lengthAdjust="spacingAndGlyphs">Forecast runs apply in order</text>
+<text x="47.29" y="444.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">Re-reviewing, round 2</text>
+<text x="325.48" y="444.0" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">3 min</text>
+<rect x="426.6" y="0.5" width="397.1" height="483.0" rx="12" fill="#14161B" stroke="#4A515C"/>
+<circle cx="446.1" cy="16" r="5" fill="#4A515C"/>
+<circle cx="463.1" cy="16" r="5" fill="#4A515C"/>
+<circle cx="480.1" cy="16" r="5" fill="#4A515C"/>
+<text x="456.49" y="48.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">‹ Back</text>
+<text x="675.67" y="48.0" fill="#9BA3AF" textLength="118.02" lengthAdjust="spacingAndGlyphs">design-kit#166</text>
+<text x="456.49" y="84.0" fill="#E6E8EB" font-weight="700" textLength="219.18" lengthAdjust="spacingAndGlyphs">Tooltips for touch screens</text>
+<text x="456.49" y="102.0" fill="#9BA3AF" textLength="210.75" lengthAdjust="spacingAndGlyphs">KIT-205 · yours · round 3</text>
+<text x="498.64" y="138.0" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">YOU</text>
+<text x="557.65" y="138.0" fill="#E6E8EB" font-weight="700" textLength="42.15" lengthAdjust="spacingAndGlyphs">4 : 1</text>
+<text x="633.52" y="138.0" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">THE PR</text>
+<text x="490.21" y="156.0" fill="#5FD68B" textLength="33.72" lengthAdjust="spacingAndGlyphs">●●●●</text>
+<text x="616.66" y="156.0" fill="#FF7B72" textLength="8.43" lengthAdjust="spacingAndGlyphs">●</text>
+<text x="456.49" y="192.0" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="473.35" y="192.0" fill="#E6E8EB" textLength="67.44" lengthAdjust="spacingAndGlyphs">approved</text>
+<text x="557.65" y="192.0" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="574.51" y="192.0" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">CI</text>
+<text x="608.23" y="192.0" fill="#5FD68B" textLength="8.43" lengthAdjust="spacingAndGlyphs">✓</text>
+<text x="625.09" y="192.0" fill="#E6E8EB" textLength="101.16" lengthAdjust="spacingAndGlyphs">all resolved</text>
+<text x="456.49" y="228.0" fill="#E6E8EB" textLength="151.74" lengthAdjust="spacingAndGlyphs">Claude will squash</text>
+<text x="616.66" y="228.0" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">3f9c2ab</text>
+<text x="684.10" y="228.0" fill="#E6E8EB" textLength="84.30" lengthAdjust="spacingAndGlyphs">into main.</text>
+<text x="448.06" y="264.0" fill="#F5C04E" textLength="354.06" lengthAdjust="spacingAndGlyphs">╭────────────────────────────────────────╮</text>
+<text x="448.06" y="282.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="574.51" y="282.0" fill="#F5C04E" font-weight="700" textLength="92.73" lengthAdjust="spacingAndGlyphs">Final touch</text>
+<text x="793.69" y="282.0" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="448.06" y="300.0" fill="#F5C04E" textLength="354.06" lengthAdjust="spacingAndGlyphs">╰────────────────────────────────────────╯</text>
+<text x="448.06" y="318.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╭───────────────────╮</text>
+<text x="625.09" y="318.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╭───────────────────╮</text>
+<text x="448.06" y="336.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="507.07" y="336.0" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Not yet</text>
+<text x="616.66" y="336.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="625.09" y="336.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="675.67" y="336.0" fill="#9BA3AF" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">Go to tab</text>
+<text x="793.69" y="336.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="448.06" y="354.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╰───────────────────╯</text>
+<text x="625.09" y="354.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╰───────────────────╯</text>
+<text x="448.06" y="372.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╭───────────────────╮</text>
+<text x="625.09" y="372.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╭───────────────────╮</text>
+<text x="448.06" y="390.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="507.07" y="390.0" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Browser</text>
+<text x="616.66" y="390.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="625.09" y="390.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="700.96" y="390.0" fill="#9BA3AF" font-weight="700" textLength="33.72" lengthAdjust="spacingAndGlyphs">Stop</text>
+<text x="793.69" y="390.0" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="448.06" y="408.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╰───────────────────╯</text>
+<text x="625.09" y="408.0" fill="#9BA3AF" textLength="177.03" lengthAdjust="spacingAndGlyphs">╰───────────────────╯</text>
+</svg>

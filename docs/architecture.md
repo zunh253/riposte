@@ -1,0 +1,287 @@
+# Tech spec
+
+How Riposte is built, and why. What it does is in the [product spec](product.md); how it looks is in the [design spec](design.md); what could go wrong is in the [threat model](security.md).
+
+## In short
+
+One Go program with two faces. Opened by you, it's the dashboard. Called by the `/attack` and `/defend` skills, it's a set of small commands. Both faces share the same rules and the same local database, so they always agree.
+
+```mermaid
+flowchart LR
+  you([You]) --> tui[Dashboard]
+  skills([Claude running<br>/attack or /defend]) --> cli[Commands]
+  tui --> rules
+  cli --> rules
+  rules[Rules<br>pure Go, no I/O]
+  tui --> db[(SQLite)]
+  cli --> db
+  tui & cli -->|read only| gh[GitHub]
+  tui -->|open tab, read status| host[Rex or plain terminal]
+  host --> skills
+```
+
+There's no background service. While the dashboard is closed, each skill keeps following its own PR, and the database holds everything the dashboard needs when it opens again.
+
+## Packages
+
+| Package | Job | Kind |
+|---|---|---|
+| `internal/pull` | A PR, what blocks it, what's news | Rules |
+| `internal/board` | Whose move, the order, the one sentence | Rules |
+| `internal/bout` | Touches, rounds, ripostes, the streak, working hours | Rules |
+| `internal/week` | The numbers and their trends | Rules |
+| `internal/follow` | Waiting for news on one PR | Flow |
+| `internal/touch` | Hold, go, not yet | Flow |
+| `internal/session` | Start, link and stop Claude sessions | Flow |
+| `internal/github` | Reads PRs, listens for events | Edge |
+| `internal/host/rex`, `internal/host/plain` | Tabs, status, jumping, links | Edge |
+| `internal/claude` | Turns facts into the report's sentences | Edge |
+| `internal/store` | SQLite and its migrations | Edge |
+| `internal/config` | Reads and checks the config file | Edge |
+| `internal/alert` | Notifications and sounds | Edge |
+| `internal/clean` | Makes other people's text safe to show | Edge |
+| `internal/tui` | Screens | Face |
+| `internal/cli` | Commands | Face |
+| `skills/` | The two skills, built into the program | Content |
+| `cmd/riposte` | Connects everything | Main |
+
+**The one rule:** rules import nothing but the standard library and each other. Flows use edges through small interfaces that the flow itself defines. Only `cmd/riposte` knows every concrete type. A linter enforces this, so it can't erode.
+
+Rules take the time as an argument and return values. That makes nearly all the behaviour testable without a network, a terminal or a clock.
+
+## Commands
+
+| Command | For | Does |
+|---|---|---|
+| `riposte` | You | Opens the dashboard |
+| `riposte list [--json]` | You, scripts | The same list as plain sentences |
+| `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
+| `riposte week [2026-W51]` | You | Writes the weekly report |
+| `riposte setup` / `doctor` | You | First run / checks that everything fits together |
+| `riposte skills install\|status` | You | Puts the two skills in `~/.claude/skills` |
+| `riposte state <pr> --role …` | Skills | What's outstanding, and marks it as seen |
+| `riposte watch <pr> --role …` | Skills | Waits until there's news, then prints it |
+| `riposte history <pr>` | Skills | Who did what, when |
+| `riposte hold <pr> --role … --head …` | Skills | Waits for your final touch |
+| `riposte done <pr>` | Skills | Stops following the PR |
+
+Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`.
+
+## How it works
+
+### Keeping the list fresh
+
+Asking GitHub for everything about every PR in one query costs 60 points (measured), and all your tools share 5,000 an hour. So it happens in two steps:
+
+1. **Overview:** one query for all PRs, without comments. 2 points.
+2. **Details:** only for PRs whose overview changed. About 1 point each.
+
+The overview runs every minute while the dashboard has focus and every five minutes when it doesn't, plus right away on `r`, on focus, and when a session finishes something. Details are refreshed every five minutes regardless, because not every change shows in the overview. Below 500 remaining points, refreshing slows down and the header says so.
+
+### Knowing what Claude is doing
+
+| | In Rex | In other terminals |
+|---|---|---|
+| Start | `rex window new` in the repo's session | `claude --bg` in the repo's folder |
+| Status | One `rex events --all --json` stream | `claude agents --json`, every three seconds while visible |
+| Go there | Focus the tab | Pause the dashboard, `claude attach`, come back after |
+| Stop | Close the tab | `claude stop` |
+
+A session is linked to its PR by the skill's own commands: `riposte state` and `riposte watch` run inside the session, so they know its tab (`REX_BLOCK`) and its ID (`CLAUDE_CODE_SESSION_ID`) and write both down. That's why sessions you started by hand show up too, and why nothing depends on tab names.
+
+| What Riposte sees | What it shows |
+|---|---|
+| Waiting for permission, an answer or a login | Your move: "Claude asks …" |
+| A hold is open | Your move: "Ready to merge" |
+| Working | Claude's move, with what it's doing |
+| Idle, and `watch` is running | Claude's move: "watching" |
+| Idle, and nothing is running | Your move: "Claude stopped" |
+
+### Waiting for news
+
+`watch` listens to GitHub events with `gh event listen` and also takes a full look every five minutes, because events don't cover top-level comments and resolved threads. It waits until a burst of comments has settled: one minute for an author, two and a half for a reviewer. If events aren't available, it checks every 90 seconds instead.
+
+These rules and numbers come from the Python script that the skills use today, where they've proven themselves.
+
+### The final touch
+
+```mermaid
+sequenceDiagram
+  participant C as Claude session
+  participant R as riposte hold
+  participant D as Dashboard
+  participant G as GitHub
+  C->>R: ready at commit 3f9c2ab
+  R->>D: hold (through the database)
+  D->>D: you press the final touch, and confirm
+  D->>R: go
+  R->>G: still at 3f9c2ab and still ready?
+  R->>C: GO 3f9c2ab
+  C->>G: merge, only if the head is 3f9c2ab
+```
+
+If the PR changed, `hold` answers `STALE` and Claude looks again. If you sent it back, it answers `NOT YET` with your note. The commit is checked twice: by `hold`, and by GitHub during the merge itself.
+
+A hold belongs to a running process that renews it every 30 seconds. If the session dies, the hold disappears and the dashboard offers to start again.
+
+### Several processes, one database
+
+The dashboard and every following skill share one SQLite file in WAL mode. Writes are single, short transactions. Nobody keeps a transaction open while waiting for anything. Each process checks SQLite's change counter twice a second, which costs next to nothing and works across processes.
+
+## Data
+
+| Table | Holds | Kept |
+|---|---|---|
+| `snapshot` | The last known state of each PR | Until it closes |
+| `seen` | What each role has already been told | Until `done` |
+| `session` | Which Claude session belongs to which PR | 1 year |
+| `hold` | Open and decided holds | 1 year |
+| `event` | Facts for the duel and the week: who, what, when | 1 year |
+| `day` | The streak's verdict per working day | Forever |
+| `alerted` | What you've been told about | Until it's no longer true |
+
+Scores and numbers are never stored, only the events behind them. If a rule changes, everything can be worked out again.
+
+Files follow the XDG folders: `~/.config/riposte/config.toml`, `~/.local/share/riposte/riposte.db` and `~/.local/share/riposte/reports/`. Only you can read them. Comment texts aren't stored.
+
+## Configuration
+
+```toml
+owners = ["acme"]          # whose repos to look at
+
+[me]
+work_days = ["mon", "tue", "wed", "thu", "fri"]
+work_hours = "09:00-17:00"
+respond_within = "8h"      # working hours
+days_off = ["2026-12-24"]
+
+[[team]]
+key = "WEB"                # the issue key in PR titles
+repos = ["acme/web-app"]   # for PRs without a key
+finish = "hold"            # or "auto"
+
+[[repo]]
+name = "acme/web-app"
+folder = "~/code/web-app"
+rex_session = "web-app"    # left out: the repo's name
+
+[alerts]
+notify = true
+sound = true
+quiet = "18:00-08:30"
+
+[look]
+game = true
+motion = true
+symbols = "unicode"
+```
+
+A typo is an error that names the line and the closest valid setting. The dashboard picks up changes while running, and keeps the last good configuration if the new one is broken.
+
+## Rex, in depth
+
+- **Riposte's own tab** reports through Rex's open [status protocol](https://www.superlogical.com/rex/docs/build/program-status): one record per PR that needs you, so Rex shows the mark, the count, the notification and the sound, each under your Rex settings. Riposte asks the terminal whether it understands the protocol. Any terminal that does gets the same treatment.
+- **Going to a tab in another session** uses Rex's `session.select`, which needs Remote Control in Rex's settings. Without it, Riposte focuses the tab inside its session and tells you which session to open. It never changes that setting.
+- **From anywhere:** `riposte setup` offers a small Lua file for a shortcut that lists your moves in Rex's command palette. You add the line that loads it.
+- **After a restart** of Rex, the dashboard comes back by itself through the [resume protocol](https://www.superlogical.com/rex/docs/build/program-resume).
+
+Other terminals use the same interface with a plain implementation: background sessions, system notifications and the terminal bell.
+
+## Choices
+
+| # | Choice | Why | What we give up |
+|---|---|---|---|
+| 1 | **Go with Bubble Tea** | Everything arrives as a message: a key, a tap, an event. Clicks are built in. One binary. | Rust's stricter checks. Tests and linters cover for them. |
+| 2 | **Read-only towards GitHub** | Riposte can't merge by accident or by bug. A test proves that only queries leave the program. | The final touch needs a live Claude session. |
+| 3 | **No background service** | Nothing to install, update, or debug at 2 am | Alerts stop when the dashboard is closed |
+| 4 | **Call `gh`, `rex` and `claude`** instead of their APIs | They handle login, versions and protocols. Riposte never touches a token itself, apart from what `go-gh` reads from `gh`. | A process per call, a few milliseconds each |
+| 5 | **Skills inside the binary** | Skill and commands always match | Editing a skill means a new build. `--from <folder>` helps while developing. |
+| 6 | **Store events, not scores** | Rules can change later | A little work on every start |
+| 7 | **Plain SQL with sqlc** | Checked at build time, readable, no ORM | One generation step |
+
+## Dependencies
+
+Each one has to earn its place. These are all the direct ones planned:
+
+| Module | For |
+|---|---|
+| `charm.land/bubbletea/v2`, `lipgloss/v2`, `bubbles/v2` | The dashboard |
+| `github.com/charmbracelet/x/ansi` | Measuring and cleaning terminal text |
+| `github.com/cli/go-gh/v2` | GitHub with your `gh` login |
+| `modernc.org/sqlite` | SQLite without a C compiler |
+| `github.com/alecthomas/kong` | Commands and flags |
+| `github.com/pelletier/go-toml/v2` | The config file, with precise errors |
+| `github.com/google/go-cmp` | Readable test failures (tests only) |
+
+A new one needs a line here and a reason in its pull request.
+
+## Code
+
+- Errors say what was being done (`read PR acme/api#117: …`) and are handled once.
+- Every goroutine has an owner, a way to stop, and is waited for.
+- `context.Context` goes first and ends every wait. `Ctrl+C` leaves the terminal and the database clean.
+- States are closed types, and the `exhaustive` linter makes every `switch` cover all of them.
+- A missing value from GitHub becomes an explicit "unknown" at the edge. Rules never see a nil.
+- No global state, no `init` functions, no `panic` outside `main`.
+- Comments explain why. Names explain what.
+
+## Tests
+
+| Level | Covers | How |
+|---|---|---|
+| Rules | Every blocker, signal, touch and "whose move" | Tables of cases. 100% of branches. |
+| Time | Settling, quiet periods, working hours, daylight saving | `testing/synctest`: hours pass in milliseconds |
+| Edges | GitHub answers, Rex events, `claude agents` output | Recorded examples with invented names |
+| Database | Several processes at once, every migration | Real files in a temporary folder |
+| Screens | Each screen and state at 120, 80 and 42 columns | Golden files, reviewed like code |
+| Hostile text | Escape codes, bidi tricks, odd widths | Fuzzing |
+| Safety | No mutation, no shell, no secrets in logs | Tests that search for them |
+| Parity | The same answer as the Python script | Both run on real PRs before the switch |
+
+All tests run with the race detector.
+
+## Speed
+
+| What | Budget |
+|---|---|
+| Start to first screen, from stored data | 100 ms |
+| Key or tap to new frame | 16 ms |
+| Idle | No redraws, under 0.5% CPU |
+| Memory | Under 60 MB for the dashboard, 25 MB per waiting command |
+| GitHub | Under 500 points an hour |
+
+Benchmarks cover the first two. They run in CI and fail on a clear regression.
+
+## Tools
+
+`mise install` sets up everything, pinned and with checksums. `mise run` lists the tasks.
+
+| Task | Does |
+|---|---|
+| `check` | Everything CI does |
+| `test`, `lint`, `fmt`, `spec` | One part of it |
+| `dev` | Runs the dashboard on made-up data |
+| `audit` | Known vulnerabilities, secrets, workflow security |
+| `outdated`, `update` | Shows or installs updates for modules and tools |
+
+- **Updates:** Renovate opens one grouped pull request a week, for releases at least three days old. Security fixes come at once.
+- **CI** runs `check` on every push and `audit` every morning too. Actions are pinned to commits and get read-only tokens.
+- **Releases** are built by GoReleaser for macOS and Linux, with checksums, a signature and a list of contents (SBOM).
+
+## Prove first
+
+Facts this design leans on. The first group was tested on a Mac with Rex 1.0.1 and `gh` 2.107.
+
+| Assumption | State |
+|---|---|
+| One Rex stream reports status changes in every session | ✅ Works |
+| Rex shows status records from any program, one per PR | ✅ Works |
+| Arguments with quotes, `$` and backticks reach a new tab unchanged | ✅ Works |
+| The two-step refresh costs 2 points plus 1 per change | ✅ Measured |
+| `gh event listen` works for this account | ✅ Works, but it's a preview. The fallback covers its absence. |
+| Taps on the phone arrive as clicks | ❓ Needs a phone |
+| Terminal links open on the phone itself | ❓ Needs a phone |
+| `session.select` reaches the device in use, with Remote Control on | ❓ Needs the setting |
+| A session in auto mode may merge after a "go" | ❓ Needs one real PR. Otherwise it hands you the command. |
+
+The open ones are the first task of their release, before anything is built on them.
