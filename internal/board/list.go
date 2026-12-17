@@ -37,6 +37,11 @@ type Done struct {
 	Took   time.Duration
 }
 
+// Finished sums up a pull request that was merged.
+func Finished(pr pull.PR, team string) Done {
+	return Done{PR: pr, Team: team, Rounds: pr.Progress().Round, Took: pr.MergedAt.Sub(pr.Opened)}
+}
+
 // Effort says in words what it took: 3 rounds and 2 d.
 func (d Done) Effort() string {
 	if d.Rounds == 0 {
@@ -70,9 +75,7 @@ func (r Rules) Arrange(items []Item, work map[string]Work, now time.Time) List {
 			list.Rows = append(list.Rows, r.row(item, team.Key, work[item.PR.Ref.Key()], now))
 		case pull.Merged:
 			if week.DateOf(item.PR.MergedAt.In(r.Calendar.Zone)) == today {
-				list.Done = append(list.Done, Done{
-					PR: item.PR, Team: team.Key, Rounds: item.PR.Progress().Round, Took: item.PR.MergedAt.Sub(item.PR.Opened),
-				})
+				list.Done = append(list.Done, Finished(item.PR, team.Key))
 			}
 		case pull.Closed:
 		}

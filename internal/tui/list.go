@@ -83,7 +83,9 @@ func (d *Dashboard) drawList(width int, narrow bool) (out *sheet, top, bottom in
 			}
 		}
 	}
-	d.drawDone(out, narrow)
+	if from, to, chosen := d.drawDone(out, narrow); chosen {
+		top, bottom = from, to
+	}
 	out.add("")
 	return out, top, bottom
 }
@@ -247,39 +249,66 @@ func (l look) progress(p pull.Progress, bar bool) string {
 	return l.as(good, strings.Repeat("━", full)) + l.as(faint, strings.Repeat("─", barWidth-full)) + right(numbers, 5)
 }
 
-// drawDone lists what was merged today, one line each. After a busy day that's a lot, so only the newest are there at first.
-func (d *Dashboard) drawDone(out *sheet, narrow bool) {
-	list := d.list
-	if d.team != "" {
-		list = list.Of(d.team)
-	}
-	if len(list.Done) == 0 || d.query.value() != "" {
-		return
+// drawDone lists what was merged today. After a busy day that's a lot, so only the newest are there at first. It also
+// returns which lines belong to the selected one, if it's here.
+func (d *Dashboard) drawDone(out *sheet, narrow bool) (top, bottom int, chosen bool) {
+	shown, more := d.done()
+	if len(shown) == 0 {
+		return 0, 0, false
 	}
 	l := d.look
-	out.add("", l.section(out.width, "🎉", good, "Done today", len(list.Done)), "")
-	shown, label := list.Done, "Show fewer"
-	if rest := len(list.Done) - doneAtFirst; rest > 0 && !d.allDone {
-		shown, label = list.Done[:doneAtFirst], fmt.Sprintf("Show %d more", rest)
+	out.add("", l.section(out.width, "🎉", good, "Done today", len(shown)+more), "")
+	for i, done := range shown {
+		this := done.PR.Ref.Key() == d.selected
+		if this {
+			top, chosen = out.height(), true
+			if i == 0 {
+				top -= 2 // its title should be visible too
+			}
+		}
+		lines := d.drawDoneRow(done, out.width, narrow, this)
+		if narrow && i < len(shown)-1 {
+			lines = append(lines, "") // a finger may miss a little
+		}
+		out.addFor(action{verb: pick, pr: done.PR.Ref.Key()}, lines...)
+		if this {
+			bottom = out.height()
+		}
 	}
-	before := "   "
+	if len(shown)+more > doneAtFirst {
+		before, label := "   "+l.strong(plain, d.keyOf(showMore, ""))+"  ", "Show fewer"
+		if narrow {
+			before = "  "
+		}
+		if more > 0 {
+			label = fmt.Sprintf("Show %d more", more)
+		}
+		out.addFor(action{verb: showMore}, "", before+l.as(plain, label))
+	}
+	return top, bottom, chosen
+}
+
+// drawDoneRow draws one line, because it's calmer than what's still open. On a phone it takes two, for the finger.
+func (d *Dashboard) drawDoneRow(done board.Done, width int, narrow, chosen bool) []string {
+	l := d.look
+	mark, title := "   ", l.as(quiet, board.Headline(done.PR.Title, done.Team))
 	if narrow {
-		before = "  "
+		mark = "  "
 	}
-	for _, done := range shown {
-		ref, at := l.link(quiet, done.PR.Ref.Short(), done.PR.Ref.URL()), l.as(quiet, right(done.PR.MergedAt.In(d.options.Zone).Format("15:04"), ageWidth))
-		title := board.Headline(done.PR.Title, done.Team)
-		if narrow {
-			out.add(spread(before+l.link(quiet, title, done.PR.Ref.URL()), at, out.width-1))
-			continue
+	if chosen {
+		mark, title = l.strong(plain, "▌")+mark[1:], l.strong(plain, board.Headline(done.PR.Title, done.Team))
+	}
+	inner := width - ansi.StringWidth(mark) - 1
+	at := l.as(quiet, right(done.PR.MergedAt.In(d.options.Zone).Format("15:04"), ageWidth))
+	lines := []string{spread(title, l.link(quiet, done.PR.Ref.Short(), done.PR.Ref.URL())+" "+at, inner)}
+	if narrow {
+		lines = []string{title, spread(l.whose(done.PR, inner-ageWidth-1), at, inner)}
+	}
+	for i, line := range lines {
+		lines[i] = fit(mark+fit(line, inner), width)
+		if chosen {
+			lines[i] = l.onRaised(lines[i])
 		}
-		out.add(spread(before+l.as(quiet, title), ref+" "+at, out.width-1))
 	}
-	if len(list.Done) > doneAtFirst {
-		key := l.strong(plain, d.keyOf(showMore, "")) + "  "
-		if narrow {
-			key = ""
-		}
-		out.addFor(action{verb: showMore}, "", before+key+l.as(plain, label))
-	}
+	return lines
 }

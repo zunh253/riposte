@@ -31,7 +31,18 @@ func TestMoving(t *testing.T) {
 			{"j", "api#117"},
 			{"j", "web-app#88"},
 			{"j", "web-app#85"},
-			{"j", "web-app#85"},
+			{"j", "api#109"}, // and on to what's done
+			{"j", "web-app#94"},
+			{"j", "design-kit#165"},
+			{"j", "web-app#93"},
+			{"j", "api#116"},
+			{"j", "api#116"},
+			{"m", "api#116"},
+			{"j", "design-kit#164"},
+			{"j", "api#115"},
+			{"j", "api#115"},
+			{"m", "api#116"},
+			{"k", "web-app#93"},
 		} {
 			a.press(step.key)
 			if got := a.selected(); got != step.want {
@@ -56,6 +67,9 @@ func TestGoAhead(t *testing.T) {
 		a.shows("🚀 Go. Claude merges design-kit#166 now.", "With Claude  2")
 		a.pass(10 * time.Second)
 		a.shows("Done today  8", "design-kit#166    15:02")
+		if got := a.selected(); got != "api#117" { // its neighbour, and not what's done
+			t.Errorf("%s is selected", got)
+		}
 	})
 }
 
@@ -269,7 +283,7 @@ func TestScrollingByTaps(t *testing.T) {
 				a.tap("▼ more")
 			}
 		}
-		a.shows("Done today", "▲ more")
+		a.shows("Deleting an import", "▲ more")
 		a.press("down") // moving brings the selection back
 		a.shows("▌ Rate limit")
 		a.hides("Done today")
@@ -342,7 +356,7 @@ func TestOnlyTheNewestOfToday(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			open(t, test.width, 60, nil, func(a *app) {
+			open(t, test.width, 80, nil, func(a *app) {
 				a.shows("Done today  7", "Deleting an import", "Show 2 more")
 				a.hides("Help texts work")
 				test.more(a)
@@ -357,6 +371,170 @@ func TestOnlyTheNewestOfToday(t *testing.T) {
 		a.press("3")
 		a.shows("Done today  2", "Help texts work")
 		a.hides("Show")
+	})
+}
+
+func TestLookingBack(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.tap("Cache the exchange")
+		if got := a.selected(); got != "api#109" {
+			t.Fatalf("%s is selected", got)
+		}
+		a.shows("API-377 Cache", "✓ Merged   at 14:22 by you, after 1 round", "Approved by Mina", "You merged it", "You gave the go-ahead", "Claude asked for the go-ahead", "You opened it")
+		a.hides("Go ahead,", "Attack", "Defend", "x  Stop")
+		for _, key := range []string{"g", "n", "a", "d", "A", "D"} {
+			a.press(key)
+			a.shows("api#109 is merged already.")
+			a.press("esc")
+		}
+		a.press("x")
+		a.shows("Claude isn't running on api#109.")
+		a.did()
+		a.press("o", "enter")
+		a.did("browse https://github.com/acme/api/pull/109", "browse https://github.com/acme/api/pull/109")
+
+		a.press("down")
+		a.shows("WEB-305", "○ Review   No approval")
+		a.hides("No decision yet")
+	})
+}
+
+func TestLookingBackOnAPhone(t *testing.T) {
+	t.Parallel()
+	open(t, 42, 60, nil, func(a *app) {
+		a.tap("api#109") // the second line
+		a.shows("‹ Back", "API-377 Cache", "You merged it")
+		a.hides("Remember the chosen")
+		a.tap("Browser")
+		a.did("browse https://github.com/acme/api/pull/109")
+		a.tap("‹ Back")
+		a.shows("▌ Cache the exchange", "Remember the chosen")
+	})
+}
+
+// A session stays a little longer than the pull request, to write its report.
+func TestLookingBackWhileClaudeIsStillThere(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, func(w *world, _ *tui.Options) {
+		w.asks = func(c *tui.Claude) {
+			ref := pull.Ref{Owner: "acme", Repo: "api", Number: 109}
+			c.Sessions = append(c.Sessions, session.Session{Ref: ref, Role: pull.Author, Doing: board.Working, Since: afternoon()})
+			c.Holds = append(c.Holds, hold.Hold{ID: 9, Ref: ref, Kind: hold.Merge, Head: "3f9c2ab", Started: afternoon()})
+		}
+		w.change = func(s *gather.State) {
+			i := slices.IndexFunc(s.Snapshots, func(s gather.Snapshot) bool { return s.PR.Ref.Number == 109 })
+			s.Snapshots[i].PR.Checks = []pull.Check{{Name: "Nightly", Result: pull.Running}}
+		}
+	}, func(a *app) {
+		a.tap("Cache the exchange")
+		a.shows("Claude is working", "o  Browser", "t  Claude", "x  Stop")
+		a.hides("Ready to merge 3f9c2ab", "Go ahead,", "still running")
+		a.press("g")
+		a.shows("api#109 is merged already.")
+		a.press("t", "x")
+		a.did("show api#109")
+		a.shows("Stop Claude")
+	})
+}
+
+// merge makes one more pull request done today, or one of those that are open.
+func merge(a *app, number int) {
+	a.world.change = func(s *gather.State) {
+		i := slices.IndexFunc(s.Snapshots, func(s gather.Snapshot) bool { return s.PR.Ref.Number == number })
+		if i < 0 {
+			s.Snapshots = append(s.Snapshots, s.Snapshots[0])
+			i = len(s.Snapshots) - 1
+			s.Snapshots[i].PR.Ref.Number = number
+		}
+		s.Snapshots[i].PR.State, s.Snapshots[i].PR.MergedAt = pull.Merged, afternoon()
+	}
+}
+
+// What you read doesn't slip out of the list when others follow.
+func TestWhatYouLookBackAtStays(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 60, nil, func(a *app) {
+		a.tap("Deleting an import") // the fifth
+		merge(a, 170)
+		a.press("r")
+		a.pass(time.Second)
+		a.shows("design-kit#170", "Done today  8", "Show 2 more")
+		if got := a.selected(); got != "api#116" {
+			t.Errorf("%s is selected", got)
+		}
+		a.press("k")
+		a.shows("Show 3 more")
+		a.hides("Deleting an import")
+
+		a.press("/")
+		a.write("paint")
+		a.press("enter")
+		if got := a.selected(); got != "web-app#88" {
+			t.Errorf("%s is selected while finding", got)
+		}
+	})
+	almostMidnight := func(_ *world, o *tui.Options) {
+		o.Settings = demo.Settings(time.FixedZone("", int((8*time.Hour + 50*time.Minute).Seconds())))
+	}
+	open(t, 120, 60, almostMidnight, func(a *app) {
+		a.tap("Remember the chosen")
+		a.pass(10 * time.Minute) // a new day
+		a.hides("Done today")
+		if got := a.selected(); got != "web-app#85" {
+			t.Errorf("%s is selected the next day", got)
+		}
+	})
+}
+
+// The dashboard never goes there by itself, so the next one that needs you is selected as soon as it comes.
+func TestNothingDoneIsSelectedForYou(t *testing.T) {
+	t.Parallel()
+	only := func(numbers ...int) func(*gather.State) {
+		return func(s *gather.State) {
+			s.Snapshots = slices.DeleteFunc(s.Snapshots, func(s gather.Snapshot) bool { return !slices.Contains(numbers, s.PR.Ref.Number) })
+		}
+	}
+	nobody := func(w *world, _ *tui.Options) {
+		w.asks = func(c *tui.Claude) { *c = tui.Claude{} }
+		w.change = only(121, 109)
+	}
+	open(t, 120, 42, nobody, func(a *app) {
+		if got := a.selected(); got != "api#121" {
+			t.Fatalf("%s is selected", got)
+		}
+		a.world.change = func(s *gather.State) {
+			only(121, 109)(s)
+			for i := range s.Snapshots {
+				s.Snapshots[i].PR.State, s.Snapshots[i].PR.MergedAt = pull.Merged, afternoon()
+			}
+		}
+		a.press("r")
+		a.pass(time.Second)
+		a.shows("No open pull requests.", "Done today  2")
+		if got := a.selected(); got != "" {
+			t.Errorf("%s is selected", got)
+		}
+		a.press("o", "g", "enter")
+		a.did()
+		a.world.change = only(95, 121, 109)
+		a.press("r")
+		a.pass(time.Second)
+		if got := a.selected(); got != "web-app#95" && got != "api#121" {
+			t.Errorf("%q is selected", got)
+		}
+	})
+	open(t, 120, 42, func(w *world, o *tui.Options) {
+		nobody(w, o)
+		w.change = only(109)
+	}, func(a *app) {
+		if got := a.selected(); got != "" {
+			t.Errorf("%s is selected", got)
+		}
+		a.press("down")
+		if got := a.selected(); got != "api#109" {
+			t.Errorf("%q is selected after going down", got)
+		}
 	})
 }
 

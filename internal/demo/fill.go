@@ -86,9 +86,12 @@ func (w *World) fill(now time.Time) {
 	shortcuts := open("web-app", 85, "WEB-287 Keyboard shortcuts", p.you, 2*day)
 	shortcuts.Draft = true
 
-	cache := open("api", 109, "API-377 Cache the exchange rates", p.you, 2*day)
+	cache := open("api", 109, "API-377 Cache the exchange rates", p.you, 2*day, ago(23*hour))
 	cache.State, cache.MergedAt, cache.MergedBy = pull.Merged, ago(40*time.Minute), p.you
-	cache.Threads = []pull.Thread{thread(true, comment(p.mina, ago(day)))}
+	cache.Requests = []pull.Request{{Of: p.mina, At: ago(2*day - hour)}, {Of: p.mina, At: ago(23 * hour)}}
+	cache.Threads = []pull.Thread{thread(true, comment(p.mina, ago(day)), comment(p.you, ago(23*hour)))}
+	cache.Reviews = []pull.Review{review(p.mina, pull.ChangesRequested, ago(day)), review(p.mina, pull.Approved, ago(50*time.Minute))}
+	cache.Opinions = cache.Reviews[1:]
 
 	w.prs = []pull.PR{tooltips, months, limits, forecast, paint, shortcuts, cache}
 	for _, done := range []struct {

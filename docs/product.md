@@ -46,7 +46,7 @@ What needs you comes first, with the longest wait on top. Each PR gets one sente
 
 Each PR also shows its **progress**: how many review points are resolved, out of how many.
 
-A short fourth group, 🎉 **Done today**, lists what was merged since this morning, your own PRs and those you reviewed. It's a nice thing to see at the end of a day.
+A short fourth group, 🎉 **Done today**, lists what was merged since this morning, your own PRs and those you reviewed. It's a nice thing to see at the end of a day, and each one can be selected to look back at its history.
 
 The list holds your own open PRs, those where your review is requested, and those you reviewed that are still open. Other people's PRs that don't involve you are left out.
 
