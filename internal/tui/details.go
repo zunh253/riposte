@@ -141,6 +141,17 @@ func (d *Dashboard) standing(row board.Row) []standing {
 		return strings.Join(all, ", ")
 	}
 
+	if merged(row) {
+		by := ""
+		switch pr.MergedBy.Login {
+		case "":
+		case pr.Me.Login:
+			by = " by you"
+		default:
+			by = " by " + pr.MergedBy.Short()
+		}
+		add(fine, "Merged", plain, "at %s%s, after %s", pr.MergedAt.In(d.options.Zone).Format("15:04"), by, board.Finished(pr, row.Team).Effort())
+	}
 	if pr.Draft {
 		add(undecided, "State", plain, "Draft")
 	}
@@ -151,14 +162,18 @@ func (d *Dashboard) standing(row board.Row) []standing {
 		add(wrong, "Review", plain, "Changes requested by %s", who(objections))
 	}
 	if len(pr.Approvals())+len(pr.Objections()) == 0 {
-		add(undecided, "Review", quiet, "No decision yet")
+		text := "No decision yet"
+		if merged(row) {
+			text = "No approval"
+		}
+		add(undecided, "Review", quiet, "%s", text)
 	}
 
 	failed, running, passed := pr.ChecksWith(pull.Failed), pr.ChecksWith(pull.Running), pr.ChecksWith(pull.Passed)
 	switch required := pr.RequiredFailures(); {
 	case len(required) > 0:
 		add(wrong, "Checks", bad, "Failed: %s", strings.Join(required, ", "))
-	case len(running) > 0:
+	case len(running) > 0 && !merged(row): // nobody looks at them any more after the merge
 		add(undecided, "Checks", quiet, "%d still running", len(running))
 	case len(passed) > 0:
 		add(fine, "Checks", plain, "%d passed", len(passed))
@@ -174,7 +189,7 @@ func (d *Dashboard) standing(row board.Row) []standing {
 		}
 		add(mark, "Points", plain, "%d of %d resolved", progress.Resolved, progress.Points)
 	}
-	if pr.Mergeable == pull.Conflicting {
+	if pr.Mergeable == pull.Conflicting && !merged(row) {
 		add(wrong, "Merge", bad, "Conflicts with %s", pr.Base)
 	}
 	return out
@@ -223,7 +238,7 @@ func (d *Dashboard) questionText(out *sheet, q question.Question) {
 
 // nowText says what Claude waits for, or what it does.
 func (d *Dashboard) nowText(out *sheet, row board.Row) {
-	if h, holding := d.claude.hold(row.PR.Ref); holding {
+	if h, holding := d.claude.hold(row.PR.Ref); holding && !merged(row) {
 		out.add("")
 		d.holdText(out, h, row.PR)
 	} else if work, doing := d.doingNow(row); doing {

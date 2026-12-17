@@ -129,10 +129,16 @@ func (*World) Alert(context.Context, alert.Alert, bool, bool) error { return nil
 
 // Past is what Claude did before you came.
 func (w *World) Past(_ context.Context, pr pull.PR) ([]pull.Line, error) {
-	if pr.Ref.Number != 166 {
-		return nil, nil
+	switch pr.Ref.Number {
+	case 166:
+		return []pull.Line{{At: w.now().Add(-2 * time.Minute), Who: "Claude", Text: "is ready to merge 3f9c2ab"}}, nil
+	case 109:
+		return []pull.Line{
+			{At: pr.MergedAt.Add(-9 * time.Minute), Who: "Claude", Text: "asked for the go-ahead to merge 3f9c2ab"},
+			{At: pr.MergedAt.Add(-time.Minute), Who: "You", Text: "gave the go-ahead"},
+		}, nil
 	}
-	return []pull.Line{{At: w.now().Add(-2 * time.Minute), Who: "Claude", Text: "is ready to merge 3f9c2ab"}}, nil
+	return nil, nil
 }
 
 // Next waits until something is due.

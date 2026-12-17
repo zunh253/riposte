@@ -24,7 +24,7 @@ The pictures are drawn by the program itself, with made-up pull requests. `ripos
 
 **A row** has two lines and two clean edges. On the left are the title and what it's waiting for, so you can read down one column. On the right are the facts: how far it got and for how long, then whose it is, the repo and the number. Nothing that's the same in every row is written down: a PR without a name is yours, and one without a progress bar hasn't been reviewed yet. The bar shows resolved review points out of all.
 
-**Done today** shows the newest five, because after a good day it's longer than everything that's still open. `m` shows the rest.
+**Done today** shows the newest five, because after a good day it's longer than everything that's still open. `m` shows the rest. `↓` goes on from the last open PR into this group, and the details then say when and by whom it was merged, what it took, and what happened before. One line each is enough here, because it's calmer than what's still open.
 
 **The tab** is called "🤺 (2) Riposte" when two PRs wait for you. Rex draws its own icon before that, the same one for every program that it doesn't know, and a program can't change it. The fencer is what you look for.
 
@@ -63,7 +63,7 @@ When space runs out, things go in this order: the progress bar (the numbers stay
   <img src="images/phone-light.svg" width="620" alt="The dashboard on a phone: the list with large rows, and one pull request with large buttons">
 </picture>
 
-- **A card is at least three lines tall plus a gap**, and all of it is one target. That's roughly the size of a fingertip.
+- **A card is at least three lines tall plus a gap**, and all of it is one target. That's roughly the size of a fingertip. What's done today has two lines, and the gap below counts as well.
 - **Buttons are three lines tall** and fill the width. No key letters, because there's no keyboard.
 - **"Go ahead" sits above the rest**, away from "Stop".
 - **Nothing needs a long press, a drag, a hover or a modifier key.** Scrolling works by swipe, and also by tapping `▲ more` and `▼ more` at the edges.
@@ -103,7 +103,7 @@ Afterwards the PR moves to **🎉 Done today** with its time. That's the whole c
 
 The list changes while you use it, and some buttons can't be undone. So:
 
-- **Only you move the selection**, once the first fresh list is there. Keys act on what you see, never on something in another team or outside of a search.
+- **Only you move the selection**, once the first fresh list is there. When the selected PR is gone or merged, its neighbour among the open ones takes over, so the list never scrolls away from what needs you. Keys act on what you see, never on something in another team or outside of a search.
 - **A dialog never closes by itself.** If there's nothing left to decide, it says so and stays until you close it. Otherwise the rest of a sentence that you're typing would turn into keys, and `g` `y` is a go-ahead.
 - **A tap is for what was there when you aimed.** If the screen changed by itself within the last half second, the tap counts for the picture before. The second tap of a double tap never does something else than the first.
 - **The facts in a go-ahead are about the same commit.** If the list still knows an older one, the dialog says that its approvals and checks aren't read yet.

@@ -73,6 +73,13 @@ func (d *Dashboard) offers(row board.Row) []offer {
 	if len(d.claude.questions(ref)) > 0 {
 		out = append(out, offer{mainStep, "Answer", needs})
 	}
+	if merged(row) { // nothing is left to decide, but Claude may still be there
+		out = append(out, offer{browse, "Browser", plain})
+		if _, running := d.claude.session(ref); running {
+			out = append(out, offer{goThere, "Claude", plain}, offer{stop, "Stop", bad})
+		}
+		return out
+	}
 	if h, holding := d.claude.hold(ref); holding {
 		out = append(out, offer{goAhead, "Go ahead, " + string(h.Kind), good}, offer{notYet, "Not yet", plain})
 	}
@@ -119,6 +126,9 @@ func (d *Dashboard) whyNot(row board.Row, v verb) string {
 	name := row.PR.Ref.Short()
 	if busy, ok := d.errands[row.PR.Ref.Key()]; ok {
 		return busy.text
+	}
+	if merged(row) && v != goThere && v != stop {
+		return name + " is merged already."
 	}
 	_, running := d.claude.session(row.PR.Ref)
 	switch v { //nolint:exhaustive // the others are always possible

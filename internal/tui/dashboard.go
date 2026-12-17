@@ -471,7 +471,7 @@ func (d *Dashboard) saying() bool { return d.notice != "" && d.now().Before(d.un
 // arrange works out the list again, and keeps the selection on the same pull request.
 func (d *Dashboard) arrange() {
 	now := d.now()
-	before := d.visible()
+	before := d.selectable()
 	groups := make(map[string]board.Group)
 	for _, row := range d.list.Rows {
 		groups[row.PR.Ref.Key()] = row.Group
@@ -489,25 +489,83 @@ func (d *Dashboard) arrange() {
 		}
 	}
 
-	d.keepSelection(before, d.visible())
+	d.keepSelection(before, d.selectable())
 	d.checkDialog()
 }
 
-// keepSelection moves to the neighbour when the selected pull request is gone.
+// keepSelection moves to the neighbour when the selected pull request is gone. One that was merged meanwhile is gone as
+// well: following it would scroll away from what needs you, so only you select something that's done.
 func (d *Dashboard) keepSelection(before, after []board.Row) {
-	has := func(rows []board.Row) int {
-		return slices.IndexFunc(rows, func(r board.Row) bool { return r.PR.Ref.Key() == d.selected })
-	}
-	if len(after) > 0 && !d.touched {
-		d.selected = after[0].PR.Ref.Key()
+	open := slices.DeleteFunc(slices.Clone(after), merged)
+	if len(open) > 0 && !d.touched {
+		d.selected = open[0].PR.Ref.Key()
 		return
 	}
-	if len(after) == 0 || has(after) >= 0 {
+	was, is := d.place(before), d.place(after)
+	lookedBack := was >= 0 && merged(before[was])
+	if is >= 0 && (lookedBack || !merged(after[is])) {
 		return
 	}
-	d.selected = after[min(max(0, has(before)), len(after)-1)].PR.Ref.Key()
+	if !lookedBack {
+		after = open
+	}
+	if len(after) == 0 {
+		if is >= 0 {
+			d.selected, d.open = "", false
+		}
+		return
+	}
+	d.selected = after[min(max(0, was), len(after)-1)].PR.Ref.Key()
 	d.open = false
 	d.details = scroll{}
+}
+
+// place is where the selected pull request is, or -1.
+func (d *Dashboard) place(rows []board.Row) int {
+	return slices.IndexFunc(rows, func(r board.Row) bool { return r.PR.Ref.Key() == d.selected })
+}
+
+func merged(row board.Row) bool { return row.PR.State == pull.Merged }
+
+// selectable is everything on the screen that you can select: the open pull requests, and below them what's done.
+func (d *Dashboard) selectable() []board.Row {
+	rows := slices.Clone(d.visible())
+	done, _ := d.done()
+	for _, each := range done {
+		rows = append(rows, lookBack(each))
+	}
+	return rows
+}
+
+// lookBack makes a row of something that's done. It doesn't wait for anything any more.
+func lookBack(done board.Done) board.Row {
+	return board.Row{PR: done.PR, Team: done.Team}
+}
+
+// done is what was merged today and is on the screen, and how many more there are. The selected one is never hidden.
+func (d *Dashboard) done() (shown []board.Done, more int) {
+	all := d.list.Done
+	if d.team != "" {
+		all = d.list.Of(d.team).Done
+	}
+	if d.query.value() != "" {
+		return nil, 0
+	}
+	if d.allDone {
+		return all, 0
+	}
+	chosen := slices.IndexFunc(all, func(each board.Done) bool { return each.PR.Ref.Key() == d.selected })
+	n := min(max(doneAtFirst, chosen+1), len(all))
+	return all[:n], len(all) - n
+}
+
+// showAllDone shows everything that's done today, or only the newest again.
+func (d *Dashboard) showAllDone(all bool) tea.Cmd {
+	d.allDone = all
+	if shown, _ := d.done(); !all && len(shown) > doneAtFirst { // the selected one would keep the list long
+		d.selected, d.open, d.details = shown[doneAtFirst-1].PR.Ref.Key(), false, scroll{}
+	}
+	return d.remember()
 }
 
 // visible are the rows of the chosen team that fit what you're looking for.
@@ -532,8 +590,8 @@ func (d *Dashboard) visible() []board.Row {
 
 // current is the selected row, if you can see it.
 func (d *Dashboard) current() (board.Row, bool) {
-	rows := d.visible()
-	i := slices.IndexFunc(rows, func(r board.Row) bool { return r.PR.Ref.Key() == d.selected })
+	rows := d.selectable()
+	i := d.place(rows)
 	if i < 0 {
 		return board.Row{}, false
 	}
@@ -547,11 +605,13 @@ func (d *Dashboard) ref() pull.Ref {
 }
 
 func (d *Dashboard) row(key string) (board.Row, bool) {
-	i := slices.IndexFunc(d.list.Rows, func(r board.Row) bool { return r.PR.Ref.Key() == key })
-	if i < 0 {
-		return board.Row{}, false
+	if i := slices.IndexFunc(d.list.Rows, func(r board.Row) bool { return r.PR.Ref.Key() == key }); i >= 0 {
+		return d.list.Rows[i], true
 	}
-	return d.list.Rows[i], true
+	if i := slices.IndexFunc(d.list.Done, func(done board.Done) bool { return done.PR.Ref.Key() == key }); i >= 0 {
+		return lookBack(d.list.Done[i]), true
+	}
+	return board.Row{}, false
 }
 
 // remember loads what Claude did on the selected pull request.
@@ -614,9 +674,9 @@ func (d *Dashboard) typed(msg tea.Msg) {
 	case d.dialog != nil && d.dialog.writing && !d.dialog.over:
 		d.dialog.input.take(msg)
 	case d.finding:
-		before := d.visible()
+		before := d.selectable()
 		d.query.take(msg)
-		d.keepSelection(before, d.visible())
+		d.keepSelection(before, d.selectable())
 		d.rows = scroll{}
 	}
 }
@@ -693,7 +753,7 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		}
 		return d.remember()
 	case showMore:
-		d.allDone = !d.allDone
+		return d.showAllDone(!d.allDone)
 	case find:
 		d.finding, d.dialog, d.open = true, nil, false
 	case found:
@@ -831,12 +891,11 @@ func (d *Dashboard) move(by int) tea.Cmd {
 		d.details.by(by)
 		return nil
 	}
-	rows := d.visible()
+	rows := d.selectable()
 	if len(rows) == 0 {
 		return nil
 	}
-	i := slices.IndexFunc(rows, func(r board.Row) bool { return r.PR.Ref.Key() == d.selected })
-	d.selected = rows[min(max(0, i+by), len(rows)-1)].PR.Ref.Key()
+	d.selected = rows[min(max(0, d.place(rows)+by), len(rows)-1)].PR.Ref.Key()
 	d.touched, d.rows.free, d.details = true, false, scroll{}
 	return d.remember()
 }
@@ -874,7 +933,7 @@ func (d *Dashboard) nothingToClose() bool {
 
 // chooseTeam shows one team, or all for 0.
 func (d *Dashboard) chooseTeam(n int) {
-	before := d.visible()
+	before := d.selectable()
 	switch {
 	case n == 0:
 		d.team = ""
@@ -884,7 +943,7 @@ func (d *Dashboard) chooseTeam(n int) {
 		return
 	}
 	d.open, d.rows = false, scroll{}
-	d.keepSelection(before, d.visible())
+	d.keepSelection(before, d.selectable())
 }
 
 // View returns the frame that Update has drawn.
