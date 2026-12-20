@@ -44,9 +44,9 @@ func TestDocs(t *testing.T) {
 		if table == "keys" { // these have names of their own, see below
 			continue
 		}
-		names := []string{table}
-		if table != "owners" {
-			names = settings(reflect.TypeFor[file](), []string{table})
+		names := settings(reflect.TypeFor[file](), []string{table})
+		if len(names) == 0 { // a setting of its own, not a table
+			names = []string{table}
 		}
 		for _, name := range names {
 			if !strings.Contains(page, "\n| `"+name+"` |") {

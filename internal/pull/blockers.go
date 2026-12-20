@@ -6,7 +6,12 @@ import (
 )
 
 // Blockers lists everything that keeps an open pull request from being merged, in plain words. Empty means ready.
-func (p PR) Blockers() []string {
+func (p PR) Blockers() []string { return p.blockers(true) }
+
+// BlockersOnceApproved leaves out the missing approval, which whoever lands an update gives on the way to the merge.
+func (p PR) BlockersOnceApproved() []string { return p.blockers(false) }
+
+func (p PR) blockers(approval bool) []string {
 	var out []string
 	add := func(format string, args ...any) { out = append(out, fmt.Sprintf(format, args...)) }
 
@@ -20,6 +25,7 @@ func (p PR) Blockers() []string {
 		add("changes requested by %s", join(objections, func(r Review) string { return r.Author.String() }))
 	}
 	switch {
+	case !approval:
 	case len(p.Approvals()) == 0:
 		add("no approval yet")
 	case p.Decision == DecisionReviewRequired:
@@ -37,7 +43,9 @@ func (p PR) Blockers() []string {
 	if p.Status == StatusBehind {
 		add("behind %s", p.Base)
 	}
-	if len(out) == 0 && !p.Status.Allows() {
+	// Without an approval GitHub says that it blocks, and that's the one reason that doesn't count here.
+	waitsForReview := !approval && p.Status == StatusBlocked && p.Decision == DecisionReviewRequired
+	if len(out) == 0 && !p.Status.Allows() && !waitsForReview {
 		add("GitHub says %s (a required check that never started?)", p.Status)
 	}
 	return out

@@ -57,7 +57,7 @@ func TestStates(t *testing.T) {
 			func(w *world, _ *tui.Options) { w.trouble = errors.New("claude isn't installed, or not in your PATH") },
 			[]string{"Claude isn't installed, or not in your PATH.", "Needs you"},
 		},
-		"no emojis": {func(_ *world, o *tui.Options) { o.Settings = silent(o.Settings) }, []string{" Needs you  3", " Approved by Mina"}},
+		"no emojis": {func(_ *world, o *tui.Options) { o.Settings = silent(o.Settings) }, []string{" Needs you  4", " Approved by Mina"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -166,7 +166,7 @@ func TestColoursAddNothing(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, nil, func(a *app) {
 		a.shows("▌  Tooltips", "Mina asks for a review, overdue", "Mina · api#121", "Needs you", "With Claude")
-		for _, step := range []struct{ key, name string }{{"0", "All 3"}, {"2", "API 1"}} {
+		for _, step := range []struct{ key, name string }{{"0", "All 4"}, {"2", "API 1"}} {
 			a.press(step.key)
 			names, line := a.lines()[0], a.lines()[1]
 			before, _, _ := strings.Cut(names, step.name)
@@ -196,7 +196,7 @@ func TestHowFreshItIs(t *testing.T) {
 		a.shows("up to date")
 		a.world.offline = errors.New("no such host")
 		a.pass(4 * time.Minute)
-		a.shows("offline since 15:03", "No such host.", "Needs you  3")
+		a.shows("offline since 15:03", "No such host.", "Needs you  4")
 		a.world.offline = nil
 		a.pass(2 * time.Minute)
 		a.shows("up to date")
@@ -212,7 +212,7 @@ func TestOpensWithTheLastKnownList(t *testing.T) {
 		w.slow = 2 * time.Second
 	}
 	open(t, 120, 42, morning, func(a *app) {
-		a.shows("from today 08:02", "design-kit#166", "Needs you  3")
+		a.shows("from today 08:02", "design-kit#166", "Needs you  4")
 		a.pass(3 * time.Second)
 		a.shows("up to date", "design-kit#166")
 	})

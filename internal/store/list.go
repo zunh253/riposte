@@ -15,7 +15,7 @@ import (
 
 // form is how snapshots are written. Raise it when board.Item or anything in it changes: a test tells you. Snapshots in
 // another form are ignored and read again from GitHub.
-const form = 1
+const form = 2
 
 // KnownList returns the list as it was last saved.
 func (s *Store) KnownList(ctx context.Context) (gather.State, error) {

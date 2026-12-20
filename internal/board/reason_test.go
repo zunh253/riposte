@@ -148,6 +148,23 @@ func TestReasons(t *testing.T) {
 		"nothing new": {
 			plain(1, jonas, reviewed(you, pull.ChangesRequested, "", ago(5*hour))), board.Waiting, "Waiting for Jonas to fix your points", 5 * hour,
 		},
+		// An update by a bot
+		"an approved update that's ready": {
+			plain(1, renovate, reviewed(you, pull.Approved, "", ago(hour)), status(pull.StatusClean)), board.NeedsYou, "Ready to merge", hour,
+		},
+		"an approved update that GitHub merges": {
+			plain(1, renovate, reviewed(you, pull.Approved, "", ago(hour)), status(pull.StatusClean), func(i *board.Item) { i.PR.AutoMerge = true }),
+			board.Waiting, "Approved by you, GitHub merges it when it's ready", hour,
+		},
+		"an approved update that conflicts": {
+			plain(1, renovate, reviewed(you, pull.Approved, "", ago(hour)), conflicting),
+			board.Waiting, "Approved by you, but conflicts with main", hour,
+		},
+		"an approved update that's only behind": {
+			plain(1, renovate, reviewed(you, pull.Approved, "", ago(hour)), status(pull.StatusBehind)),
+			board.NeedsYou, "Approved, and only behind main", hour,
+		},
+		"an update that asks for a review": {plain(1, renovate, asked(you, ago(hour))), board.NeedsYou, "renovate asks for a review", hour},
 		"a review that isn't sent yet": {
 			plain(1, jonas, func(i *board.Item) { i.PR.Reviews = []pull.Review{{Author: you, Verdict: pull.Pending}} }),
 			board.Waiting, "Waiting for Jonas", 48 * hour,
@@ -189,8 +206,13 @@ func TestReasonsWithClaude(t *testing.T) {
 			board.Work{Questions: []board.Question{question, question, question}},
 			board.ForAnswer, "Claude asks: Round up, or leave them out? (and 2 more)",
 		},
-		"holding a merge":         {points, doing(board.Holding), board.ForGoAhead, "Ready to merge"},
-		"holding an approval":     {fixes, doing(board.Holding), board.ForGoAhead, "Ready to approve"},
+		"holding a merge":     {points, doing(board.Holding), board.ForGoAhead, "Ready to merge"},
+		"holding an approval": {fixes, doing(board.Holding), board.ForGoAhead, "Ready to approve"},
+		"holding an update": {
+			plain(1, renovate, asked(you, ago(hour))),
+			board.Work{Doing: board.Holding, Since: ago(hour), Prepared: "approve and merge"},
+			board.ForGoAhead, "Ready to approve and merge",
+		},
 		"asking for permission":   {points, board.Work{Doing: board.Asking, Needs: "Claude asks for permission"}, board.ForHelp, "Claude asks for permission"},
 		"stopped":                 {points, doing(board.Halted), board.ForHalt, "Claude stopped"},
 		"starting":                {points, doing(board.Starting), board.ForClaude, "Claude is starting"},

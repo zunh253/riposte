@@ -15,7 +15,7 @@ func Work(sessions []session.Session, holds []hold.Hold, questions []question.Qu
 	}
 	// A hold counts without a session too, because it can also come from a terminal.
 	for _, h := range holds {
-		out[h.Ref.Key()] = board.Work{Doing: board.Holding, Since: h.Started}
+		out[h.Ref.Key()] = board.Work{Doing: board.Holding, Since: h.Started, Prepared: prepared(h.Kind)}
 	}
 	for _, q := range questions {
 		work := out[q.Ref.Key()]
@@ -23,4 +23,16 @@ func Work(sessions []session.Session, holds []hold.Hold, questions []question.Qu
 		out[q.Ref.Key()] = work
 	}
 	return out
+}
+
+// prepared says what happens after the go-ahead, as the list says it.
+func prepared(kind hold.Kind) string {
+	switch kind {
+	case hold.Approve:
+		return "approve"
+	case hold.ApproveToMerge:
+		return "approve and merge"
+	case hold.Merge:
+	}
+	return "merge"
 }

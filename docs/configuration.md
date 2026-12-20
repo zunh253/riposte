@@ -37,6 +37,7 @@ That's enough to see your PRs. Teams give you the tabs on top, and repos let Cla
 
 ```toml
 owners = ["acme"]          # whose repos to look at
+update_bots = ["acme-renovate"]  # opens package updates too
 
 [me]
 work_days = ["mon", "tue", "wed", "thu", "fri"]
@@ -87,6 +88,14 @@ Only `owners` is needed. Everything else has a default.
 |---|---|---|
 | `owners` | none | The organizations and people whose repos count. PRs anywhere else aren't shown. |
 
+### Package updates
+
+Renovate and Dependabot open package updates, and Flèche reviews, approves and merges them for you. Their GitHub apps are known already. If another account opens them, such as a Renovate that your company runs itself under a normal account, add it here.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `update_bots` | none | More logins whose PRs are package updates, such as `["acme-renovate"]`. Renovate and Dependabot always count. |
+
 ### `[me]`: your working time
 
 It decides when something is overdue, and how the [numbers of your week](product.md#the-week) are counted.
@@ -106,7 +115,7 @@ One block for each team. They appear in the order of the file, and `1` to `9` fo
 |---|---|---|
 | `key` | needed | The team's issue key. With `WEB`, a PR called "WEB-311 Mark months" belongs to it. |
 | `repos` | none | Repos whose PRs belong to the team when the title has no known key. |
-| `finish` | `"hold"` | `"hold"`: Claude asks you before it merges or approves. `"auto"`: it doesn't. This is what `Enter` and `riposte start` go by. `a` and `d` always ask, and `A` and `D` never do. |
+| `finish` | `"hold"` | `"hold"`: Claude asks you before it merges or approves. `"auto"`: it doesn't. This is what `Enter` and `riposte start` go by. `a`, `d` and `f` always ask, and `A`, `D` and `F` never do. |
 
 The key in the title wins over the repo. A PR that fits no team is only shown under "All".
 
@@ -159,6 +168,7 @@ quit = "Q"
 | `not_yet` | `n` | `help` | `?` |
 | `start` | `a` `d` | `quit` | `q` |
 | `start_auto` | `A` `D` | `claude` | `t` |
+| `fleche` | `f` | `fleche_auto` | `F` |
 
 - A key is one character, or one of `enter`, `space`, `tab`, `up`, `down`, `left` and `right`. Upper and lower case are different keys.
 - Yours replaces all the default keys of that name. With `start = "s"`, `s` both attacks and defends.

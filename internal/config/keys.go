@@ -16,6 +16,7 @@ func DefaultKeys() Keys {
 		"up": {"up", "k"}, "down": {"down", "j"}, "main": {"enter"},
 		"next_team": {"right", "tab"}, "previous_team": {"left", "shift+tab"},
 		"go_ahead": {"g"}, "not_yet": {"n"}, "start": {"a", "d"}, "start_auto": {"A", "D"},
+		"fleche": {"f"}, "fleche_auto": {"F"},
 		"claude": {"t"}, "browser": {"o"}, "stop": {"x"},
 		"find": {"/"}, "more": {"m"}, "week": {"w"}, "refresh": {"r"}, "help": {"?"}, "quit": {"q"},
 	}

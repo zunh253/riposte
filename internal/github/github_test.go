@@ -74,7 +74,7 @@ func TestPullRequest(t *testing.T) {
 		Ref: ref, Title: "WEB-311 Mark months held at the floor", State: pull.Open, Draft: true, Me: aiko, Author: jonas, Opened: at("10:00"),
 		Head: head, HeadBranch: "web-311;$(id)", Base: "main", DefaultBranch: "main",
 		PushedAt: at("12:00"), Pusher: pull.Person{Login: "Jonas at home"}, Commits: []time.Time{at("09:00")},
-		Mergeable: pull.MergeableYes, Status: pull.StatusUnknown, Methods: []string{"squash", "rebase"},
+		Mergeable: pull.MergeableYes, Status: pull.StatusUnknown, Methods: []string{"squash", "rebase"}, AutoMerge: true,
 		Requested: []pull.Person{aiko, {Login: "web"}}, Requests: []pull.Request{{Of: aiko, At: at("10:30")}},
 		Opinions: []pull.Review{
 			{ID: 11, Author: pull.Person{Login: "helper", Bot: true}, Verdict: pull.Approved, At: at("11:00")},

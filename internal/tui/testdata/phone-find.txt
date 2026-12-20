@@ -1,8 +1,8 @@
  🤺 Riposte                    up to date
- All 3    WEB 1    API 1    KIT 1
+ All 4    WEB 2    API 1    KIT 1
 ━━━━━━━───────────────────────────────────
 
- 🔔 Needs you  2 ────────────────────────
+ 🔔 Needs you  3 ────────────────────────
 
 ▌ Tooltips for touch screens
 ▌ Ready to merge
@@ -11,6 +11,10 @@
   Rate limit the export endpoint
   Mina asks for a review, overdue
   Mina · api#121                      3 d
+
+  Update dependency vite to v6.0.3
+  renovate asks for a review
+  renovate · web-app#97             5 min
 
  🤖 With Claude  1 ──────────────────────
 
@@ -23,10 +27,6 @@
   Faster first paint
   Waiting for Aiko to look again
   web-app#88         ━━━━━━  3/3  1 d 5 h
-
-
-
-
 
 
 

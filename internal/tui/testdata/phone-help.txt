@@ -5,10 +5,12 @@
  ← ⇧⇥      The previous team
  → ⇥       The next team
  ⏎         The main button, never "go ah…
- g         Go ahead: merge or approve
+ g         Go ahead: merge, approve, or …
  n         Not yet, send it back
  a d       Start Claude: attack or defend
  A D       The same, and Claude finishes…
+ f         Flèche: approve and merge a p…
+ F         The same, and Claude finishes…
  t         Go to Claude
  o         Open in the browser
  x         Stop Claude
@@ -29,8 +31,6 @@
  ╭──────────────────────────────────────╮
  │                 Back                 │
  ╰──────────────────────────────────────╯
-
-
 
 
 

@@ -7,9 +7,9 @@
 <text x="22.43" y="45.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤺</text>
 <text x="47.72" y="45.5" fill="#E6E8EB" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Riposte</text>
 <text x="140.45" y="45.5" fill="#E6E8EB" font-weight="700" textLength="25.29" lengthAdjust="spacingAndGlyphs">All</text>
-<text x="174.17" y="45.5" fill="#F5C04E" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="174.17" y="45.5" fill="#F5C04E" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">4</text>
 <text x="207.89" y="45.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">WEB</text>
-<text x="241.61" y="45.5" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="241.61" y="45.5" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">2</text>
 <text x="275.33" y="45.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">API</text>
 <text x="309.05" y="45.5" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
 <text x="342.77" y="45.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">KIT</text>
@@ -20,7 +20,7 @@
 <text x="191.03" y="63.5" fill="#4A515C" textLength="497.37" lengthAdjust="spacingAndGlyphs">───────────────────────────────────────────────────────────</text>
 <text x="22.43" y="99.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🔔</text>
 <text x="47.72" y="99.5" fill="#F5C04E" font-weight="700" textLength="75.87" lengthAdjust="spacingAndGlyphs">Needs you</text>
-<text x="140.45" y="99.5" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="140.45" y="99.5" fill="#F5C04E" textLength="8.43" lengthAdjust="spacingAndGlyphs">4</text>
 <text x="157.31" y="99.5" fill="#4A515C" textLength="522.66" lengthAdjust="spacingAndGlyphs">──────────────────────────────────────────────────────────────</text>
 <rect x="14.00" y="122.0" width="16.86" height="18" fill="#24262B"/>
 <rect x="671.54" y="122.0" width="16.86" height="18" fill="#24262B"/>
@@ -69,19 +69,20 @@
 <text x="224.75" y="315.5" fill="#E6E8EB" font-weight="700" textLength="50.58" lengthAdjust="spacingAndGlyphs">Cancel</text>
 <text x="283.76" y="315.5" fill="#E6E8EB" textLength="8.43" lengthAdjust="spacingAndGlyphs">]</text>
 <text x="663.11" y="315.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
-<text x="671.54" y="315.5" fill="#4A515C" textLength="8.43" lengthAdjust="spacingAndGlyphs">─</text>
+<text x="671.54" y="315.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
 <text x="30.86" y="333.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
 <text x="663.11" y="333.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">│</text>
+<text x="671.54" y="333.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">7</text>
 <text x="30.86" y="351.5" fill="#9BA3AF" textLength="640.68" lengthAdjust="spacingAndGlyphs">╰──────────────────────────────────────────────────────────────────────────╯</text>
-<text x="671.54" y="351.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">n</text>
-<text x="39.29" y="369.5" fill="#8AB4FF" textLength="236.04" lengthAdjust="spacingAndGlyphs">Reviewing the fixes, round 2</text>
-<text x="561.95" y="369.5" fill="#FF8AD8" textLength="33.72" lengthAdjust="spacingAndGlyphs">Aiko</text>
-<text x="604.10" y="369.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">·</text>
-<text x="620.96" y="369.5" fill="#9BA3AF" textLength="59.01" lengthAdjust="spacingAndGlyphs">api#117</text>
-<text x="22.43" y="405.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">⏳</text>
-<text x="47.72" y="405.5" fill="#9BA3AF" font-weight="700" textLength="59.01" lengthAdjust="spacingAndGlyphs">Waiting</text>
-<text x="123.59" y="405.5" fill="#9BA3AF" textLength="8.43" lengthAdjust="spacingAndGlyphs">2</text>
-<text x="140.45" y="405.5" fill="#4A515C" textLength="539.52" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────</text>
+<text x="22.43" y="369.5" fill="#E6E8EB" textLength="16.86" lengthAdjust="spacingAndGlyphs">🤖</text>
+<text x="47.72" y="369.5" fill="#8AB4FF" font-weight="700" textLength="92.73" lengthAdjust="spacingAndGlyphs">With Claude</text>
+<text x="157.31" y="369.5" fill="#8AB4FF" textLength="8.43" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="174.17" y="369.5" fill="#4A515C" textLength="505.80" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────</text>
+<text x="39.29" y="405.5" fill="#E6E8EB" textLength="236.04" lengthAdjust="spacingAndGlyphs">Forecast runs apply in order</text>
+<text x="511.37" y="405.5" fill="#5FD68B" textLength="16.86" lengthAdjust="spacingAndGlyphs">━━</text>
+<text x="528.23" y="405.5" fill="#4A515C" textLength="33.72" lengthAdjust="spacingAndGlyphs">────</text>
+<text x="578.81" y="405.5" fill="#9BA3AF" textLength="25.29" lengthAdjust="spacingAndGlyphs">1/3</text>
+<text x="637.82" y="405.5" fill="#9BA3AF" textLength="42.15" lengthAdjust="spacingAndGlyphs">3 min</text>
 <text x="39.29" y="423.5" fill="#9BA3AF" textLength="50.58" lengthAdjust="spacingAndGlyphs">▼ more</text>
 <text x="14.00" y="441.5" fill="#4A515C" textLength="674.40" lengthAdjust="spacingAndGlyphs">────────────────────────────────────────────────────────────────────────────────</text>
 <text x="22.43" y="459.5" fill="#E6E8EB" font-weight="700" textLength="8.43" lengthAdjust="spacingAndGlyphs">g</text>

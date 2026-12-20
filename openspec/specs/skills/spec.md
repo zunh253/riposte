@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Keep the skills and the commands they depend on in step, without ever losing someone's own changes. `/attack` and `/defend` work on pull requests, and "both skills" below means these two. `/riposte` helps with the configuration.
+Keep the skills and the commands they depend on in step, without ever losing someone's own changes. `/attack`, `/defend` and `/fleche` work on pull requests, and "all three skills" below means these. `/riposte` helps with the configuration.
 
 ## Requirements
 
 ### Requirement: Until it's merged
-Both skills SHALL stay on a pull request until it's merged or closed, or until you stop them. An approval SHALL NOT end the work. `/attack` SHALL leave the merge to the author.
+All three skills SHALL stay on a pull request until it's merged or closed, or until you stop them. An approval SHALL NOT end the work. `/attack` SHALL leave the merge to the author. `/fleche` SHALL merge by itself, because the bot that opened the update doesn't.
 
 #### Scenario: Approved, then changed
 - **WHEN** Claude approved Jonas's pull request and Jonas pushes another commit
@@ -21,8 +21,12 @@ Both skills SHALL stay on a pull request until it's merged or closed, or until y
 - **WHEN** Jonas merges a day after the approval
 - **THEN** the session was still waiting, and ends with its report
 
+#### Scenario: An update
+- **WHEN** Claude approved an update and nothing else is needed
+- **THEN** Claude merges it
+
 ### Requirement: A report with numbers
-After the merge, both skills SHALL report who merged it and when, the number of rounds, points and approvals, how many approvals were reset, the time from opening to merging and to the first review, and a short history with names. Numbers that can't be found SHALL be left out, not estimated.
+After the merge, all three skills SHALL report who merged it and when, the number of rounds, points and approvals, how many approvals were reset, the time from opening to merging and to the first review, and a short history with names. Numbers that can't be found SHALL be left out, not estimated.
 
 #### Scenario: Reviewer's report
 - **WHEN** a pull request was approved, reset by a push, approved again and merged
@@ -80,7 +84,7 @@ A skill with the same name that didn't come from Riposte SHALL be treated like a
 - **THEN** `doctor` names the command that updates them
 
 ### Requirement: Hold or auto
-Both skills SHALL accept a hold mode at the start. Without it, they SHALL merge or approve by themselves once everything is in order. The session SHALL say at the start which mode it's in.
+All three skills SHALL accept a hold mode at the start. Without it, they SHALL merge or approve by themselves once everything is in order. The session SHALL say at the start which mode it's in.
 
 #### Scenario: Started by hand
 - **WHEN** you type `/defend` without anything else
@@ -91,7 +95,7 @@ Both skills SHALL accept a hold mode at the start. Without it, they SHALL merge 
 - **THEN** it says that it will wait for your go-ahead
 
 ### Requirement: Going on by default
-Both skills SHALL go on by themselves and SHALL NOT ask about anything the code, the issue, the repository's rules or the skill can answer. That includes nits, style, the choice between two equal solutions, flaky checks and conflicts that can be resolved.
+All three skills SHALL go on by themselves and SHALL NOT ask about anything the code, the issue, the repository's rules or the skill can answer. That includes nits, style, the choice between two equal solutions, flaky checks and conflicts that can be resolved.
 
 #### Scenario: A nit
 - **WHEN** a reviewer suggests a better name for a variable
@@ -102,12 +106,13 @@ Both skills SHALL go on by themselves and SHALL NOT ask about anything the code,
 - **THEN** Claude answers with the proof, without calling you in
 
 ### Requirement: When a person is really needed
-Both skills SHALL call you in, and only then, when:
+All three skills SHALL call you in, and only then, when:
 
 - what the product should do is open, and neither the issue nor the spec settles it
 - two people want opposite things, or the same point comes back a third time
 - something is risky and can't be verified or undone, such as a data migration or an access rule
 - only you can do it, such as giving a permission, or a step outside the repository
+- an update can't be merged without a change by Claude
 
 #### Scenario: A product question
 - **WHEN** a reviewer asks whether the export should include archived items and the issue says nothing about it
@@ -120,6 +125,10 @@ Both skills SHALL call you in, and only then, when:
 #### Scenario: Still failing
 - **WHEN** a check keeps failing because a secret is missing
 - **THEN** Claude calls you in and says which one, where, and who can add it
+
+#### Scenario: A fix in an update
+- **WHEN** Claude had to change the code to make an update work
+- **THEN** Claude calls you in instead of approving its own change
 
 ### Requirement: Help with the configuration
 The `/riposte` skill SHALL change and explain the configuration when you ask for it in any Claude Code session. It SHALL go by the settings of the installed version, keep everything else in the file as it is, check the result, and say what changed.
@@ -152,12 +161,16 @@ The `/riposte` skill SHALL let Claude finish pull requests without asking only w
 - **THEN** nothing is changed, and you're told about the comment
 
 ### Requirement: Optional help
-When `/attack` or `/defend` is missing, `doctor` SHALL report a problem. When only `/riposte` is missing, it SHALL give a hint. It SHALL name missing and outdated skills together.
+When `/attack`, `/defend` or `/fleche` is missing, `doctor` SHALL report a problem. When only `/riposte` is missing, it SHALL give a hint. It SHALL name missing and outdated skills together.
 
 #### Scenario: Only the helper is missing
-- **WHEN** `/attack` and `/defend` are installed and `/riposte` isn't
+- **WHEN** `/attack`, `/defend` and `/fleche` are installed and `/riposte` isn't
 - **THEN** `doctor` doesn't fail, and names the command that installs it
 
 #### Scenario: Missing and outdated
 - **WHEN** `/riposte` is missing and `/attack` is from another version
 - **THEN** `doctor` names both
+
+#### Scenario: Flèche is missing
+- **WHEN** an older install has `/attack` and `/defend`, but not `/fleche`
+- **THEN** `doctor` fails and names the command that installs it

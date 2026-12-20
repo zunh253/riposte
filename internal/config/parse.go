@@ -19,8 +19,9 @@ import (
 
 // file is the form of the file. A pointer tells a missing setting from an empty one.
 type file struct {
-	Owners []string `toml:"owners"`
-	Me     struct {
+	Owners     []string `toml:"owners"`
+	UpdateBots []string `toml:"update_bots"`
+	Me         struct {
 		WorkDays      []string `toml:"work_days"`
 		WorkHours     string   `toml:"work_hours"`
 		RespondWithin string   `toml:"respond_within"`
@@ -127,6 +128,14 @@ func (r *reader) read(raw file) Config {
 			continue
 		}
 		config.Owners = append(config.Owners, owner)
+	}
+	for _, bot := range raw.UpdateBots {
+		// An app's login ends in [bot] in some places, and the rule takes care of that.
+		if _, err := pull.NewRepository(strings.TrimSuffix(bot, "[bot]"), "any"); err != nil {
+			r.wrong("update_bots", "%q is no GitHub login", bot)
+			continue
+		}
+		config.UpdateBots = append(config.UpdateBots, bot)
 	}
 	r.readMe(raw, &config)
 	r.readTeams(raw, &config)

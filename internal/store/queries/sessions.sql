@@ -1,5 +1,5 @@
 -- name: OpenSession :one
-SELECT * FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND role = ? AND ended = 0;
+SELECT * FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND ended = 0;
 
 -- name: OpenSessions :many
 SELECT * FROM sessions WHERE ended = 0 ORDER BY started, id;

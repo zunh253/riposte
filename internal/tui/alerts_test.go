@@ -308,7 +308,7 @@ func TestHalfThePictureDecidesNothing(t *testing.T) {
 func TestBackAfterARestart(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, func(_ *world, o *tui.Options) { o.Resumed = true }, func(a *app) {
-		a.did("needed shown played: 2 pull requests need you, 2 are new, 7 were merged | design-kit#166, web-app#95, api#121, api#117, " +
+		a.did("needed shown played: 2 pull requests need you, 3 are new, 7 were merged | design-kit#166, web-app#95, api#121, web-app#97, api#117, " +
 			"api#109, web-app#94, design-kit#165, web-app#93, api#116, design-kit#164, api#115")
 	})
 }

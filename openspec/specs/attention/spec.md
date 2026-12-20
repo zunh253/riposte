@@ -85,3 +85,14 @@ The system SHALL list the pull requests from your list that were merged since th
 #### Scenario: Merged while closed
 - **WHEN** a pull request of yours is merged while the dashboard is closed, and you open it the same day
 - **THEN** it's listed as done today with the time of the merge
+
+### Requirement: An update waits for its merge
+Without a session, an approved update that's ready to merge SHALL need you and say so, because its bot won't merge it. When GitHub is set to merge it by itself, it SHALL be waiting instead.
+
+#### Scenario: Approved and green
+- **WHEN** you approved an update by Renovate, and its required checks are green
+- **THEN** it needs you and says that it's ready to merge
+
+#### Scenario: GitHub merges it
+- **WHEN** an approved update has GitHub's automatic merge turned on
+- **THEN** it's waiting

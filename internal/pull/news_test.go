@@ -162,3 +162,48 @@ func TestOnlyConversationComesInBursts(t *testing.T) {
 		t.Error(diff)
 	}
 }
+
+func TestSignalsForWhoeverLandsAnUpdate(t *testing.T) {
+	t.Parallel()
+	renovate := pull.Person{Login: "renovate", Bot: true}
+	const headKey, readyKey = "head:3f9c2ab", "ready:3f9c2ab"
+	for name, test := range map[string]struct {
+		change func(*pull.PR)
+		after  time.Duration
+		want   []string
+	}{
+		"ready, without an approval": {func(pr *pull.PR) {
+			pr.Opinions, pr.Decision, pr.Status = nil, pull.DecisionReviewRequired, pull.StatusBlocked
+		}, 0, []string{headKey, readyKey}},
+		"the bot comments": {func(pr *pull.PR) {
+			pr.Comments = []pull.Comment{says(1, renovate, noon), says(2, robot, noon)}
+		}, 0, []string{"comment:1", headKey, readyKey}},
+		"someone else approves": {func(pr *pull.PR) {
+			pr.Reviews = []pull.Review{{ID: 3, Author: mina, Verdict: pull.Approved}}
+		}, 0, []string{"review:3:APPROVED", headKey, readyKey}},
+		"someone else comments": {func(pr *pull.PR) { pr.Comments = []pull.Comment{says(4, jonas, noon)} }, 0, []string{"comment:4", headKey, readyKey}},
+		"required check failed": {func(pr *pull.PR) { pr.Checks[0].Result = pull.Failed }, 0, []string{headKey, "ci-failed:3f9c2ab:required"}},
+		"checks still run":      {func(pr *pull.PR) { pr.Checks[0].Result = pull.Running }, 0, []string{headKey}},
+		"checks run for too long": {
+			func(pr *pull.PR) { pr.Checks[0].Result = pull.Running }, 91 * time.Minute,
+			[]string{headKey, "ci-stuck:3f9c2ab"},
+		},
+		"conflict": {func(pr *pull.PR) { pr.Mergeable = pull.Conflicting }, 0, []string{headKey, "conflict:3f9c2ab"}},
+		"behind":   {func(pr *pull.PR) { pr.Status = pull.StatusBehind }, 0, []string{headKey, "behind:3f9c2ab"}},
+		"blocked for a while": {
+			func(pr *pull.PR) { pr.Status = pull.StatusBlocked }, sometimeLater,
+			[]string{headKey, "blocked:3f9c2ab"},
+		},
+		"changes requested": {func(pr *pull.PR) {
+			pr.Opinions = append(pr.Opinions, pull.Review{Author: jonas, Verdict: pull.ChangesRequested})
+		}, 0, []string{headKey}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got := ready(renovate, test.change).Signals(pull.Lander, noon.Add(test.after), false)
+			if diff := cmp.Diff(test.want, keys(got)); diff != "" {
+				t.Error(diff)
+			}
+		})
+	}
+}

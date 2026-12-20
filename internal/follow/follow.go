@@ -32,7 +32,7 @@ func settle(role pull.Role) time.Duration {
 	switch role {
 	case pull.Author:
 		return 60 * time.Second
-	case pull.Reviewer:
+	case pull.Reviewer, pull.Lander:
 		return 150 * time.Second
 	}
 	return fallback

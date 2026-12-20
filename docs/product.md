@@ -6,16 +6,17 @@ What Riposte is, who it's for, and how it should behave. The exact behaviour, wi
 
 A pull request is rarely hard. It's just never finished. Someone comments, you fix it, they look again, the branch falls behind, CI goes red, and it all waits for whoever forgot it was their turn. Do that across several teams, as both author and reviewer, and most of the day goes into checking whose turn it is.
 
-Two Claude Code skills already do the legwork:
+Three Claude Code skills already do the legwork:
 
 - **`/defend`** takes your own PR from "in review" to merged: it answers comments with fixes, asks for another look, and merges.
 - **`/attack`** takes a teammate's PR from "please review" to merged: it reviews, follows the fixes, approves, and approves again if something new comes in. The author merges.
+- **`/fleche`** takes a package update by Renovate, Dependabot or another bot to merged: a quick review, the bot rebases it when it conflicts, then it approves and merges. Nobody else would.
 
 What's missing is the overview. Which PRs need me? Is Claude already on it? Did it stop to ask me something?
 
 ## What Riposte is
 
-A terminal dashboard that shows every PR you're part of, says which ones need you and why, and starts `/attack` or `/defend` with one key. Claude does the rounds, you make the decisions.
+A terminal dashboard that shows every PR you're part of, says which ones need you and why, and starts `/attack`, `/defend` or `/fleche` with one key. Claude does the rounds, you make the decisions.
 
 A *riposte* is a quick, clever reply. That's what a good answer to a code review is, too.
 
@@ -54,9 +55,10 @@ The list holds your own open PRs, those where your review is requested, and thos
 
 A PR belongs to a team by the issue key in its title (`WEB-123: …`), or by its repo when there's no key. The header shows each team with the number of PRs that need you, and one key narrows everything to that team. A team can have its own defaults, such as whether Claude waits for your go-ahead.
 
-## Attack and defend
+## Attack, defend and flèche
 
 - **Attack** works on a teammate's PR, **defend** on your own. Only the one that fits is offered.
+- **Flèche** works on a package update that a bot opened. It's the main button there, and attack is offered too, for an update that deserves a real review.
 - Starting opens a Claude session in the right folder. In Rex it's a tab in that repo's session, elsewhere a Claude background session.
 - Claude then works on its own, as the skill says. It doesn't ask about every step.
 - A session stays on the PR until it's merged, because an approval can be reset. Then it reports in numbers: rounds, points, approvals, and how long it took.
@@ -71,6 +73,7 @@ Some decisions aren't Claude's to make. It calls you in when:
 - two people want opposite things, or the same point comes back a third time
 - something is risky and can't be verified or undone, like a data migration
 - only you can do it, like adding a secret
+- an update can't be merged without a change of its own, so someone should review that change, or you decide to merge anyway
 
 Everything else it handles itself: nits, style, flaky checks, a reviewer who's wrong.
 
@@ -82,8 +85,10 @@ Merging and approving carry your name, so you choose who does the last step each
 
 | Start | What happens at the end |
 |---|---|
-| **Hold** (`a` / `d`, the default) | Claude does everything up to "ready", then waits. You see what it's about to do and give the go-ahead. |
-| **Auto** (`A` / `D`) | Claude merges or approves by itself, as the skills do when you type them. |
+| **Hold** (`a` / `d` / `f`, the default) | Claude does everything up to "ready", then waits. You see what it's about to do and give the go-ahead. |
+| **Auto** (`A` / `D` / `F`) | Claude merges or approves by itself, as the skills do when you type them. |
+
+On an update, one go-ahead covers both the approval and the merge.
 
 While Claude holds, you can say "go ahead", or "not yet" with a note ("wait for the release on Thursday"). If the PR changes in the meantime, the hold is lifted and Claude looks again, so you never approve something you haven't seen.
 

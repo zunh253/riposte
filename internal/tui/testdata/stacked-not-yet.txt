@@ -1,7 +1,7 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                         up to date
 ──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
+ 🔔 Needs you  4 ──────────────────────────────────────────────────────────────
 
 ▌  Tooltips for touch screens                              ━━━━━━  4/4    2 min
 ▌  Ready to merge                                                design-kit#166
@@ -13,14 +13,14 @@
    Claude asks: Months below 1 day: should the export round  Jonas · web-app#95
    them up, or leave them out?
 
-  ╭──────────────────────────────────────────────────────────────────────────╮─
-  │                                                                          │
-  │  What should Claude wait for?                                            │n
+  ╭──────────────────────────────────────────────────────────────────────────╮n
   │                                                                          │7
+  │  What should Claude wait for?                                            │
+  │                                                                          │─
   │  KIT-205 Tooltips for touch screens                                      │
-  │  3f9c2ab · approved by Mina · 12 checks passed                           │─
-  │                                                                          │
-  │   1    Wait for me                                                       │h
+  │  3f9c2ab · approved by Mina · 12 checks passed                           │n
+  │                                                                          │7
+  │   1    Wait for me                                                       │
   │   2    After the release                                                 │
 ──│   3    I want to look first                                              │──
   │   r    In your own words                                                 │

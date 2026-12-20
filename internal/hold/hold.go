@@ -12,16 +12,21 @@ import (
 // Kind is what happens after you say go.
 type Kind string
 
-// The two things that Claude can prepare.
+// The things that Claude can prepare. An update is approved and merged after one go-ahead.
 const (
-	Merge   Kind = "merge"
-	Approve Kind = "approve"
+	Merge          Kind = "merge"
+	Approve        Kind = "approve"
+	ApproveToMerge Kind = "approve-and-merge"
 )
 
-// KindFor returns what a role prepares: an author merges, a reviewer approves.
+// KindFor returns what a role prepares: an author merges, a reviewer approves, and whoever lands an update does both.
 func KindFor(role pull.Role) Kind {
-	if role == pull.Reviewer {
+	switch role {
+	case pull.Reviewer:
 		return Approve
+	case pull.Lander:
+		return ApproveToMerge
+	case pull.Author:
 	}
 	return Merge
 }
@@ -85,6 +90,10 @@ func whyStale(pr pull.PR, kind Kind, head string) string {
 		return "the head moved from " + short(head) + " to " + short(pr.Head)
 	case kind == Merge:
 		if blockers := pr.Blockers(); len(blockers) > 0 {
+			return "it's not ready any more: " + strings.Join(blockers, " · ")
+		}
+	case kind == ApproveToMerge:
+		if blockers := pr.BlockersOnceApproved(); len(blockers) > 0 {
 			return "it's not ready any more: " + strings.Join(blockers, " · ")
 		}
 	case pr.Draft:

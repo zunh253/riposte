@@ -2,6 +2,8 @@
 package session
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -85,12 +87,31 @@ func (s Session) Asks() string {
 	return "Claude is waiting for you"
 }
 
-// Skill is the name of the skill that fits your side of a pull request.
+// Skill is the name of the skill that works in a role.
 func Skill(role pull.Role) string {
-	if role == pull.Reviewer {
+	switch role {
+	case pull.Reviewer:
 		return "attack"
+	case pull.Lander:
+		return "fleche"
+	case pull.Author:
 	}
 	return "defend"
+}
+
+// Fits says why a role doesn't fit a pull request, or nothing when it does.
+func Fits(pr pull.PR, role pull.Role, bots pull.UpdateBots) error {
+	if slices.Contains(bots.Roles(pr), role) {
+		return nil
+	}
+	switch role {
+	case pull.Lander:
+		return fmt.Errorf("/fleche is only for package updates by bots, and %s is by %s", pr.Ref, pr.Author)
+	case pull.Author:
+		return fmt.Errorf("/defend is only for your own pull requests, and %s is by %s", pr.Ref, pr.Author)
+	case pull.Reviewer:
+	}
+	return fmt.Errorf("/attack is only for someone else's pull request, and %s is your own pull request", pr.Ref)
 }
 
 // join finds out what a linked session is doing.

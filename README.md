@@ -27,7 +27,7 @@ For the real thing, you also need the [GitHub CLI](https://cli.github.com), sign
 
 ```sh
 riposte                  # proposes a configuration the first time, then opens the dashboard
-riposte skills install   # adds /attack, /defend and /riposte to Claude Code
+riposte skills install   # adds /attack, /defend, /fleche and /riposte to Claude Code
 riposte alert            # shows how an alert looks and sounds
 ```
 
@@ -86,8 +86,9 @@ Riposte always knows:
 
 1. 👀 **Attack** a teammate's PR with `a`. Claude reviews it in its own tab, follows the fixes, checks every one, and stays until it's merged.
 2. 🔧 **Defend** your own with `d`. Claude answers comments with fixes and asks for another look.
-3. 🙋 **Get called in.** Claude works on its own and comes to you only when a person is really needed: a product question, two reviewers who disagree, something risky. You see the question in the list, with its recommendation.
-4. ✅ **Decide.** Claude stops right before the merge or the approval and shows you exactly what will happen. You say *go ahead* or *not yet*.
+3. 📦 **Flèche** a package update with `f`. Claude reviews it quickly, has the bot rebase it when it conflicts, then approves and merges.
+4. 🙋 **Get called in.** Claude works on its own and comes to you only when a person is really needed: a product question, two reviewers who disagree, something risky. You see the question in the list, with its recommendation.
+5. ✅ **Decide.** Claude stops right before the merge or the approval and shows you exactly what will happen. You say *go ahead* or *not yet*.
 
 You can also let Claude finish by itself. Asking first is the default, because it's your name on the approval.
 

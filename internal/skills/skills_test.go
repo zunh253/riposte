@@ -151,7 +151,7 @@ func TestTheRealSkillsAreInTheProgram(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if diff := cmp.Diff([]string{"attack", "defend", skills.Helper}, names); diff != "" {
+	if diff := cmp.Diff([]string{"attack", "defend", "fleche", skills.Helper}, names); diff != "" {
 		t.Error(diff)
 	}
 	again, err := s.Status()

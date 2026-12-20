@@ -18,6 +18,7 @@ import (
 
 const everything = `
 owners = ["acme"]
+update_bots = ["acme-renovate"]
 
 [me]
 work_days = ["mon", "Tue"]
@@ -67,9 +68,10 @@ func TestParseEverything(t *testing.T) {
 	}
 	web, api := pull.Repository{Owner: "acme", Name: "web-app"}, pull.Repository{Owner: "acme", Name: "api"}
 	want := config.Config{
-		Owners: []string{"acme"},
-		Teams:  board.Teams{{Key: "WEB", Repos: []pull.Repository{web}, Finish: board.Hold}, {Key: "API", Repos: []pull.Repository{api}, Finish: board.Auto}},
-		Repos:  []config.Repo{{Name: web, Folder: "/home/aiko/code/web-app", RexSession: "web"}, {Name: api, Folder: "/srv/api", RexSession: "api"}},
+		Owners:     []string{"acme"},
+		UpdateBots: pull.UpdateBots{"acme-renovate"},
+		Teams:      board.Teams{{Key: "WEB", Repos: []pull.Repository{web}, Finish: board.Hold}, {Key: "API", Repos: []pull.Repository{api}, Finish: board.Auto}},
+		Repos:      []config.Repo{{Name: web, Folder: "/home/aiko/code/web-app", RexSession: "web"}, {Name: api, Folder: "/srv/api", RexSession: "api"}},
 		Calendar: week.Calendar{
 			Days: map[time.Weekday]bool{time.Monday: true, time.Tuesday: true}, Hours: week.Span{From: clock(8, 30), To: clock(16, 30)},
 			Off: map[week.Date]bool{{Year: 2026, Month: time.December, Day: 24}: true},
@@ -113,6 +115,7 @@ func TestMistakesNameTheLineAndTheFix(t *testing.T) {
 		"no TOML":          {"owners = [\"acme\"]\n[me\n", "line 2: "},
 		"empty":            {"", `"owners" is missing`},
 		"odd owner":        {"\nowners = [\"ac me\"]", "line 2: "},
+		"odd update bot":   {"owners = [\"acme\"]\nupdate_bots = [\"re novate\"]", `line 2: "re novate" is no GitHub login`},
 		"odd day":          {"owners = [\"acme\"]\n[me]\nwork_days = [\"mo\"]", `line 3: "mo" is no day`},
 		"odd hours":        {"owners = [\"acme\"]\n[me]\nwork_hours = \"9-17\"", `line 3: "9-17" is no span of time`},
 		"night shift":      {"owners = [\"acme\"]\n[me]\nwork_hours = \"22:00-06:00\"", "line 3: working hours can't go past midnight"},

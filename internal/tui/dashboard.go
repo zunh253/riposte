@@ -776,7 +776,7 @@ func (d *Dashboard) do(a action) tea.Cmd {
 		}
 	case choose, write, leave, confirm:
 		return d.decide(a)
-	case mainStep, start, startAuto, goAhead, notYet, goThere, browse, stop:
+	case mainStep, start, startAuto, fleche, flecheAuto, goAhead, notYet, goThere, browse, stop:
 		return d.act(a)
 	case showWeek:
 		d.dialog, d.open = nil, false
@@ -818,13 +818,17 @@ func (d *Dashboard) act(a action) tea.Cmd {
 	}
 	s, _ := d.claude.session(row.PR.Ref)
 	switch a.verb { //nolint:exhaustive // do has sorted out the others
-	case start, startAuto:
+	case start, startAuto, fleche, flecheAuto:
 		finish := board.Hold
-		if a.verb == startAuto {
+		if a.verb == startAuto || a.verb == flecheAuto {
 			finish = board.Auto
 		}
-		return d.run(row.PR.Ref, "Starting Claude", "🚀", session.Skill(row.PR.MyRole())+" is starting on "+row.PR.Ref.Short(),
-			func(ctx context.Context) error { return d.backend.Start(ctx, row.PR, finish) })
+		role, name := row.PR.MyRole(), session.Skill(row.PR.MyRole())
+		if a.verb == fleche || a.verb == flecheAuto {
+			role, name = pull.Lander, "Flèche" // as on its button
+		}
+		return d.run(row.PR.Ref, "Starting Claude", "🚀", name+" is starting on "+row.PR.Ref.Short(),
+			func(ctx context.Context) error { return d.backend.Start(ctx, row.PR, role, finish) })
 	case goThere:
 		return func() tea.Msg {
 			step, err := d.backend.Show(d.ctx, s)
@@ -963,8 +967,12 @@ func (d *Dashboard) decided(h hold.Hold, decision hold.Decision, note string) te
 	emoji, text := "🤖", "sent back. Claude goes on with "+h.Ref.Short()
 	if decision == hold.Go {
 		emoji, text = "🚀", "go. Claude merges "+h.Ref.Short()+" now"
-		if h.Kind == hold.Approve {
+		switch h.Kind {
+		case hold.Approve:
 			text = "go. Claude approves " + h.Ref.Short() + " now"
+		case hold.ApproveToMerge:
+			text = "go. Claude approves and merges " + h.Ref.Short() + " now"
+		case hold.Merge:
 		}
 	}
 	return d.run(h.Ref, "Passing that on to Claude", emoji, text, func(ctx context.Context) error { return d.backend.Decide(ctx, h, decision, note) })

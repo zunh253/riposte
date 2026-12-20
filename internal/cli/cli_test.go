@@ -222,6 +222,25 @@ func TestStateShowsEverythingFirstAndThenOnlyNews(t *testing.T) {
 	step("watch-merged", "watch", link, "--role", "author")
 }
 
+func TestStateForAnUpdateIsReadyOnceApproved(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t)
+	renovate := pull.Person{Login: "renovate", Bot: true}
+	w.pr = pull.PR{
+		Ref: ref, Title: "Update dependency vite to v6.0.3", State: pull.Open, Me: aiko, Author: renovate, Pusher: renovate,
+		Head: w.pr.Head, HeadBranch: "renovate/vite-6.x", Base: "main", DefaultBranch: "main", PushedAt: noon,
+		Mergeable: pull.MergeableYes, Status: pull.StatusBlocked, Decision: pull.DecisionReviewRequired, Methods: []string{"squash"},
+	}
+	code, out := w.run(t, "state", link, "--role", "lander")
+	if code != cli.ExitFine || !strings.Contains(out, "Merge: READY once approved, allowed methods: squash") {
+		t.Errorf("ended with %d: %s", code, out)
+	}
+	// A reviewer still sees what blocks the merge.
+	if _, out = w.run(t, "state", link, "--role", "reviewer"); !strings.Contains(out, "Merge: blocked by: no approval yet") {
+		t.Errorf("got %s", out)
+	}
+}
+
 func TestWatchPrintsNewsAndRemembersIt(t *testing.T) {
 	t.Parallel()
 	w := newWorld(t)

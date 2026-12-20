@@ -76,7 +76,7 @@ func TestSelectionStaysWithoutTouchingIt(t *testing.T) {
 			t.Errorf("%s is selected, and not %s", got, before)
 		}
 		a.press("A")
-		a.did("start " + before + " auto")
+		a.did("start attack " + before + " auto")
 	})
 }
 
@@ -195,7 +195,7 @@ func TestTapWhileTheButtonsMove(t *testing.T) {
 		a.pass(100 * time.Millisecond)
 		a.shows("can't be used")
 		a.click(20, y)
-		a.did("start api#121 hold")
+		a.did("start attack api#121 hold")
 	})
 }
 
@@ -278,7 +278,7 @@ func TestHoldingWhereTheTeamDoesNot(t *testing.T) {
 		a.press("down")
 		a.shows("A  Attack, auto", "a  Attack")
 		a.press("a")
-		a.did("start api#121 hold")
+		a.did("start attack api#121 hold")
 	})
 }
 
@@ -394,7 +394,7 @@ type patient struct {
 	started, finished chan struct{}
 }
 
-func (p *patient) Start(ctx context.Context, _ pull.PR, _ board.Finish) error {
+func (p *patient) Start(ctx context.Context, _ pull.PR, _ pull.Role, _ board.Finish) error {
 	close(p.started)
 	select {
 	case <-time.After(300 * time.Millisecond):

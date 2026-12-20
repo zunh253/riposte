@@ -1,4 +1,4 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                         up to date
 ──╭──────────────────────────────────────────────────────────────────────────╮──
   │                                                                          │
   │  Keys                                                                    │─
@@ -8,17 +8,17 @@
   │  ← ⇧⇥      The previous team                                             │
   │  → ⇥       The next team                                                 │d
   │  ⏎         The main button, never "go ahead"                             │1
-  │  g         Go ahead: merge or approve                                    │
+  │  g         Go ahead: merge, approve, or both                             │
   │  n         Not yet, send it back                                         │n
   │  a d       Start Claude: attack or defend                                │5
   │  A D       The same, and Claude finishes by itself                       │
-  │  t         Go to Claude                                                  │
-  │  o         Open in the browser                                           │─
-  │  x         Stop Claude                                                   │
-  │  /         Find                                                          │n
-  │     ▼ more                                                               │7
+  │  f         Flèche: approve and merge a package update                    │
+  │  F         The same, and Claude finishes by itself                       │n
+  │  t         Go to Claude                                                  │7
+  │  o         Open in the browser                                           │
+  │     ▼ more                                                               │─
   │                                                                          │
-  │   esc  Back                                                              │─
+  │   esc  Back                                                              │n
   │                                                                          │
 ──╰──────────────────────────────────────────────────────────────────────────╯──
  g Go ahead, merge   n Not yet   t Claude   o Browser   x Stop   ? All keys

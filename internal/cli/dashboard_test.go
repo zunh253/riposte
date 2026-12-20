@@ -49,7 +49,7 @@ func TestDashboardKnowsWhatListKnows(t *testing.T) {
 			t.Errorf("afterwards: %d, %v", len(known.Snapshots), err)
 		}
 
-		if err := backend.Start(ctx, w.listed[2], board.Auto); err != nil {
+		if err := backend.Start(ctx, w.listed[2], w.listed[2].MyRole(), board.Auto); err != nil {
 			t.Error(err)
 		}
 		if len(term.opened) != 1 || strings.Contains(term.opened[0].Prompt, "hold") {
@@ -136,7 +136,7 @@ func TestClaudeCodeHangs(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer func() { _ = other.Close() }()
-		if err := backend.Start(ctx, listed()[2], board.Hold); err != nil {
+		if err := backend.Start(ctx, listed()[2], listed()[2].MyRole(), board.Hold); err != nil {
 			t.Fatal(err)
 		}
 		before, err := backend.Claude(ctx, tui.Claude{})

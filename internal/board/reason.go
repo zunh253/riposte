@@ -66,6 +66,8 @@ type Item struct {
 	Requested bool
 	// Conflict is when the conflict was noticed. GitHub doesn't tell.
 	Conflict time.Time
+	// Update says that a bot opened it to update packages. Nobody else will merge it.
+	Update bool
 }
 
 // wait is what a pull request waits for.
@@ -86,9 +88,12 @@ func (i Item) wait(work Work, now time.Time) wait {
 	without := i.withoutClaude(now)
 	switch work.Doing {
 	case Holding:
-		what := "merge"
-		if i.PR.MyRole() == pull.Reviewer {
-			what = "approve"
+		what := work.Prepared
+		if what == "" {
+			what = "merge"
+			if i.PR.MyRole() == pull.Reviewer {
+				what = "approve"
+			}
 		}
 		return wait{ForGoAhead, "Ready to " + what, work.Since}
 	case Asking:
@@ -261,12 +266,31 @@ func (i Item) theirs() wait {
 		return wait{ForNews, strings.Join(parts, " and ") + what, news.Since}
 	}
 	switch {
+	case approved && i.Update:
+		return i.approvedUpdate(last.At)
 	case approved:
 		return wait{ForOthers, "Approved by you, waiting for " + author + " to merge", last.At}
 	case slices.ContainsFunc(p.Objections(), func(r pull.Review) bool { return r.Author.Login == p.Me.Login }):
 		return wait{ForOthers, "Waiting for " + author + " to fix your points", last.At}
 	}
 	return wait{ForOthers, "Waiting for " + author + " to answer", last.At}
+}
+
+// approvedUpdate waits for you to merge, because the bot that opened the update won't.
+func (i Item) approvedUpdate(approved time.Time) wait {
+	p := i.PR
+	agreed := later(approved, p.PushedAt)
+	if p.AutoMerge {
+		return wait{ForOthers, "Approved by you, GitHub merges it when it's ready", agreed}
+	}
+	blockers := p.Blockers()
+	switch {
+	case len(blockers) == 0:
+		return wait{ForMerge, "Ready to merge", agreed}
+	case p.Status == pull.StatusBehind && len(blockers) == 1:
+		return wait{ForMerge, "Approved, and only behind " + p.Base, agreed}
+	}
+	return wait{ForOthers, "Approved by you, but " + blockers[0], agreed}
 }
 
 func same(people ...pull.Person) func(pull.Person) bool {

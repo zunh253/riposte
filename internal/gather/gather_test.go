@@ -274,19 +274,20 @@ func TestWork(t *testing.T) {
 	}
 	work := gather.Work(
 		[]session.Session{link(1, board.Working), link(2, board.Asking), link(3, board.Holding)},
-		[]hold.Hold{{Ref: ref(3), Started: noon.Add(time.Minute)}, {Ref: ref(4), Started: noon}},
+		[]hold.Hold{{Ref: ref(3), Kind: hold.ApproveToMerge, Started: noon.Add(time.Minute)}, {Ref: ref(4), Kind: hold.Approve, Started: noon}},
 		[]question.Question{{Ref: ref(1), Text: "First?", Asked: noon}, {Ref: ref(1), Text: "Second?", Asked: noon}, {Ref: ref(5), Text: "Alone?", Asked: noon}},
 	)
 	for number, want := range map[int]board.Work{
 		1: {Doing: board.Working, Since: noon, Questions: []board.Question{{Text: "First?", Asked: noon}, {Text: "Second?", Asked: noon}}},
 		2: {Doing: board.Asking, Since: noon, Needs: "Claude asks for permission"},
-		3: {Doing: board.Holding, Since: noon.Add(time.Minute)},
-		4: {Doing: board.Holding, Since: noon},
+		3: {Doing: board.Holding, Since: noon.Add(time.Minute), Prepared: "approve and merge"},
+		4: {Doing: board.Holding, Since: noon, Prepared: "approve"},
 		5: {Questions: []board.Question{{Text: "Alone?", Asked: noon}}},
 		6: {},
 	} {
 		got := work[ref(number).Key()]
-		if got.Doing != want.Doing || !got.Since.Equal(want.Since) || got.Needs != want.Needs || !slices.Equal(got.Questions, want.Questions) {
+		if got.Doing != want.Doing || !got.Since.Equal(want.Since) || got.Needs != want.Needs || got.Prepared != want.Prepared ||
+			!slices.Equal(got.Questions, want.Questions) {
 			t.Errorf("%d: got %+v", number, got)
 		}
 	}

@@ -64,21 +64,28 @@ func TestSessions(t *testing.T) {
 	link.Claude = full
 	expect(link)
 
-	// One in the other role lives next to it. A newer one in the same role replaces it.
+	// One pull request has one session, so none starts in another role.
+	lander := session.Link{Ref: ref, Role: pull.Lander, Claude: other, Started: noon}
+	if _, ours, err := s.ClaimSession(ctx, lander); ours || err != nil {
+		t.Errorf("claimed a session in another role: %v, %v", ours, err)
+	}
+	expect(link)
+
+	// A newer one replaces it, whatever its role. So does the same session in another role.
 	reviewer := session.Link{ID: 2, Ref: ref, Role: pull.Reviewer, Claude: other, Started: noon, Touched: noon}
 	must(s.LinkSession(ctx, reviewer))
-	expect(link, reviewer)
+	expect(reviewer)
 	newer := session.Link{ID: 3, Ref: ref, Role: pull.Author, Claude: other, Tab: "block:3", Started: noon.Add(time.Hour), Touched: noon.Add(time.Hour)}
 	must(s.LinkSession(ctx, newer))
-	expect(reviewer, newer)
+	expect(newer)
 
 	newer.Tab = "block:4"
 	must(s.UpdateSession(ctx, newer))
-	expect(reviewer, newer)
+	expect(newer)
 
-	// When the skill is done, it's done in every role.
+	// When the skill is done, its session ends.
 	must(s.UnlinkSession(ctx, ref, full, noon))
-	expect(reviewer, newer)
+	expect(newer)
 	must(s.UnlinkSession(ctx, ref, other, noon))
 	expect()
 	if _, ours, err := s.ClaimSession(ctx, link); !ours || err != nil {

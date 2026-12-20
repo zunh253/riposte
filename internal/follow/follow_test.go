@@ -27,6 +27,7 @@ type world struct {
 	comments []time.Duration
 	resolved time.Duration
 	failed   time.Duration
+	conflict time.Duration
 	green    time.Duration
 	merged   time.Duration
 	down     [2]time.Duration
@@ -70,6 +71,9 @@ func (w *world) PullRequest(context.Context, pull.Ref) (pull.PR, error) {
 	}
 	if happened(w.failed) {
 		pr.Checks[0].Result = pull.Failed
+	}
+	if happened(w.conflict) {
+		pr.Mergeable = pull.Conflicting
 	}
 	if happened(w.green) {
 		pr.Checks[0].Result = pull.Passed
@@ -145,6 +149,30 @@ func TestAReviewerWaitsLongerForABurst(t *testing.T) {
 			t.Error(err)
 		}
 		between(t, took, time.Hour+150*time.Second, time.Hour+160*time.Second)
+	})
+}
+
+func TestWhoeverLandsAnUpdateWaitsLikeAReviewer(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		w := &world{author: mina, events: true, comments: []time.Duration{time.Hour}, announced: []time.Duration{time.Hour}}
+		_, took, err := watch(t.Context(), w, pull.Lander)
+		if err != nil {
+			t.Error(err)
+		}
+		between(t, took, time.Hour+150*time.Second, time.Hour+160*time.Second)
+	})
+}
+
+func TestAConflictInAnUpdateWakesAtOnce(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		w := &world{author: mina, events: true, conflict: 10 * time.Minute, announced: []time.Duration{10 * time.Minute}}
+		_, took, err := watch(t.Context(), w, pull.Lander)
+		if err != nil {
+			t.Error(err)
+		}
+		between(t, took, 10*time.Minute, 10*time.Minute+5*time.Second)
 	})
 }
 

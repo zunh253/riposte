@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"strings"
+
 	"github.com/zunh253/riposte/internal/board"
 	"github.com/zunh253/riposte/internal/pull"
 )
@@ -17,6 +19,8 @@ const (
 	mainStep
 	start
 	startAuto
+	fleche
+	flecheAuto
 	goAhead
 	notYet
 	goThere
@@ -81,7 +85,7 @@ func (d *Dashboard) offers(row board.Row) []offer {
 		return out
 	}
 	if h, holding := d.claude.hold(ref); holding {
-		out = append(out, offer{goAhead, "Go ahead, " + string(h.Kind), good}, offer{notYet, "Not yet", plain})
+		out = append(out, offer{goAhead, "Go ahead, " + strings.ReplaceAll(string(h.Kind), "-", " "), good}, offer{notYet, "Not yet", plain})
 	}
 	if _, running := d.claude.session(ref); running {
 		tone := claude
@@ -91,18 +95,29 @@ func (d *Dashboard) offers(row board.Row) []offer {
 		return append(out, offer{goThere, "Claude", tone}, offer{browse, "Browser", plain}, offer{stop, "Stop", bad})
 	}
 	if len(out) == 0 || row.Reason == board.ForAnswer {
+		if row.Update {
+			out = append(out, d.starts(row, fleche, flecheAuto, "Flèche", claude)...)
+		}
 		name := "Defend"
 		if row.PR.MyRole() == pull.Reviewer {
 			name = "Attack"
 		}
-		hold, auto := offer{start, name, claude}, offer{startAuto, name + ", auto", plain}
-		if d.finish(row) == board.Auto {
-			hold, auto = auto, hold
-			hold.tone, auto.tone = claude, plain
+		tone := claude
+		if row.Update { // Flèche is the one that fits best, and only the main button stands out
+			tone = plain
 		}
-		out = append(out, hold, auto)
+		out = append(out, d.starts(row, start, startAuto, name, tone)...)
 	}
 	return append(out, offer{browse, "Browser", plain})
+}
+
+// starts are the two ways to start a skill, the team's default first.
+func (d *Dashboard) starts(row board.Row, hold, auto verb, name string, tone role) []offer {
+	first, second := offer{hold, name, tone}, offer{auto, name + ", auto", plain}
+	if d.finish(row) == board.Auto {
+		first, second = offer{auto, name + ", auto", tone}, offer{hold, name, plain}
+	}
+	return []offer{first, second}
 }
 
 // finish is who does the last step unless you say otherwise.
@@ -136,9 +151,12 @@ func (d *Dashboard) whyNot(row board.Row, v verb) string {
 		return "Claude doesn't wait for a go-ahead on " + name + "."
 	case goThere, stop:
 		return "Claude isn't running on " + name + "."
-	case start, startAuto:
+	case start, startAuto, fleche, flecheAuto:
 		if running {
 			return "Claude is already on " + name + "."
+		}
+		if (v == fleche || v == flecheAuto) && !row.Update {
+			return "Flèche is only for package updates by bots, and " + name + " isn't one."
 		}
 		return "Claude waits for your go-ahead on " + name + "."
 	}

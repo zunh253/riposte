@@ -50,8 +50,12 @@ func (p PR) Signals(role Role, now time.Time, checks bool) []Signal {
 		return []Signal{{Key: "state:" + string(p.State), Text: text}}
 	}
 	out := p.conversation(role)
-	if role == Reviewer {
+	switch role {
+	case Reviewer:
 		return append(out, p.reviewerSignals(checks)...)
+	case Lander:
+		return append(append(out, p.reviewerSignals(false)...), p.landerSignals(now)...)
+	case Author:
 	}
 	return append(out, p.authorSignals(now)...)
 }
@@ -63,8 +67,9 @@ func (p PR) conversation(role Role) []Signal {
 		out = append(out, Signal{Key: key, Text: fmt.Sprintf(format, args...), Burst: true})
 	}
 	// A reviewer follows the author and their own threads. What others discuss among themselves isn't theirs to answer.
+	// Whoever merges has to hear everybody, like an author.
 	concerns := func(by Person) bool {
-		return by.Login != p.Me.Login && (role == Author || by.Login == p.Author.Login)
+		return by.Login != p.Me.Login && (role != Reviewer || by.Login == p.Author.Login)
 	}
 
 	for _, thread := range p.Threads {
@@ -77,7 +82,7 @@ func (p PR) conversation(role Role) []Signal {
 		if role == Author && !thread.Resolved {
 			burst("open:"+thread.ID, "Open thread on %s", thread.Path)
 		}
-		if role == Reviewer && mine && thread.Resolved && thread.ResolvedBy.Login != p.Me.Login {
+		if role != Author && mine && thread.Resolved && thread.ResolvedBy.Login != p.Me.Login {
 			burst("resolved:"+thread.ID, "%s resolved your thread on %s", thread.ResolvedBy.Login, thread.Path)
 		}
 	}
@@ -89,8 +94,10 @@ func (p PR) conversation(role Role) []Signal {
 		}
 	}
 	for _, comment := range p.Comments {
-		// Top-level comments by bots are link-backs, coverage tables and pipeline echoes.
-		if concerns(comment.Author) && !comment.Author.Bot {
+		// Top-level comments by bots are link-backs, coverage tables and pipeline echoes. The bot that opened an update
+		// is the exception for whoever lands it: it says there when it can't update the lockfile.
+		byTheBot := role == Lander && comment.Author.Login == p.Author.Login
+		if concerns(comment.Author) && (!comment.Author.Bot || byTheBot) {
 			burst(topLevelKey(comment.ID), "%s commented on the PR", comment.Author)
 		}
 	}
@@ -152,6 +159,38 @@ func (p PR) authorSignals(now time.Time) []Signal {
 	case StillBlocked:
 		add("blocked:"+head, "Approved and green, but GitHub still blocks the merge")
 	case NotReady:
+	}
+	return out
+}
+
+// landerSignals are what decides whether an update can be approved and merged.
+func (p PR) landerSignals(now time.Time) []Signal {
+	var out []Signal
+	head, sincePush := p.ShortHead(), now.Sub(p.PushedAt)
+	add := func(key, format string, args ...any) {
+		out = append(out, Signal{Key: key, Text: fmt.Sprintf(format, args...)})
+	}
+	if failed := p.ChecksWith(Failed); len(failed) > 0 {
+		kind := "optional"
+		if len(required(failed)) > 0 {
+			kind = "required"
+		}
+		add("ci-failed:"+head+":"+kind, "CI failed on %s: %s", head, checkNames(failed))
+	}
+	if len(p.ChecksWith(Running)) > 0 && sincePush > stuckAfter {
+		add("ci-stuck:"+head, "CI still running %d minutes after the push", int(sincePush.Minutes()))
+	}
+	if p.Mergeable == Conflicting {
+		add("conflict:"+head, "The branch conflicts with %s: ask the bot to rebase it", p.Base)
+	}
+	if p.Status == StatusBehind {
+		add("behind:"+head, "The branch is behind %s, and the rules want it up to date", p.Base)
+	}
+	switch {
+	case len(p.BlockersOnceApproved()) == 0:
+		add("ready:"+head, "Ready to approve and merge")
+	case p.Readiness(now) == StillBlocked:
+		add("blocked:"+head, "Approved and green, but GitHub still blocks the merge")
 	}
 	return out
 }

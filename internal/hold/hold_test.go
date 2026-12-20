@@ -135,6 +135,16 @@ func TestYouDecide(t *testing.T) {
 			w.hold.Decision, w.pr.Checks = hold.Go, []pull.Check{{Name: "Tests", Result: pull.Failed, Required: true}}
 		}, hold.Stale, "required CI failed: Tests"},
 		"somebody else holds": {pull.Author, func(w *table) { w.hold.Outcome = hold.Gone }, hold.Gone, "another session took over"},
+		"go for an update without an approval": {pull.Lander, func(w *table) {
+			w.hold.Decision, w.pr.Opinions, w.pr.Decision, w.pr.Status = hold.Go, nil, pull.DecisionReviewRequired, pull.StatusBlocked
+		}, hold.WentAhead, ""},
+		"go for an update, but a conflict": {pull.Lander, func(w *table) {
+			w.hold.Decision, w.pr.Mergeable = hold.Go, pull.Conflicting
+		}, hold.Stale, "it's not ready any more: conflicts with main"},
+		"go for an update, but a push": {
+			pull.Lander, func(w *table) { w.hold.Decision, w.pr.Head = hold.Go, "9ab41c0" }, hold.Stale,
+			"the head moved from 3f9c2ab to 9ab41c0",
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
