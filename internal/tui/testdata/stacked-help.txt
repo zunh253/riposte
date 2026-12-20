@@ -1,28 +1,29 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                         up to date
 ──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
-
-▌ ╭──────────────────────────────────────────────────────────────────────────╮n
-▌ │                                                                          │6
-  │  Keys                                                                    │
-  │                                                                          │d
-  │  ↑ k       Up                                                            │1
-  │  ↓ j       Down                                                          │
-  │  ← ⇧⇥      The previous team                                             │n
-  │  → ⇥       The next team                                                 │5
-  │  ⏎         The main button, never "go ahead"                             │
-  │  g         Go ahead: merge or approve                                    │
-  │  n         Not yet, send it back                                         │─
-  │  a d       Start Claude: attack or defend                                │
-  │  A D       The same, and Claude finishes by itself                       │n
-  │  t         Go to Claude                                                  │7
-  │  o         Open in the browser                                           │
-  │  x         Stop Claude                                                   │─
+ 🔔 Needs you  4 ──────────────────────────────────────────────────────────────
+  ╭──────────────────────────────────────────────────────────────────────────╮
+▌ │                                                                          │n
+▌ │  Keys                                                                    │6
+  │                                                                          │
+  │  ↑ k       Up                                                            │d
+  │  ↓ j       Down                                                          │1
+  │  ← ⇧⇥      The previous team                                             │
+  │  → ⇥       The next team                                                 │n
+  │  ⏎         The main button, never "go ahead"                             │5
+  │  g         Go ahead: merge, approve, or both                             │
+  │  n         Not yet, send it back                                         │
+  │  a d       Start Claude: attack or defend                                │n
+  │  A D       The same, and Claude finishes by itself                       │7
+  │  f         Flèche: approve and merge a package update                    │
+  │  F         The same, and Claude finishes by itself                       │─
+  │  t         Go to Claude                                                  │
+  │  o         Open in the browser                                           │n
+  │  x         Stop Claude                                                   │7
   │  /         Find                                                          │
-  │  m         All that's done today                                         │h
-  │  w         The week, and its report                                      │
-──│  r         Refresh                                                       │──
+  │  m         All that's done today                                         │
+──│  w         The week, and its report                                      │──
+  │  r         Refresh                                                       │
   │  ?         All keys                                                      │
   │  q         Quit                                                          │
   │  1-9, 0    One team, all teams                                           │
@@ -37,7 +38,6 @@
   │  ╰─────────────╯                                                         │
   │                                                                          │
   ╰──────────────────────────────────────────────────────────────────────────╯
-
   [ g  Go ahead, merge ] [ n  Not yet ] [ t  Claude ] [ o  Browser ]
   [ x  Stop ]
 ────────────────────────────────────────────────────────────────────────────────

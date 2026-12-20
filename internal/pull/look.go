@@ -8,7 +8,8 @@ import (
 
 // Look is what one look at a pull request shows.
 type Look struct {
-	PR PR
+	PR   PR
+	Role Role
 	// All says that this shows everything still open, not only what's new.
 	All     bool
 	News    []Signal
@@ -34,7 +35,7 @@ func (p PR) Look(role Role, seen Seen, all bool, now time.Time) Look {
 		isNew[signal.Key] = true
 	}
 
-	look := Look{PR: p, All: all, News: news}
+	look := Look{PR: p, Role: role, All: all, News: news}
 	remark := func(key string, r Remark) {
 		if strings.TrimSpace(r.Body) != "" && (all || isNew[key]) {
 			look.Remarks = append(look.Remarks, r)

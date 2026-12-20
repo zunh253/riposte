@@ -32,7 +32,7 @@ func (p *page) indented(text string) {
 // answer.
 func stateText(look pull.Look, zone *time.Location) string {
 	p := &page{zone: zone}
-	summary(p, look.PR)
+	summary(p, look.PR, look.Role)
 	if !look.All {
 		p.line("")
 		if len(look.News) == 0 {
@@ -49,7 +49,7 @@ func stateText(look pull.Look, zone *time.Location) string {
 	return p.String()
 }
 
-func summary(p *page, pr pull.PR) {
+func summary(p *page, pr pull.PR, role pull.Role) {
 	p.line("%s", pr.Title)
 	p.line("%s", pr.Ref.URL())
 
@@ -66,6 +66,8 @@ func summary(p *page, pr pull.PR) {
 	case pr.State == pull.Merged:
 		p.line("Merged %s by %s", p.at(pr.MergedAt), pr.MergedBy)
 	case pr.State == pull.Closed:
+	case len(blockers) > 0 && role == pull.Lander && len(pr.BlockersOnceApproved()) == 0:
+		p.line("Merge: READY once approved, allowed methods: %s", strings.Join(pr.Methods, ", "))
 	case len(blockers) > 0:
 		p.line("Merge: blocked by: %s", strings.Join(blockers, " · "))
 	default:

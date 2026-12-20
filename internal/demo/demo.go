@@ -164,11 +164,12 @@ func (w *World) Next(ctx context.Context) (tui.Change, error) {
 	}
 }
 
-// session changes what Claude does on a pull request. The caller holds the lock.
-func (w *World) session(ref pull.Ref, doing board.Doing) {
+// session changes what Claude does on a pull request, and starts a session in that role if there's none. The caller holds
+// the lock.
+func (w *World) session(ref pull.Ref, role pull.Role, doing board.Doing) {
 	i := slices.IndexFunc(w.claude.Sessions, func(s session.Session) bool { return s.Ref.Same(ref) })
 	if i < 0 {
-		w.claude.Sessions = append(w.claude.Sessions, session.Session{Ref: ref, Tab: "block:demo", Started: w.now()})
+		w.claude.Sessions = append(w.claude.Sessions, session.Session{Ref: ref, Role: role, Tab: "block:demo", Started: w.now()})
 		i = len(w.claude.Sessions) - 1
 	}
 	w.claude.Sessions[i].Doing, w.claude.Sessions[i].Since = doing, w.now()
@@ -182,17 +183,22 @@ func (w *World) change(ref pull.Ref, edit func(*pull.PR)) {
 }
 
 // Start makes Claude work, until it's ready and holds.
-func (w *World) Start(_ context.Context, pr pull.PR, _ board.Finish) error {
+func (w *World) Start(_ context.Context, pr pull.PR, role pull.Role, _ board.Finish) error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	w.session(pr.Ref, board.Starting)
+	w.session(pr.Ref, role, board.Starting)
 	w.soon(pace, func() {
-		w.session(pr.Ref, board.Working)
+		w.session(pr.Ref, role, board.Working)
 		w.soon(3*pace, func() {
-			w.session(pr.Ref, board.Holding)
-			kind, text := hold.KindFor(pr.MyRole()), "Squash, with the title as the message."
-			if kind == hold.Approve {
+			w.session(pr.Ref, role, board.Holding)
+			kind, text := hold.KindFor(role), "Squash, with the title as the message."
+			switch kind {
+			case hold.Approve:
 				text = "Nice and small. I tried it with an empty list and a very long one, and both work."
+			case hold.ApproveToMerge:
+				text = "A patch release with two bug fixes, and nothing here uses what changed. The checks are green.\n\n" +
+					"Then: squash, with the title as the message."
+			case hold.Merge:
 			}
 			w.claude.Holds = append(w.claude.Holds, hold.Hold{ID: w.now().UnixNano(), Ref: pr.Ref, Kind: kind, Head: pr.Head, Text: text, Started: w.now()})
 		})
@@ -222,10 +228,10 @@ func (w *World) Decide(_ context.Context, h hold.Hold, decision hold.Decision, _
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.claude.Holds = slices.DeleteFunc(w.claude.Holds, func(other hold.Hold) bool { return other.ID == h.ID })
-	w.session(h.Ref, board.Working)
+	w.session(h.Ref, "", board.Working)
 	w.soon(pace, func() {
 		if decision != hold.Go || h.Kind == hold.Approve {
-			w.session(h.Ref, board.Watching)
+			w.session(h.Ref, "", board.Watching)
 			return
 		}
 		w.change(h.Ref, func(p *pull.PR) { p.State, p.MergedAt, p.MergedBy = pull.Merged, w.now(), p.Me })

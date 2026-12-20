@@ -158,10 +158,11 @@ Riposte keeps your terminal's own background and picks the light or dark set to 
 
 | Key | Does | Key | Does |
 |---|---|---|---|
-| `↑` `↓` or `k` `j` | Move | `g` | Go ahead: merge or approve |
+| `↑` `↓` or `k` `j` | Move | `g` | Go ahead: merge, approve, or both |
 | `Enter` | The main button, never "go ahead" | `n` | Not yet, send it back |
 | `a` / `A` | Attack: hold / auto | `t` | Go to Claude's tab |
 | `d` / `D` | Defend: hold / auto | `o` | Open in the browser |
+| `f` / `F` | Flèche, for a package update: hold / auto | | |
 | `←` `→` or `Tab` | The previous or next team | `x` | Stop the session (asks first) |
 | `1`–`9`, `0` | One team, all teams | `r` | Refresh |
 | `/` | Find | `?` | All keys |
@@ -181,7 +182,7 @@ Everything with a key also has something to click. [Every key can be changed](co
 | **No PRs at all** | "No open pull requests." |
 | **GitHub unreachable** | The last known list stays. The header says "offline since 14:02" in yellow. |
 | **Signed out of GitHub** | What's wrong and the command that fixes it, on top of the list: `gh auth login` |
-| **A repo without a folder** | The PR is listed as usual. Attack and defend explain which setting is missing. |
+| **A repo without a folder** | The PR is listed as usual. Attack, defend and flèche explain which setting is missing. |
 | **Claude stopped by itself** | "Claude stopped". It counts as needing you, and Enter takes you there. |
 | **Claude stops asking you** | After a change to the configuration: for which teams or repos Claude now merges and approves by itself, in yellow on top of every screen. It stays until you confirm it with `Esc` or a tap. |
 | **Something else went wrong** | What happened, in the footer, for a few seconds |
@@ -200,7 +201,7 @@ Short, plain, specific. Say who and what, and leave out what the screen already 
 | Error: exec: "claude": not found | Claude Code isn't installed, or isn't on your PATH |
 | 🔥 Great job, you crushed it! | Merged at 11:20, after 3 rounds and 2 days |
 
-Names are people's own names. "Attack" and "defend" are the names of the skills and appear only as buttons and keys. They never leave your machine, so a teammate never reads that they were attacked.
+Names are people's own names. "Attack", "defend" and "flèche" are the names of the skills and appear only as buttons and keys. They never leave your machine, so a teammate never reads that they were attacked.
 
 ## Accessibility
 

@@ -24,8 +24,10 @@ var ErrMissing = errors.New("there's no configuration yet: run `riposte setup`")
 type Config struct {
 	// Owners are the people and organizations whose repositories count.
 	Owners []string
-	Teams  board.Teams
-	Repos  []Repo
+	// UpdateBots open package updates, besides Renovate and Dependabot.
+	UpdateBots pull.UpdateBots
+	Teams      board.Teams
+	Repos      []Repo
 
 	Calendar week.Calendar
 	// RespondWithin is how much working time may pass before something is overdue.
@@ -63,7 +65,7 @@ type Look struct {
 
 // Rules are the parts that decide what needs you.
 func (c Config) Rules() board.Rules {
-	return board.Rules{Teams: c.Teams, Calendar: c.Calendar, RespondWithin: c.RespondWithin}
+	return board.Rules{Teams: c.Teams, Calendar: c.Calendar, RespondWithin: c.RespondWithin, UpdateBots: c.UpdateBots}
 }
 
 // Repo finds a repository's settings.

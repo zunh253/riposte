@@ -6,7 +6,7 @@
       "number": 95, "title": "WEB-311 Mark \u001b[2Jmonths\nheld at the floor", "state": "OPEN", "isDraft": true, "createdAt": "2026-12-14T10:00:00Z",
       "author": {"__typename": "User", "login": "jonas", "name": "Jonas‮"},
       "baseRefName": "main", "headRefName": "web-311;$(id)", "headRefOid": "3f9c2ab000000000000000000000000000000000",
-      "mergeable": "MERGEABLE", "mergeStateStatus": "SOMETHING_NEW", "reviewDecision": null, "mergedAt": null, "mergedBy": null,
+      "mergeable": "MERGEABLE", "mergeStateStatus": "SOMETHING_NEW", "reviewDecision": null, "mergedAt": null, "mergedBy": null, "autoMergeRequest": {"enabledAt": "2026-12-14T11:58:00Z"},
       "reviewRequests": {"nodes": [
         {"requestedReviewer": {"__typename": "User", "login": "aiko", "name": "Aiko"}}, {"requestedReviewer": {"__typename": "Team", "slug": "web"}}, {"requestedReviewer": null}]},
       "latestOpinionatedReviews": {"nodes": [

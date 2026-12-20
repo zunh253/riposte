@@ -28,7 +28,7 @@ type Backend interface {
 	// Next waits until something else than the dashboard changed the database or the configuration.
 	Next(ctx context.Context) (Change, error)
 
-	Start(ctx context.Context, pr pull.PR, finish board.Finish) error
+	Start(ctx context.Context, pr pull.PR, role pull.Role, finish board.Finish) error
 	Show(ctx context.Context, s session.Session) (session.Step, error)
 	// Hand gives the terminal to another program, and returns when that ends.
 	Hand(ctx context.Context, command []string) error

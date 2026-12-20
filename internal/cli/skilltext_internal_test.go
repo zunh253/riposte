@@ -15,7 +15,7 @@ import (
 // The skills and the commands have to fit together, so every command in their text has to be one that exists.
 func TestEveryCommandInTheSkillsExists(t *testing.T) {
 	t.Parallel()
-	for name, least := range map[string]int{"attack": 8, "defend": 8, "riposte": 10} {
+	for name, least := range map[string]int{"attack": 8, "defend": 8, "fleche": 8, "riposte": 10} {
 		text, err := fs.ReadFile(skills.Content, name+"/SKILL.md")
 		if err != nil {
 			t.Fatal(err)

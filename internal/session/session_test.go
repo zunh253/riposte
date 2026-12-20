@@ -44,7 +44,7 @@ func (m *memory) Sessions(context.Context) ([]session.Link, error) {
 func (m *memory) OpenHolds(context.Context, time.Time) ([]hold.Hold, error) { return m.holds, nil }
 
 func (m *memory) ClaimSession(_ context.Context, link session.Link) (int64, bool, error) {
-	if slices.ContainsFunc(m.links, func(l session.Link) bool { return l.Ref.Same(link.Ref) && l.Role == link.Role }) {
+	if slices.ContainsFunc(m.links, func(l session.Link) bool { return l.Ref.Same(link.Ref) }) {
 		return 0, false, nil
 	}
 	link.ID = int64(len(m.links) + 1)
@@ -114,6 +114,13 @@ func newRoom() *room {
 }
 
 func pr() pull.PR { return pull.PR{Ref: ref, State: pull.Open, Me: aiko, Author: jonas} }
+
+// update is a package update by Renovate.
+func update() pull.PR {
+	p := pr()
+	p.Author = pull.Person{Login: "renovate", Bot: true}
+	return p
+}
 
 func TestWhatASessionIsDoing(t *testing.T) {
 	t.Parallel()
@@ -203,15 +210,18 @@ func TestStart(t *testing.T) {
 	mine.Author = aiko
 	for name, test := range map[string]struct {
 		pr     pull.PR
+		role   pull.Role
 		finish board.Finish
 		prompt string
 	}{
-		"a teammate's, by default": {pr(), "", "/attack https://github.com/acme/web-app/pull/95 hold"},
-		"a teammate's, auto":       {pr(), board.Auto, "/attack https://github.com/acme/web-app/pull/95"},
-		"mine, hold":               {mine, board.Hold, "/defend https://github.com/acme/web-app/pull/95 hold"},
+		"a teammate's, by default": {pr(), pull.Reviewer, "", "/attack https://github.com/acme/web-app/pull/95 hold"},
+		"a teammate's, auto":       {pr(), pull.Reviewer, board.Auto, "/attack https://github.com/acme/web-app/pull/95"},
+		"mine, hold":               {mine, pull.Author, board.Hold, "/defend https://github.com/acme/web-app/pull/95 hold"},
+		"an update, by default":    {update(), pull.Lander, "", "/fleche https://github.com/acme/web-app/pull/95 hold"},
+		"an update, attacked":      {update(), pull.Reviewer, board.Auto, "/attack https://github.com/acme/web-app/pull/95"},
 	} {
 		r := newRoom()
-		got, err := r.desk.Start(t.Context(), test.pr, test.finish)
+		got, err := r.desk.Start(t.Context(), test.pr, test.role, test.finish)
 		if err != nil || got.Doing != board.Starting || got.Tab != "block:1" {
 			t.Errorf("%s: got %+v, %v", name, got, err)
 		}
@@ -221,8 +231,12 @@ func TestStart(t *testing.T) {
 		}
 
 		// A second press doesn't open a second tab.
-		if _, err := r.desk.Start(t.Context(), test.pr, test.finish); !errors.Is(err, session.ErrRunning) || len(r.tabs.opened) != 1 {
+		if _, err := r.desk.Start(t.Context(), test.pr, test.role, test.finish); !errors.Is(err, session.ErrRunning) || len(r.tabs.opened) != 1 {
 			t.Errorf("%s: pressed twice, got %v and %d tabs", name, err, len(r.tabs.opened))
+		}
+		// Nor does another skill on the same pull request.
+		if _, err := r.desk.Start(t.Context(), test.pr, test.pr.MyRole(), board.Auto); !errors.Is(err, session.ErrRunning) {
+			t.Errorf("%s: another skill, got %v", name, err)
 		}
 	}
 }
@@ -231,7 +245,7 @@ func TestStartElsewhereThanRex(t *testing.T) {
 	t.Parallel()
 	r := newRoom()
 	r.desk.InRex = false
-	if _, err := r.desk.Start(t.Context(), pr(), board.Hold); err != nil || len(r.background.opened) != 1 || len(r.tabs.opened) != 0 {
+	if _, err := r.desk.Start(t.Context(), pr(), pull.Reviewer, board.Hold); err != nil || len(r.background.opened) != 1 || len(r.tabs.opened) != 0 {
 		t.Errorf("got %v, %d in the background and %d tabs", err, len(r.background.opened), len(r.tabs.opened))
 	}
 }
@@ -243,14 +257,33 @@ func TestStartNothing(t *testing.T) {
 	unknown.Ref.Repo = "api"
 	for name, pr := range map[string]pull.PR{"merged": closed, "no folder": unknown} {
 		r := newRoom()
-		if _, err := r.desk.Start(t.Context(), pr, board.Hold); err == nil || len(r.tabs.opened) != 0 || len(r.memory.links) != 0 {
+		if _, err := r.desk.Start(t.Context(), pr, pull.Reviewer, board.Hold); err == nil || len(r.tabs.opened) != 0 || len(r.memory.links) != 0 {
+			t.Errorf("%s: got %v, %d tabs, %d links", name, err, len(r.tabs.opened), len(r.memory.links))
+		}
+	}
+
+	mine := pr()
+	mine.Author = aiko
+	for name, test := range map[string]struct {
+		pr   pull.PR
+		role pull.Role
+		want string
+	}{
+		"flèche on a teammate's":  {pr(), pull.Lander, "/fleche is only for package updates by bots, and acme/web-app#95 is by jonas"},
+		"defence of a teammate's": {pr(), pull.Author, "/defend is only for your own pull requests"},
+		"defence of an update":    {update(), pull.Author, "/defend is only for your own pull requests"},
+		"attack on your own":      {mine, pull.Reviewer, "/attack is only for someone else's pull request, and acme/web-app#95 is your own pull request"},
+	} {
+		r := newRoom()
+		if _, err := r.desk.Start(t.Context(), test.pr, test.role, board.Hold); err == nil || !strings.Contains(err.Error(), test.want) ||
+			len(r.tabs.opened) != 0 || len(r.memory.links) != 0 {
 			t.Errorf("%s: got %v, %d tabs, %d links", name, err, len(r.tabs.opened), len(r.memory.links))
 		}
 	}
 
 	r := newRoom()
 	r.tabs.err = errors.New("Rex says no")
-	if _, err := r.desk.Start(t.Context(), pr(), board.Hold); !errors.Is(err, r.tabs.err) || len(r.memory.links) != 0 {
+	if _, err := r.desk.Start(t.Context(), pr(), pull.Reviewer, board.Hold); !errors.Is(err, r.tabs.err) || len(r.memory.links) != 0 {
 		t.Errorf("a failed start should leave nothing behind, got %v and %v", err, r.memory.links)
 	}
 }
@@ -268,6 +301,8 @@ func TestStartOnlyWithAFittingSkill(t *testing.T) {
 		want   string // nothing means that it starts
 	}{
 		"missing":                      {mine, board.Hold, "", nil, "/defend isn't installed"},
+		"flèche missing":               {update(), board.Hold, "", nil, "/fleche isn't installed"},
+		"flèche can't hold":            {update(), board.Hold, foreign, nil, "the installed /fleche can't wait for your go-ahead"},
 		"missing, with auto":           {pr(), board.Auto, "", nil, "/attack isn't installed"},
 		"can't hold":                   {mine, board.Hold, foreign, nil, "the installed /defend can't wait for your go-ahead: run `riposte skills install`"},
 		"can't hold, and nobody chose": {pr(), "", foreign, nil, "the installed /attack can't wait"},
@@ -277,7 +312,7 @@ func TestStartOnlyWithAFittingSkill(t *testing.T) {
 	} {
 		r := newRoom()
 		r.desk.Skill = func(string) (string, error) { return test.text, test.err }
-		_, err := r.desk.Start(t.Context(), test.pr, test.finish)
+		_, err := r.desk.Start(t.Context(), test.pr, pull.UpdateBots(nil).Roles(test.pr)[0], test.finish)
 		if test.want == "" {
 			if err != nil || len(r.tabs.opened) != 1 {
 				t.Errorf("%s: got %v and %d tabs", name, err, len(r.tabs.opened))

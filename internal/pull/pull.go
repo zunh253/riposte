@@ -17,10 +17,11 @@ var (
 // Role is the side from which you look at a pull request.
 type Role string
 
-// The two roles.
+// The roles. A lander reviews a package update and merges it too, because the bot that opened it doesn't.
 const (
 	Author   Role = "author"
 	Reviewer Role = "reviewer"
+	Lander   Role = "lander"
 )
 
 // State is where a pull request is in its life.
@@ -166,9 +167,11 @@ type PR struct {
 	Status    MergeStatus
 	Decision  Decision
 	// Methods are the ways to merge that the repository allows: squash, merge or rebase.
-	Methods  []string
-	MergedAt time.Time
-	MergedBy Person
+	Methods []string
+	// AutoMerge says that GitHub merges it by itself once it's ready.
+	AutoMerge bool
+	MergedAt  time.Time
+	MergedBy  Person
 
 	Requested []Person
 	// Requests are the latest requests for a review, answered ones included.

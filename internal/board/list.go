@@ -62,6 +62,8 @@ type Rules struct {
 	Calendar week.Calendar
 	// RespondWithin is how much working time may pass before something is overdue.
 	RespondWithin time.Duration
+	// UpdateBots are the accounts besides Renovate and Dependabot whose pull requests are package updates.
+	UpdateBots pull.UpdateBots
 }
 
 // Arrange decides about each pull request and puts them in order. Work is found by the key of the pull request.
@@ -69,6 +71,7 @@ func (r Rules) Arrange(items []Item, work map[string]Work, now time.Time) List {
 	var list List
 	today := week.DateOf(now.In(r.Calendar.Zone))
 	for _, item := range items {
+		item.Update = r.UpdateBots.Opened(item.PR)
 		team, _ := r.Teams.Of(item.PR.Title, item.PR.Ref.Repository())
 		switch item.PR.State {
 		case pull.Open:

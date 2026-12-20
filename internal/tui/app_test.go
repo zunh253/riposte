@@ -116,9 +116,9 @@ func (w *world) Next(ctx context.Context) (tui.Change, error) {
 	}
 }
 
-func (w *world) Start(ctx context.Context, pr pull.PR, finish board.Finish) error {
-	w.note("start %s %s", pr.Ref.Short(), finish)
-	return w.World.Start(ctx, pr, finish)
+func (w *world) Start(ctx context.Context, pr pull.PR, role pull.Role, finish board.Finish) error {
+	w.note("start %s %s %s", session.Skill(role), pr.Ref.Short(), finish)
+	return w.World.Start(ctx, pr, role, finish)
 }
 
 func (w *world) Show(_ context.Context, s session.Session) (session.Step, error) {

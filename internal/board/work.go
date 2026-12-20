@@ -24,6 +24,9 @@ type Work struct {
 	Since time.Time
 	// Needs says in words what Claude asks for. It's only there while it's Asking.
 	Needs string
+	// Prepared says in words what happens after your go-ahead, such as "approve and merge". It's only there while it's
+	// Holding.
+	Prepared string
 	// Questions wait for your answer, the oldest first. They stay open when the session ends.
 	Questions []Question
 }

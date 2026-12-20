@@ -149,7 +149,7 @@ func TestWritesTheReport(t *testing.T) {
 		a.shows("The report is on its way.")
 		a.pass(3 * time.Second)
 		a.shows("The report about week 51 is ready.", "Written today at 15:02", "2 places are marked for you to check.", "reports/2026-W51.md", "Write it again")
-		if got := a.world.did(); !slices.Equal(got, []string{"read 2026-W51", "write 2026-W51 about 6"}) {
+		if got := a.world.did(); !slices.Equal(got, []string{"read 2026-W51", "write 2026-W51 about 7"}) {
 			t.Errorf("%q", got)
 		}
 		a.press("o")

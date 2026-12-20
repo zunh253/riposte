@@ -62,23 +62,17 @@ func (q *Queries) NoteSession(ctx context.Context, arg NoteSessionParams) error 
 }
 
 const openSession = `-- name: OpenSession :one
-SELECT id, owner, repo, number, role, claude, tab, started, touched, ended, doing, since FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND role = ? AND ended = 0
+SELECT id, owner, repo, number, role, claude, tab, started, touched, ended, doing, since FROM sessions WHERE owner = ? AND repo = ? AND number = ? AND ended = 0
 `
 
 type OpenSessionParams struct {
 	Owner  string
 	Repo   string
 	Number int64
-	Role   string
 }
 
 func (q *Queries) OpenSession(ctx context.Context, arg OpenSessionParams) (Session, error) {
-	row := q.db.QueryRowContext(ctx, openSession,
-		arg.Owner,
-		arg.Repo,
-		arg.Number,
-		arg.Role,
-	)
+	row := q.db.QueryRowContext(ctx, openSession, arg.Owner, arg.Repo, arg.Number)
 	var i Session
 	err := row.Scan(
 		&i.ID,

@@ -66,8 +66,12 @@ func (w World) answer(ctx context.Context, memory Memory, result hold.Result, c 
 	switch result.Outcome {
 	case hold.WentAhead:
 		next := "Merge exactly this commit."
-		if hold.KindFor(c.Role) == hold.Approve {
+		switch hold.KindFor(c.Role) {
+		case hold.Approve:
 			next = "Post the approval with exactly the text you passed."
+		case hold.ApproveToMerge:
+			next = "Post the approval word for word as you passed it, without the line about the merge, then merge exactly this commit."
+		case hold.Merge:
 		}
 		return w.print(fmt.Sprintf("GO %s\nThe user gave the go-ahead in Riposte. %s\n", c.Head, next))
 	case hold.SentBack:

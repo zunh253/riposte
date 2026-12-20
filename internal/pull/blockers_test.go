@@ -51,3 +51,27 @@ func TestBlockers(t *testing.T) {
 		})
 	}
 }
+
+func TestBlockersOnceApproved(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		change func(*pull.PR)
+		want   []string
+	}{
+		"only the approval is missing": {func(pr *pull.PR) {
+			pr.Opinions, pr.Decision, pr.Status = nil, pull.DecisionReviewRequired, pull.StatusBlocked
+		}, nil},
+		"a conflict": {func(pr *pull.PR) { pr.Mergeable, pr.Status = pull.Conflicting, pull.StatusDirty }, []string{"conflicts with main"}},
+		"blocked for another reason": {
+			func(pr *pull.PR) { pr.Status = pull.StatusBlocked },
+			[]string{"GitHub says BLOCKED (a required check that never started?)"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if diff := cmp.Diff(test.want, ready(jonas, test.change).BlockersOnceApproved()); diff != "" {
+				t.Error(diff)
+			}
+		})
+	}
+}

@@ -119,8 +119,12 @@ func (d *Dashboard) dialogButtons() []button {
 	switch d.dialog.kind {
 	case confirming:
 		label := "Merge"
-		if d.dialog.hold.Kind == hold.Approve {
+		switch d.dialog.hold.Kind {
+		case hold.Approve:
 			label = "Approve"
+		case hold.ApproveToMerge:
+			label = "Approve and merge"
+		case hold.Merge:
 		}
 		return []button{{key: "y", label: label, tone: good, does: action{verb: confirm}}, cancel}
 	case stopping:
@@ -346,8 +350,12 @@ func (d *Dashboard) dialogText(width int) *sheet {
 	case confirming, refusing:
 		h := open.hold
 		what := fmt.Sprintf("Merge %s into %s?", open.pr.Ref.Short(), open.pr.Base)
-		if h.Kind == hold.Approve {
+		switch h.Kind {
+		case hold.Approve:
 			what = "Approve " + open.pr.Ref.Short() + "?"
+		case hold.ApproveToMerge:
+			what = fmt.Sprintf("Approve %s and merge it into %s?", open.pr.Ref.Short(), open.pr.Base)
+		case hold.Merge:
 		}
 		if open.kind == refusing {
 			what = "What should Claude wait for?"

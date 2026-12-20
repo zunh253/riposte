@@ -249,8 +249,12 @@ func (d *Dashboard) nowText(out *sheet, row board.Row) {
 func (d *Dashboard) holdText(out *sheet, h hold.Hold, pr pull.PR) {
 	l := d.look
 	what := "Ready to merge " + h.Head[:min(7, len(h.Head))] + " into " + pr.Base
-	if h.Kind == hold.Approve {
+	switch h.Kind {
+	case hold.Approve:
 		what = "Ready to approve " + h.Head[:min(7, len(h.Head))] + " with this text"
+	case hold.ApproveToMerge:
+		what = "Ready to approve and merge " + h.Head[:min(7, len(h.Head))]
+	case hold.Merge:
 	}
 	out.add(l.symbol("🤖") + l.strong(needs, what))
 	for _, line := range wrap(h.Text, out.width-3) {

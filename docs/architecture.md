@@ -4,12 +4,12 @@ How Riposte is built, and why. What it does is in the [product spec](product.md)
 
 ## In short
 
-One Go program with two faces. Opened by you, it's the dashboard. Called by the `/attack` and `/defend` skills, it's a set of small commands. Both faces share the same rules and the same local database, so they always agree.
+One Go program with two faces. Opened by you, it's the dashboard. Called by the `/attack`, `/defend` and `/fleche` skills, it's a set of small commands. Both faces share the same rules and the same local database, so they always agree.
 
 ```mermaid
 flowchart LR
   you([You]) --> tui[Dashboard]
-  skills([Claude running<br>/attack or /defend]) --> cli[Commands]
+  skills([Claude running<br>/attack, /defend or /fleche]) --> cli[Commands]
   tui --> rules
   cli --> rules
   rules[Rules<br>pure Go, no I/O]
@@ -68,7 +68,7 @@ Rules take the time as an argument and return values. That makes nearly all the 
 |---|---|---|
 | `riposte [--demo]` | You | Opens the dashboard, or the same with made-up PRs |
 | `riposte list [--json] [--team WEB] [--known]` | You, scripts | The same list as plain sentences |
-| `riposte start attack\|defend <pr> [--auto]` | You, scripts | What the `a` and `d` keys do |
+| `riposte start attack\|defend\|fleche <pr> [--auto]` | You, scripts | What the `a`, `d` and `f` keys do |
 | `riposte sessions` | You | What Claude is doing on which PR |
 | `riposte go <pr>` / `stop <pr>` | You, scripts | Takes you to its session / ends it after a yes |
 | `riposte week [2026-W51]` | You | Writes the weekly report |
@@ -83,6 +83,8 @@ Rules take the time as an argument and return values. That makes nearly all the 
 | `riposte done <pr>` | Skills | Stops following the PR |
 | `riposte alert [needed\|new\|merged]` | You | Tries out how an alert looks and sounds |
 | `riposte palette list\|choose <pr>` | Rex | What its command palette shows and does |
+
+The role is `author` for `/defend`, `reviewer` for `/attack`, and `lander` for `/fleche`, which reviews a package update and merges it as well. The role decides what's news, what a hold prepares, and what's remembered as seen. One pull request has one session at a time, whatever its role.
 
 Output for the skills is plain text, because Claude reads it. Exit codes: `0` fine, `1` failed, `2` wrong usage, `3` needs `gh auth login`, `130` interrupted.
 

@@ -176,8 +176,8 @@ func (b *backend) Next(ctx context.Context) (tui.Change, error) {
 
 func (b *backend) desk() session.Desk { return b.world.Desk(b.memory, b.current()) }
 
-func (b *backend) Start(ctx context.Context, pr pull.PR, finish board.Finish) error {
-	_, err := b.desk().Start(ctx, pr, finish)
+func (b *backend) Start(ctx context.Context, pr pull.PR, role pull.Role, finish board.Finish) error {
+	_, err := b.desk().Start(ctx, pr, role, finish)
 	return err
 }
 

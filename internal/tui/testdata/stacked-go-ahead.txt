@@ -1,7 +1,7 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                         up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                         up to date
 ──────────────━━━━━━━───────────────────────────────────────────────────────────
 
- 🔔 Needs you  3 ──────────────────────────────────────────────────────────────
+ 🔔 Needs you  4 ──────────────────────────────────────────────────────────────
 
 ▌  Tooltips for touch screens                              ━━━━━━  4/4    2 min
 ▌  Ready to merge                                                design-kit#166
@@ -13,14 +13,14 @@
    Claude asks: Months below 1 day: should the export round  Jonas · web-app#95
    them up, or leave them out?
   ╭──────────────────────────────────────────────────────────────────────────╮
-  │                                                                          │─
-  │  Merge design-kit#166 into main?                                         │
   │                                                                          │n
-  │  KIT-205 Tooltips for touch screens                                      │7
+  │  Merge design-kit#166 into main?                                         │7
+  │                                                                          │
+  │  KIT-205 Tooltips for touch screens                                      │─
   │  3f9c2ab · approved by Mina · 12 checks passed                           │
-  │                                                                          │─
-  │  🤖 Squash, with the title as the message. Merging deploys to the test   │
-  │  site.                                                                   │h
+  │                                                                          │n
+  │  🤖 Squash, with the title as the message. Merging deploys to the test   │7
+  │  site.                                                                   │
   │                                                                          │
 ──│  ╭────────────╮ ╭───────────────╮                                        │──
   │  │  y  Merge  │ │  esc  Cancel  │                                        │

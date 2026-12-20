@@ -1,7 +1,7 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                                                                 up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                                                                 up to date
 ──────────────━━━━━━━────────────────────────────────────────────────┬──────────────────────────────────────────────────
                                                                      │
- 🔔 Needs you  3 ─────────────────────────────────────────────────── │  KIT-205 Tooltips for touch screens
+ 🔔 Needs you  4 ─────────────────────────────────────────────────── │  KIT-205 Tooltips for touch screens
                                                                      │  yours · design-kit#166 · opened Mon · round 1
 ▌  Tooltips for touch screens                   ━━━━━━  4/4    2 min │
 ▌  Ready to merge                                     design-kit#166 │  ✓ Review   Approved by Mina
@@ -13,30 +13,30 @@
    Claude asks: Months below 1 day: should the    Jonas · web-app#95 │     Merging deploys to the test site.
    export round them up, or leave them out?                          │
                                                                      │  History ──────────────────────────────────────
- 🤖 With Claude  1 ───╭──────────────────────────────────────────────────────────────────────────╮
-                      │                                                                          │ ready to merge
-   Forecast runs apply│  Stop Claude on design-kit#166?                                          │
-   Reviewing the fixes│                                                                          │oved
+   Update dependency v╭──────────────────────────────────────────────────────────────────────────╮
+   renovate asks for a│                                                                          │ ready to merge
+                      │  Stop Claude on design-kit#166?                                          │
+ 🤖 With Claude  1 ───│                                                                          │oved
                       │  KIT-205 Tooltips for touch screens                                      │d 1 commit
- ⏳ Waiting  2 ───────│  The conversation stays, and you can start again at any time.            │nted
-                      │                                                                          │ented
-   Faster first paint │  ╭──────────────────╮ ╭───────────────╮                                  │ Mina for a review
-   Waiting for Aiko to│  │  y  Stop Claude  │ │  esc  Cancel  │                                  │d 1 commit
+   Forecast runs apply│  The conversation stays, and you can start again at any time.            │nted
+   Reviewing the fixes│                                                                          │ented
+                      │  ╭──────────────────╮ ╭───────────────╮                                  │ Mina for a review
+ ⏳ Waiting  2 ───────│  │  y  Stop Claude  │ │  esc  Cancel  │                                  │d 1 commit
                       │  ╰──────────────────╯ ╰───────────────╯                                  │nted 4 times
-   Keyboard shortcuts │                                                                          │ested changes, 4
-   Draft              ╰──────────────────────────────────────────────────────────────────────────╯
+   Faster first paint │                                                                          │ested changes, 4
+   Waiting for Aiko to╰──────────────────────────────────────────────────────────────────────────╯
                                                                      │  Mon    16:02  🔔 You asked Mina for a review
- 🎉 Done today  7 ────────────────────────────────────────────────── │         15:02  🌱 You opened it
+   Keyboard shortcuts                                            2 d │         15:02  🌱 You opened it
+   Draft                                                  web-app#85 │
+                                                                     │
+ 🎉 Done today  7 ────────────────────────────────────────────────── │
                                                                      │
    Cache the exchange rates                         api#109    14:22 │
-   Remember the chosen columns                   web-app#94    13:27 │
-   Small inputs use the same text size       design-kit#165    13:02 │
-   Open a shared link in the right workspace     web-app#93    12:02 │
-   Deleting an import removes its drafts            api#116    11:02 │  ╭──────────────────────╮ ╭──────────────╮
-                                                                     │  │  g  Go ahead, merge  │ │  n  Not yet  │
-   m  Show 2 more                                                    │  ╰──────────────────────╯ ╰──────────────╯
-                                                                     │  ╭─────────────╮ ╭──────────────╮ ╭───────────╮
+   Remember the chosen columns                   web-app#94    13:27 │  ╭──────────────────────╮ ╭──────────────╮
+   Small inputs use the same text size       design-kit#165    13:02 │  │  g  Go ahead, merge  │ │  n  Not yet  │
+   Open a shared link in the right workspace     web-app#93    12:02 │  ╰──────────────────────╯ ╰──────────────╯
+   Deleting an import removes its drafts            api#116    11:02 │  ╭─────────────╮ ╭──────────────╮ ╭───────────╮
                                                                      │  │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
-                                                                     │  ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+   ▼ more                                                            │  ╰─────────────╯ ╰──────────────╯ ╰───────────╯
 ─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
  ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

@@ -28,7 +28,8 @@ func (s *Store) Sessions(ctx context.Context) ([]session.Link, error) {
 }
 
 // LinkSession notes that a session works on a pull request. It's called from inside the session, by every command. A
-// different session with the same role ends, because the newest one knows best.
+// different session on the same pull request ends, because the newest one knows best. So does the same session in
+// another role, because the role says what it does.
 func (s *Store) LinkSession(ctx context.Context, link session.Link) error {
 	err := s.inTransaction(ctx, func(queries *query.Queries) error {
 		row, err := queries.OpenSession(ctx, openSession(link))
@@ -36,7 +37,7 @@ func (s *Store) LinkSession(ctx context.Context, link session.Link) error {
 		case errors.Is(err, sql.ErrNoRows):
 		case err != nil:
 			return err
-		case sameSession(row.Claude, link.Claude):
+		case sameSession(row.Claude, link.Claude) && row.Role == string(link.Role):
 			if link.Tab == "" {
 				link.Tab = row.Tab
 			}
@@ -110,7 +111,7 @@ func (s *Store) UnlinkSession(ctx context.Context, ref pull.Ref, claude string, 
 func sameSession(a, b string) bool { return strings.HasPrefix(a, b) || strings.HasPrefix(b, a) }
 
 func openSession(link session.Link) query.OpenSessionParams {
-	return query.OpenSessionParams{Owner: link.Ref.Owner, Repo: link.Ref.Repo, Number: int64(link.Ref.Number), Role: string(link.Role)}
+	return query.OpenSessionParams{Owner: link.Ref.Owner, Repo: link.Ref.Repo, Number: int64(link.Ref.Number)}
 }
 
 func startSession(link session.Link) query.StartSessionParams {

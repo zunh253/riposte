@@ -128,8 +128,8 @@ func (d Desk) Find(ctx context.Context, ref pull.Ref) (Session, bool, error) {
 	return all[i], true, nil
 }
 
-// Start opens a Claude session for a pull request. Your role decides which skill it runs.
-func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Session, error) {
+// Start opens a Claude session for a pull request. The role decides which skill it runs.
+func (d Desk) Start(ctx context.Context, pr pull.PR, role pull.Role, finish board.Finish) (Session, error) {
 	repository := pr.Ref.Repository()
 	repo, known := d.Config.Repo(repository)
 	if !known {
@@ -139,7 +139,10 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 		return Session{}, fmt.Errorf("%s isn't open any more", pr.Ref)
 	}
 
-	if err := d.fits(Skill(pr.MyRole()), finish); err != nil {
+	if err := Fits(pr, role, d.Config.UpdateBots); err != nil {
+		return Session{}, err
+	}
+	if err := d.fits(Skill(role), finish); err != nil {
 		return Session{}, err
 	}
 
@@ -147,7 +150,7 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 	if _, err := d.All(ctx); err != nil {
 		return Session{}, err
 	}
-	link := Link{Ref: pr.Ref, Role: pr.MyRole(), Claude: d.NewID(), Started: d.Now()}
+	link := Link{Ref: pr.Ref, Role: role, Claude: d.NewID(), Started: d.Now()}
 	id, ours, err := d.Memory.ClaimSession(ctx, link)
 	if err != nil {
 		return Session{}, err
@@ -162,7 +165,7 @@ func (d Desk) Start(ctx context.Context, pr pull.PR, finish board.Finish) (Sessi
 		host = d.Tabs
 	}
 	opened, err := host.Open(ctx, Wish{
-		Place: repo.RexSession, Title: fmt.Sprintf("#%d %s", pr.Ref.Number, pr.Ref.Repo), Folder: repo.Folder, ID: link.Claude, Prompt: prompt(pr, finish),
+		Place: repo.RexSession, Title: fmt.Sprintf("#%d %s", pr.Ref.Number, pr.Ref.Repo), Folder: repo.Folder, ID: link.Claude, Prompt: prompt(pr, role, finish),
 	})
 	if err != nil {
 		return Session{}, errors.Join(err, d.Memory.EndSession(context.WithoutCancel(ctx), id, d.Now()))
@@ -192,8 +195,8 @@ func (d Desk) fits(skill string, finish board.Finish) error {
 }
 
 // prompt is what you would type. It contains nothing from the pull request apart from its checked address.
-func prompt(pr pull.PR, finish board.Finish) string {
-	text := "/" + Skill(pr.MyRole()) + " " + pr.Ref.URL()
+func prompt(pr pull.PR, role pull.Role, finish board.Finish) string {
+	text := "/" + Skill(role) + " " + pr.Ref.URL()
 	if finish != board.Auto {
 		text += " hold"
 	}

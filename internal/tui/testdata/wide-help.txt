@@ -1,42 +1,42 @@
- 🤺 Riposte    All 3   WEB 1   API 1   KIT 1                                                                 up to date
+ 🤺 Riposte    All 4   WEB 2   API 1   KIT 1                                                                 up to date
 ──────────────━━━━━━━────────────────────────────────────────────────┬──────────────────────────────────────────────────
                                                                      │
- 🔔 Needs you  3 ─────────────────────────────────────────────────── │  KIT-205 Tooltips for touch screens
-                      ╭──────────────────────────────────────────────────────────────────────────╮pened Mon · round 1
-▌  Tooltips for touch │                                                                          │
-▌  Ready to merge     │  Keys                                                                    │a
+ 🔔 Needs you  4 ─────╭──────────────────────────────────────────────────────────────────────────╮ screens
+                      │                                                                          │pened Mon · round 1
+▌  Tooltips for touch │  Keys                                                                    │
+▌  Ready to merge     │                                                                          │a
+                      │  ↑ k       Up                                                            │
+   Rate limit the expo│  ↓ j       Down                                                          │
+   Mina asks for a rev│  ← ⇧⇥      The previous team                                             │
+                      │  → ⇥       The next team                                                 │into main
+   Mark months held at│  ⏎         The main button, never "go ahead"                             │as the message.
+   Claude asks: Months│  g         Go ahead: merge, approve, or both                             │test site.
+   export round them u│  n         Not yet, send it back                                         │
+                      │  a d       Start Claude: attack or defend                                │────────────────────
+   Update dependency v│  A D       The same, and Claude finishes by itself                       │
+   renovate asks for a│  f         Flèche: approve and merge a package update                    │ ready to merge
+                      │  F         The same, and Claude finishes by itself                       │
+ 🤖 With Claude  1 ───│  t         Go to Claude                                                  │oved
+                      │  o         Open in the browser                                           │d 1 commit
+   Forecast runs apply│  x         Stop Claude                                                   │nted
+   Reviewing the fixes│  /         Find                                                          │ented
+                      │  m         All that's done today                                         │ Mina for a review
+ ⏳ Waiting  2 ───────│  w         The week, and its report                                      │d 1 commit
+                      │  r         Refresh                                                       │nted 4 times
+   Faster first paint │  ?         All keys                                                      │ested changes, 4
+   Waiting for Aiko to│  q         Quit                                                          │
+                      │  1-9, 0    One team, all teams                                           │ Mina for a review
+   Keyboard shortcuts │  pgup pgdn Scroll the details                                            │d it
+   Draft              │  esc       Back                                                          │
                       │                                                                          │
-   Rate limit the expo│  ↑ k       Up                                                            │
-   Mina asks for a rev│  ↓ j       Down                                                          │
-                      │  ← ⇧⇥      The previous team                                             │into main
-   Mark months held at│  → ⇥       The next team                                                 │as the message.
-   Claude asks: Months│  ⏎         The main button, never "go ahead"                             │test site.
-   export round them u│  g         Go ahead: merge or approve                                    │
-                      │  n         Not yet, send it back                                         │────────────────────
- 🤖 With Claude  1 ───│  a d       Start Claude: attack or defend                                │
-                      │  A D       The same, and Claude finishes by itself                       │ ready to merge
-   Forecast runs apply│  t         Go to Claude                                                  │
-   Reviewing the fixes│  o         Open in the browser                                           │oved
-                      │  x         Stop Claude                                                   │d 1 commit
- ⏳ Waiting  2 ───────│  /         Find                                                          │nted
-                      │  m         All that's done today                                         │ented
-   Faster first paint │  w         The week, and its report                                      │ Mina for a review
-   Waiting for Aiko to│  r         Refresh                                                       │d 1 commit
-                      │  ?         All keys                                                      │nted 4 times
-   Keyboard shortcuts │  q         Quit                                                          │ested changes, 4
-   Draft              │  1-9, 0    One team, all teams                                           │
-                      │  pgup pgdn Scroll the details                                            │ Mina for a review
- 🎉 Done today  7 ────│  esc       Back                                                          │d it
-                      │                                                                          │
-   Cache the exchange │  Everything can also be clicked or tapped. The keys can be changed in    │
-   Remember the chosen│  the configuration, under [keys].                                        │
-   Small inputs use th│                                                                          │
-   Open a shared link │  ╭─────────────╮                                                         │
-   Deleting an import │  │  esc  Back  │                                                         │──────────────╮
-                      │  ╰─────────────╯                                                         │  n  Not yet  │
-   m  Show 2 more     │                                                                          │──────────────╯
-                      ╰──────────────────────────────────────────────────────────────────────────╯─────╮ ╭───────────╮
-                                                                     │  │  t  Claude  │ │  o  Browser  │ │  x  Stop  │
-                                                                     │  ╰─────────────╯ ╰──────────────╯ ╰───────────╯
+ 🎉 Done today  7 ────│  Everything can also be clicked or tapped. The keys can be changed in    │
+                      │  the configuration, under [keys].                                        │
+   Cache the exchange │                                                                          │
+   Remember the chosen│  ╭─────────────╮                                                         │──────────────╮
+   Small inputs use th│  │  esc  Back  │                                                         │  n  Not yet  │
+   Open a shared link │  ╰─────────────╯                                                         │──────────────╯
+   Deleting an import │                                                                          │─────╮ ╭───────────╮
+                      ╰──────────────────────────────────────────────────────────────────────────╯ser  │ │  x  Stop  │
+   ▼ more                                                            │  ╰─────────────╯ ╰──────────────╯ ╰───────────╯
 ─────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────
  ← → Team   / Find   w Week   r Refresh   q Quit   ? All keys

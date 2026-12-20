@@ -26,8 +26,9 @@ func TestMoving(t *testing.T) {
 			{"up", "design-kit#166"},
 			{"down", "api#121"},
 			{"j", "web-app#95"},
-			{"j", "api#117"},
+			{"j", "web-app#97"},
 			{"k", "web-app#95"},
+			{"j", "web-app#97"},
 			{"j", "api#117"},
 			{"j", "web-app#88"},
 			{"j", "web-app#85"},
@@ -67,7 +68,7 @@ func TestGoAhead(t *testing.T) {
 		a.shows("🚀 Go. Claude merges design-kit#166 now.", "With Claude  2")
 		a.pass(10 * time.Second)
 		a.shows("Done today  8", "design-kit#166    15:02")
-		if got := a.selected(); got != "api#117" { // its neighbour, and not what's done
+		if got := a.selected(); got != "web-app#97" { // its neighbour, and not what's done
 			t.Errorf("%s is selected", got)
 		}
 	})
@@ -88,11 +89,29 @@ func TestEnterNeverGoesAhead(t *testing.T) {
 	}
 }
 
+func TestGoAheadForAnUpdate(t *testing.T) {
+	t.Parallel()
+	open(t, 120, 42, nil, func(a *app) {
+		a.press("j", "j", "j", "f")
+		a.did("start fleche web-app#97 hold")
+		a.shows("🚀 Flèche is starting on web-app#97.")
+		a.pass(40 * time.Second)
+		a.shows("Ready to approve and merge 3f9c2ab", "A patch release with two bug fixes", "g  Go ahead, approve and merge")
+		a.press("g")
+		a.shows("Approve web-app#97 and merge it into main?", "Then: squash")
+		a.press("y")
+		a.did(`decide web-app#97 go ""`)
+		a.shows("🚀 Go. Claude approves and merges web-app#97 now.")
+		a.pass(10 * time.Second)
+		a.shows("Done today  8", "web-app#97    15:02")
+	})
+}
+
 func TestGoAheadForAnApproval(t *testing.T) {
 	t.Parallel()
 	open(t, 120, 42, nil, func(a *app) {
 		a.press("down", "a")
-		a.did("start api#121 hold")
+		a.did("start attack api#121 hold")
 		a.shows("🚀 Attack is starting on api#121.")
 		a.pass(40 * time.Second)
 		a.shows("Ready to approve", "g  Go ahead, approve")
@@ -168,7 +187,7 @@ func TestNumbersChooseATeam(t *testing.T) {
 		a.hides("1    Round them up")
 		a.press("2")
 		a.did()
-		a.shows("api#121", "api#117", "All 3", "WEB 1", "KIT 1")
+		a.shows("api#121", "api#117", "All 4", "WEB 2", "KIT 1")
 		a.hides("web-app#95", "design-kit#166")
 		a.press("9", "0")
 		a.shows("web-app#95", "design-kit#166")
@@ -186,12 +205,19 @@ func TestStarting(t *testing.T) {
 		keys    []string
 		want    []string
 	}{
-		"a teammate's":                {nil, []string{"down", "a"}, []string{"start api#121 hold"}},
-		"the other key works too":     {nil, []string{"down", "d"}, []string{"start api#121 hold"}},
-		"your own, by Enter":          {nil, []string{"j", "j", "j", "j", "enter"}, []string{"start web-app#88 hold"}},
-		"by itself to the end":        {nil, []string{"j", "j", "j", "j", "D"}, []string{"start web-app#88 auto"}},
-		"the team decides":            {team, []string{"j", "j", "j", "j", "enter"}, []string{"start web-app#88 auto"}},
-		"not twice":                   {nil, []string{"j", "j", "j", "a", "A", "d"}, nil},
+		"a teammate's":                {nil, []string{"down", "a"}, []string{"start attack api#121 hold"}},
+		"the other key works too":     {nil, []string{"down", "d"}, []string{"start attack api#121 hold"}},
+		"your own, by Enter":          {nil, []string{"j", "j", "j", "j", "j", "enter"}, []string{"start defend web-app#88 hold"}},
+		"by itself to the end":        {nil, []string{"j", "j", "j", "j", "j", "D"}, []string{"start defend web-app#88 auto"}},
+		"the team decides":            {team, []string{"j", "j", "j", "j", "j", "enter"}, []string{"start defend web-app#88 auto"}},
+		"not twice":                   {nil, []string{"j", "j", "j", "j", "a", "A", "d", "f"}, nil},
+		"an update, by Enter":         {nil, []string{"j", "j", "j", "enter"}, []string{"start fleche web-app#97 hold"}},
+		"an update, by its key":       {nil, []string{"j", "j", "j", "f"}, []string{"start fleche web-app#97 hold"}},
+		"an update, by itself":        {nil, []string{"j", "j", "j", "F"}, []string{"start fleche web-app#97 auto"}},
+		"an update, by the team":      {team, []string{"j", "j", "j", "enter"}, []string{"start fleche web-app#97 auto"}},
+		"an update, attacked":         {nil, []string{"j", "j", "j", "a"}, []string{"start attack web-app#97 hold"}},
+		"an update isn't defended":    {nil, []string{"j", "j", "j", "D"}, []string{"start attack web-app#97 auto"}},
+		"no flèche for a person":      {nil, []string{"down", "f", "F"}, nil},
 		"not while it waits":          {nil, []string{"a", "d"}, nil},
 		"no going ahead without hold": {nil, []string{"down", "g", "n", "y", "x", "t"}, nil},
 	} {
@@ -254,7 +280,7 @@ func TestOnlyTaps(t *testing.T) {
 		a.tap("‹ Back")
 		a.tap("Rate limit the export")
 		a.tap("Attack")
-		a.did("start api#121 hold")
+		a.did("start attack api#121 hold")
 		a.pass(40 * time.Second)
 		a.tap("Go ahead, approve")
 		a.tap("Cancel")
@@ -590,7 +616,7 @@ func TestSelectionStaysOnThePullRequest(t *testing.T) {
 			t.Errorf("%s is selected now", got)
 		}
 		a.press("a")
-		a.did("start api#121 hold")
+		a.did("start attack api#121 hold")
 	})
 }
 

@@ -7,11 +7,19 @@ Start the Claude session that works on a pull request, always know what it's doi
 ## Requirements
 
 ### Requirement: Starting a session
-The system SHALL start the attack skill only for a teammate's pull request and the defend skill only for your own, in the repository's folder, with hold or auto as chosen. Without a choice, it SHALL use the team's default, which is hold.
+The system SHALL start the attack skill only for someone else's pull request, the defend skill only for your own, and the fleche skill only for an update, in the repository's folder, with hold or auto as chosen. Without a choice, it SHALL use the team's default, which is hold.
 
 #### Scenario: Attack
 - **WHEN** you start an attack on acme/web-app#95
 - **THEN** a Claude session opens in that repository's folder with the attack skill, the link and hold
+
+#### Scenario: Flèche
+- **WHEN** you start Flèche on an update by Renovate
+- **THEN** a Claude session opens in that repository's folder with the fleche skill, the link and hold
+
+#### Scenario: Flèche on a teammate's pull request
+- **WHEN** you start Flèche on a pull request by Jonas
+- **THEN** nothing starts, and the message says that it's for updates by bots
 
 #### Scenario: Your focus stays
 - **WHEN** a session starts
@@ -22,11 +30,15 @@ The system SHALL start the attack skill only for a teammate's pull request and t
 - **THEN** nothing starts, and the message names the setting to add
 
 ### Requirement: One session per pull request
-The system SHALL NOT start a second session for a pull request and role that already has a live one. It SHALL offer to go to that one.
+The system SHALL NOT start a second session for a pull request that already has a live one, whatever its skill. It SHALL offer to go to that one.
 
 #### Scenario: Started twice
 - **WHEN** you start an attack on the same pull request twice in a row
 - **THEN** only one session starts
+
+#### Scenario: Attack while Flèche is on it
+- **WHEN** Flèche works on an update and you start an attack on it
+- **THEN** nothing starts, and you can go to the Flèche session
 
 ### Requirement: Sessions started by hand
 The system SHALL recognise a session that you started yourself with one of the skills, as soon as the skill has looked at the pull request.
@@ -70,6 +82,10 @@ The dashboard SHALL show what Claude does on each pull request within five secon
 #### Scenario: Starting
 - **WHEN** you start a session from the dashboard
 - **THEN** the dashboard stays in front and shows it as starting
+
+#### Scenario: An update
+- **WHEN** you select an update without a session
+- **THEN** Flèche is the main button, attack is offered next to it, and defend isn't offered
 
 ### Requirement: Only with a skill that fits
 The system SHALL start a session only when its skill is installed. With hold, it SHALL also make sure that the installed skill knows how to hold. Otherwise nothing SHALL start, and the message SHALL name the command that installs the right one.

@@ -14,6 +14,8 @@ var (
 	mina  = pull.Person{Login: "mina", Name: "Mina Example"}
 	jonas = pull.Person{Login: "jonas", Name: "Jonas"}
 	robot = pull.Person{Login: "helper", Bot: true}
+	// renovate opens package updates.
+	renovate = pull.Person{Login: "renovate", Bot: true}
 
 	// noon is a Wednesday.
 	noon = time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)

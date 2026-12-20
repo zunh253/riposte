@@ -29,7 +29,7 @@ func (w World) link(ctx context.Context, memory Memory, ref pull.Ref, role pull.
 }
 
 type startCommand struct {
-	Skill string `arg:"" enum:"attack,defend" help:"attack for a teammate's pull request, defend for your own."`
+	Skill string `arg:"" enum:"attack,defend,fleche" help:"attack for someone else's pull request, defend for your own, fleche for a package update by a bot."`
 	target
 	Auto bool `xor:"finish" help:"Let Claude merge or approve by itself when everything is in order."`
 	Hold bool `xor:"finish" help:"Wait for your go-ahead before the merge or the approval."`
@@ -55,15 +55,13 @@ func (c startCommand) Run(ctx context.Context, world World) (err error) {
 	if err != nil {
 		return err
 	}
-	if fits := session.Skill(pr.MyRole()); fits != c.Skill {
-		whose := "your own pull request"
-		if pr.MyRole() == pull.Reviewer {
-			whose = "by " + pr.Author.String()
-		}
-		return &usageError{fmt.Errorf("%s is %s, so that's `riposte start %s`", pr.Ref, whose, fits)}
+	role := roleOf(c.Skill)
+	if err := session.Fits(pr, role, settings.UpdateBots); err != nil {
+		fitting := session.Skill(settings.UpdateBots.Roles(pr)[0])
+		return &usageError{fmt.Errorf("%w, so that's `riposte start %s`", err, fitting)}
 	}
 	desk := world.Desk(memory, settings)
-	started, err := desk.Start(ctx, pr, c.finish(settings, pr))
+	started, err := desk.Start(ctx, pr, role, c.finish(settings, pr))
 	if errors.Is(err, session.ErrRunning) {
 		return world.print(fmt.Sprintf("Claude is on it already. `riposte go %s` takes you there.\n", pr.Ref))
 	}
@@ -215,4 +213,14 @@ func (w World) withSession(ctx context.Context, t target, do func(session.Desk, 
 		return fmt.Errorf("Claude isn't working on %s", ref)
 	}
 	return do(desk, s)
+}
+
+// roleOf is the role in which a skill works.
+func roleOf(skill string) pull.Role {
+	for _, role := range []pull.Role{pull.Author, pull.Reviewer, pull.Lander} {
+		if session.Skill(role) == skill {
+			return role
+		}
+	}
+	return pull.Reviewer
 }

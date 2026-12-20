@@ -27,7 +27,7 @@ func pullRequestQuery() string {
     pullRequest(number: $number) {
       number title state isDraft createdAt author ACTOR
       baseRefName headRefName headRefOid mergeable mergeStateStatus reviewDecision
-      mergedAt mergedBy ACTOR
+      mergedAt mergedBy ACTOR autoMergeRequest { enabledAt }
       reviewRequests(first: 30) { nodes { requestedReviewer {
         __typename ... on User { login name } ... on Team { slug } ... on Bot { login } } } }
       latestOpinionatedReviews(first: 50) { nodes { databaseId state submittedAt author ACTOR commit { oid } } }
@@ -178,7 +178,9 @@ type pullRequest struct {
 	Decision    string     `json:"reviewDecision"`
 	MergedAt    *time.Time `json:"mergedAt"`
 	MergedBy    *actor     `json:"mergedBy"`
-	Requested   nodes[struct {
+	// AutoMerge is there while GitHub is set to merge by itself.
+	AutoMerge *struct{} `json:"autoMergeRequest"`
+	Requested nodes[struct {
 		Reviewer *actor `json:"requestedReviewer"`
 	}] `json:"reviewRequests"`
 	Requests nodes[struct {
@@ -258,7 +260,7 @@ func (a pullRequestAnswer) clean(ref pull.Ref) pull.PR {
 		Me: a.Viewer.person(), Author: raw.Author.person(), Opened: raw.CreatedAt,
 		Head: clean.Line(raw.Head), HeadBranch: clean.Line(raw.HeadBranch), Base: clean.Line(raw.Base), PushedAt: raw.CreatedAt,
 		Mergeable: mergeable(raw.Mergeable), Status: mergeStatus(raw.MergeStatus), Decision: decision(raw.Decision),
-		MergedAt: value(raw.MergedAt),
+		MergedAt: value(raw.MergedAt), AutoMerge: raw.AutoMerge != nil,
 		Opinions: convert(raw.Opinions.Nodes, review.clean), Reviews: convert(raw.Reviews.Nodes, review.clean),
 		Comments: convert(raw.Comments.Nodes, comment.clean), ThreadCount: raw.Threads.Total,
 	}

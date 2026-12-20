@@ -101,6 +101,11 @@ func TestWhatCanBeWrong(t *testing.T) {
 		"no skills": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) { return []skills.Skill{{Name: "attack"}, {Name: "defend"}}, nil }
 		}, doctor.Problem, "/attack and /defend missing", "skills install"},
+		"no flèche": {func(_ *testing.T, p *doctor.Parts) {
+			p.Skills = func() ([]skills.Skill, error) {
+				return []skills.Skill{{Name: "attack", State: skills.Current}, {Name: "defend", State: skills.Current}, {Name: "fleche"}, {Name: "riposte", State: skills.Current}}, nil
+			}
+		}, doctor.Problem, "/fleche missing", "skills install"},
 		"no helper": {func(_ *testing.T, p *doctor.Parts) {
 			p.Skills = func() ([]skills.Skill, error) {
 				return []skills.Skill{{Name: "defend", State: skills.Current}, {Name: "riposte"}}, nil

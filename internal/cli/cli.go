@@ -239,5 +239,5 @@ func (t target) find(ctx context.Context, world World, github GitHub) (pull.Ref,
 }
 
 type side struct {
-	Role pull.Role `required:"" enum:"author,reviewer" help:"Your side: author or reviewer."`
+	Role pull.Role `required:"" enum:"author,reviewer,lander" help:"Your side: author, reviewer, or lander for a package update that you review and merge."`
 }
